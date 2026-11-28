@@ -50,7 +50,7 @@ func TestGetNSCombinations(t *testing.T) {
 		{
 			name:     "default port first, then custom port",
 			original: []utils.DNSServer{{Host: "edge.example.com", Port: 53}, {Host: "edge2.example.com", Port: 5353}},
-			expected: utils.DNSList{{Host: host, Port: 5353}, {Host: host, Port: 53}},
+			expected: utils.DNSList{{Host: host, Port: 53}, {Host: host, Port: 5353}},
 		},
 		{
 			name:     "two servers sharing the same custom port collapse to one probe",
@@ -62,7 +62,7 @@ func TestGetNSCombinations(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got := getNSCombinations(tt.original, host)
-			assert.ElementsMatch(t, tt.expected, got)
+			assert.Equal(t, tt.expected, got)
 			assertNoDuplicatePorts(t, got)
 		})
 	}
