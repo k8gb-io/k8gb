@@ -26,7 +26,7 @@ import (
 	"github.com/rs/zerolog"
 )
 
-// ParseIPAddresses parse a comma separated string of ip addresses into a list of net.IP
+// ParseIPAddresses parse a comma separated string of ip addresses into a list of strings
 func ParseIPAddresses(ipsStr string) ([]string, error) {
 	IPs := []string{}
 	for _, rawIPStr := range strings.Split(ipsStr, ",") {
