@@ -62,6 +62,13 @@ func TestZoneDelegationListContainsZone(t *testing.T) {
 		{"zone name appears in the middle of the host", []string{"cloud.example.com"}, "app.cloud.example.com.evil.org", false},
 		{"one of several zones matches", []string{"lb.example.com", "gslb.example.com"}, "app.gslb.example.com", true},
 		{"no zones", nil, "app.cloud.example.com", false},
+		{"absolute host with a trailing dot is a subdomain of the zone", []string{"cloud.example.com"}, "app.cloud.example.com.", true},
+		{"absolute host with a trailing dot equals the zone", []string{"cloud.example.com"}, "cloud.example.com.", true},
+		{"zone with a trailing dot matches a relative host", []string{"cloud.example.com."}, "app.cloud.example.com", true},
+		{"host and zone both with a trailing dot", []string{"cloud.example.com."}, "app.cloud.example.com.", true},
+		{"absolute host in a different zone", []string{"cloud.example.com"}, "app.other.example.com.", false},
+		{"absolute host where the zone name is only the tail of a label", []string{"cloud.example.com"}, "app.notcloud.example.com.", false},
+		{"absolute host where the zone name is only a prefix", []string{"cloud.example.com"}, "cloud.example.com.evil.org.", false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -83,4 +90,24 @@ func TestZoneDelegationListFindZone(t *testing.T) {
 
 	found, _ = l.FindZone("app.notlb.example.com")
 	assert.False(t, found)
+}
+
+func TestZoneDelegationListFindZoneTrailingDot(t *testing.T) {
+	l := newZoneDelegationList("lb.example.com", "gslb.example.com")
+
+	found, zone := l.FindZone("app.gslb.example.com.")
+	assert.True(t, found)
+	assert.Equal(t, "gslb.example.com", zone.Spec.LoadBalancedZone)
+
+	found, zone = l.FindZone("lb.example.com.")
+	assert.True(t, found)
+	assert.Equal(t, "lb.example.com", zone.Spec.LoadBalancedZone)
+
+	found, _ = l.FindZone("app.notlb.example.com.")
+	assert.False(t, found)
+
+	// the zone itself may be written with a trailing dot
+	found, zone = newZoneDelegationList("gslb.example.com.").FindZone("app.gslb.example.com.")
+	assert.True(t, found)
+	assert.Equal(t, "gslb.example.com.", zone.Spec.LoadBalancedZone)
 }

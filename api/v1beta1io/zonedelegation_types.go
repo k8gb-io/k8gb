@@ -86,8 +86,11 @@ type ZoneDelegationList struct {
 
 // containsHost reports whether host is the load balanced zone itself or one of its subdomains.
 // The names are compared label by label, so "app.notcloud.example.com" does not belong to "cloud.example.com".
+// An absolute name with a trailing root dot, such as "app.cloud.example.com.", is treated like its relative form.
 func (z *ZoneDelegation) containsHost(host string) bool {
-	return host == z.Spec.LoadBalancedZone || strings.HasSuffix(host, "."+z.Spec.LoadBalancedZone)
+	host = strings.TrimSuffix(host, ".")
+	zone := strings.TrimSuffix(z.Spec.LoadBalancedZone, ".")
+	return host == zone || strings.HasSuffix(host, "."+zone)
 }
 
 func (l *ZoneDelegationList) ContainsZone(host string) bool {
