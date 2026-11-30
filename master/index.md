@@ -119,18 +119,20 @@ k8gb is tested with the following environment options and integration scenarios.
 
 ## Presentations and Talks
 
-|                                         | **KubeCon NA 2025**                     |
-| --------------------------------------- | --------------------------------------- |
-| **Container Days Conference 2025**      | **Container Days Conference 2025**      |
-| **KCD Czech&Slovak 2025**               | **Cloud Native Rejekts 2025**           |
-| **KubeCon China 2025**                  | **KubeCon EU 2025**                     |
-| **ChatLoopBackOff - Episode 42 (K8gb)** | **KubeCon NA 2024**                     |
-| **Open Source Summit EU 2024**          | **KubeCon EU 2024**                     |
-| **KubeCon NA 2023**                     | **KubeCon EU 2023**                     |
-| **FOSDEM 2022**                         | **KCDBengaluru 2023**                   |
-| **Crossplane Community Day**            | **KubeCon NA 2021**                     |
-| **#29 DoK Community**                   | **AWS Containers from the Couch show**  |
-| **OpenShift Commons Briefings**         | **Demo at Kubernetes SIG Multicluster** |
+| **KubeCon NA 2026**                     | **Kubernetes on Edge Day North America 2026** |
+| --------------------------------------- | --------------------------------------------- |
+| **KubeCon EU 2026**                     | **Kubernetes on Edge Day Europe 2026**        |
+| **KubeCon NA 2025**                     | **Container Days Conference 2025**            |
+| **Container Days Conference 2025**      | **KCD Czech&Slovak 2025**                     |
+| **Cloud Native Rejekts 2025**           | **KubeCon China 2025**                        |
+| **KubeCon EU 2025**                     | **ChatLoopBackOff - Episode 42 (K8gb)**       |
+| **KubeCon NA 2024**                     | **Open Source Summit EU 2024**                |
+| **KubeCon EU 2024**                     | **KubeCon NA 2023**                           |
+| **KubeCon EU 2023**                     | **FOSDEM 2022**                               |
+| **KCDBengaluru 2023**                   | **Crossplane Community Day**                  |
+| **KubeCon NA 2021**                     | **#29 DoK Community**                         |
+| **AWS Containers from the Couch show**  | **OpenShift Commons Briefings**               |
+| **Demo at Kubernetes SIG Multicluster** |                                               |
 
 You can also find recordings from our community meetings at [k8gb youtube channel](https://www.youtube.com/channel/UCwvtktvdZu_pg-t-INvuW5g). The meeting runs every other Wednesday from 13:00 CET to 13:30 CET [calendar](https://zoom-lfx.platform.linuxfoundation.org/meetings/k8gb?view=month). Join the [Zoom Meeting](https://zoom-lfx.platform.linuxfoundation.org/meeting/92572060749?password=645f8346-1952-44fa-bd9b-45208260fc10).
 
