@@ -71,9 +71,9 @@ All AI-assisted contributions are governed by [`AI_POLICY.md`](AI_POLICY.md). Ag
 
 ## Boundaries: What Agents Must Not Touch Without Permission
 
-Never modify or hand-edit the following files without explicit human permission:
+Never modify the following files without explicit human permission. Generated CRD manifests, deepcopy code, and mocks are an exception: regenerate them with `make test` or `make mocks` as needed for the requested change and include the resulting changes; never hand-edit them.
 
-- `.github/workflows/*.yaml` — CI/CD and release pipelines (consult the maintainer team first).
+- `.github/workflows/*` — CI/CD and release pipelines (consult the maintainer team first).
 - `chart/k8gb/crd/*.yaml` — Auto-generated CRD YAML manifests (never hand-edit).
 - `api/*/zz_generated.deepcopy.go` — Auto-generated Kubernetes deepcopy functions (never hand-edit).
 - Generated mocks (every `-destination` path in the Makefile's `mocks` target) — regenerate via `make mocks`, never hand-edit.
