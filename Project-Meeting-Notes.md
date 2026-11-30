@@ -42,7 +42,7 @@ Join the [Zoom Meeting](https://zoom-lfx.platform.linuxfoundation.org/meeting/92
 - [Issue Review](https://github.com/k8gb-io/k8gb/issues)
 - [PR Reviews](https://github.com/k8gb-io/k8gb/pulls)
 
-[**Zoom Recording**]() | [**On YouTube**]()
+[**Zoom Recording**](https://zoom.us/rec/share/VQRw9Ag4si36bquYNgOWi5HsRfwABobpfIv--uOuNoAnEIWyvY639gM6M9GPIXvL.f6G2aprEPkKK_fVi) | [**On YouTube**](https://youtu.be/32N20QLbu3Y)
 
 **Agenda**
 
