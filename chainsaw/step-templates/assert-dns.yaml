@@ -29,7 +29,7 @@ spec:
 
         deadline=$(( $(date +%s) + 150 ))
         while :; do
-          EXPECTED=$(kubectl get dnsendpoint "$NAME" -n "$NAMESPACE" -o json 2>/dev/null | jq -r --arg dnsName "localtargets.$NAME.cloud.example.com" '(.spec.endpoints // [])[] | select(.dnsName == $dnsName).targets | join(",")')
+          EXPECTED=$(kubectl get dnsendpoint "$NAME" -n "$NAMESPACE" --request-timeout=5s -o json 2>/dev/null | jq -r --arg dnsName "localtargets.$NAME.cloud.example.com" '(.spec.endpoints // [])[] | select(.dnsName == $dnsName).targets | join(",")')
           EXPECTED_SORTED=$(sorted "$EXPECTED")
           ACTUAL_EU_SORTED=$(sorted "$(query "$DNS_PORT_EU")")
           ACTUAL_US_SORTED=$(sorted "$(query "$DNS_PORT_US")")
