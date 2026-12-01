@@ -34,9 +34,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
 
-// Issue #2107: the exposed IPs are published as the NS glue "A" record (delegationDNSEndpoint),
-// in the Infoblox delegation and in the ZoneDelegation status, so IPv6 addresses must never be returned.
-func TestGetExposedIPsIgnoresIPv6(t *testing.T) {
+func TestGlueIPv4s(t *testing.T) {
 	const (
 		v4 = "192.168.1.1"
 		v6 = "fc00:6ce6:4410::161"
@@ -107,20 +105,20 @@ func TestGetExposedIPsIgnoresIPv6(t *testing.T) {
 			name:        "IPv6-only LoadBalancer service",
 			serviceType: corev1.ServiceTypeLoadBalancer,
 			objects:     []client.Object{coreDNSService(corev1.ServiceTypeLoadBalancer, corev1.ServiceSpec{}, v6)},
-			expectedErr: "no IP addresses found",
+			expectedErr: "no IPv4 addresses found for CoreDNS glue",
 		},
 		{
 			name:        "IPv6-only ClusterIP service (Spec.ClusterIPs)",
 			serviceType: corev1.ServiceTypeLoadBalancer,
 			objects: []client.Object{coreDNSService(corev1.ServiceTypeClusterIP,
 				corev1.ServiceSpec{ClusterIP: "fd03::7ac1", ClusterIPs: []string{"fd03::7ac1"}})},
-			expectedErr: "no IP addresses found",
+			expectedErr: "no IPv4 addresses found for CoreDNS glue",
 		},
 		{
 			name:        "IPv6-only ip-source ingress",
 			serviceType: corev1.ServiceTypeClusterIP,
 			objects:     []client.Object{ipSourceIngress(v6)},
-			expectedErr: "no IP addresses found",
+			expectedErr: "no IPv4 addresses found for CoreDNS glue",
 		},
 	}
 	for _, test := range tests {
@@ -129,14 +127,16 @@ func TestGetExposedIPsIgnoresIPv6(t *testing.T) {
 			cfg := &resolver.Config{K8gbNamespace: "k8gb", CoreDNSServiceType: test.serviceType}
 
 			resolved, err := NewResolver(cfg, cl, nil).GetExposedIPs(context.TODO())
+			require.NoError(t, err)
 
+			ipv4, err := resolved.GlueIPv4s()
 			if test.expectedErr != "" {
 				require.EqualError(t, err, test.expectedErr)
-				assert.Nil(t, resolved)
+				assert.Nil(t, ipv4)
 				return
 			}
 			require.NoError(t, err)
-			assert.Equal(t, test.expectedIPs, resolved.IPs)
+			assert.Equal(t, test.expectedIPs, ipv4)
 		})
 	}
 }

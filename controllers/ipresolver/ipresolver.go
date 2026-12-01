@@ -170,14 +170,17 @@ func readIPs(ctx context.Context, cl client.Client, config *resolver.Config) (*R
 		coreDNSAssistant := assistant.NewCoreDNSServiceAssistant(ctx, cl, *config)
 		boot.IPs, boot.svc, err = coreDNSAssistant.GetExposedIPs()
 	}
-	if err != nil {
-		return boot, err
-	}
-	// The IPs are published as NS glue A records, which can only carry IPv4 addresses.
-	var ipv6 []string
-	boot.IPs, ipv6 = utils.SplitIPsByVersion(log, boot.IPs)
+	return boot, err
+}
+
+// GlueIPv4s returns the exposed IP addresses eligible for NS glue A records.
+func (b *Resolved) GlueIPv4s() ([]string, error) {
+	ipv4, ipv6 := utils.SplitIPsByVersion(log, b.IPs)
 	if len(ipv6) > 0 {
-		log.Debug().Strs("ips", ipv6).Msg("Ignoring IPv6 addresses of CoreDNS, A records support IPv4 only")
+		log.Debug().Strs("ips", ipv6).Msg("Ignoring IPv6 addresses of CoreDNS for glue A records")
 	}
-	return boot, nil
+	if len(ipv4) == 0 {
+		return nil, fmt.Errorf("no IPv4 addresses found for CoreDNS glue")
+	}
+	return ipv4, nil
 }
