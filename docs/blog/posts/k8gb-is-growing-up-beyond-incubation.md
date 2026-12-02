@@ -29,11 +29,13 @@ draft: true
 
 # k8gb Is Growing Up: Beyond Incubation
 
-In July 2026, k8gb became a CNCF Incubating project. The [official announcement](https://www.cncf.io/announcements/2026/08/05/k8gb-becomes-a-cncf-incubating-project/) followed in August, marking an important milestone in a journey that began more than six years ago.
+In July 2026, k8gb became a CNCF Incubating project. The [official announcement](https://www.cncf.io/announcements/2026/08/05/k8gb-becomes-a-cncf-incubating-project/) followed in August, marking an important milestone in a journey that began in November 2019.
 
 More people are trying k8gb, and more of them are sending changes back.
 
-## Six years in the making
+<!-- more -->
+
+## Seven years in the making
 
 In September, during our 100th Community Meeting, we released [k8gb v1.0.0](https://github.com/k8gb-io/k8gb/releases/tag/v1.0.0).
 
