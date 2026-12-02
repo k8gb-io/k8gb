@@ -43,7 +43,7 @@ We did it live. We merged the release PR, watched the automation run, reviewed t
 
 The release automation generated provenance attestations and SBOMs, and all of it worked.
 
-Even after six years, we were still welcoming first-time contributors: [@dejoski](https://github.com/dejoski), [@Goutham-Annem](https://github.com/Goutham-Annem), and [@nightcityblade](https://github.com/nightcityblade) all had their first PRs in v1.0.0.
+Nearly seven years after our first commit, v1.0.0 included the first k8gb PRs from [@dejoski](https://github.com/dejoski), [@Goutham-Annem](https://github.com/Goutham-Annem), and [@nightcityblade](https://github.com/nightcityblade).
 
 ## More people behind the PRs
 
