@@ -89,7 +89,7 @@ When we entered incubation, our roadmap named expanding the ecosystem integratio
 - **[NVIDIA Dynamo](https://github.com/k8gb-io/k8gb/pull/2579):** Global routing and regional failover for AI inference workloads.
 - **[Zero-Traffic Region Upgrades with GitOps](https://github.com/k8gb-io/k8gb/issues/2618):** GitOps-driven reference architecture that uses k8gb to safely drain traffic from a Kubernetes cluster region, apply disruptive platform upgrades (such as Kubernetes, ingress, or CNI updates) while the region receives zero traffic, verify its health, and restore traffic before repeating the process for the next region. 
 
-Community members are building all three, and each one shows how k8gb works with other open-source projects to solve a real infrastructure problem.
+Community members are working on these efforts, and each shows how k8gb works with other open-source projects to solve a real infrastructure problem.
 
 ## Taking the conversation beyond GitHub
 
