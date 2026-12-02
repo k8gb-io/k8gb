@@ -1,6 +1,6 @@
 ---
 date:
-  created: 2026-11-25
+  created: 2026-12-02
 authors:
   - elohmrow
 categories:
@@ -24,7 +24,6 @@ tags:
   - Sovereign Cloud
   - Software Supply Chain Security
 pin: true
-draft: true
 ---
 
 # k8gb Is Growing Up: Beyond Incubation
