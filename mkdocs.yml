@@ -127,6 +127,7 @@ plugins:
       post_url_date_format: yyyy/MM/dd
       post_url_format: "{date}/{slug}"
       archive_date_format: MMMM yyyy
+      archive_url_date_format: yyyy/MM
       categories_allowed:
         - Releases
         - Tutorials
