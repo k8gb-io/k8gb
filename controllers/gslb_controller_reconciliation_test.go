@@ -26,11 +26,14 @@ import (
 	"github.com/k8gb-io/k8gb/api/v1beta1io"
 	"github.com/k8gb-io/k8gb/controllers/logging"
 	"github.com/k8gb-io/k8gb/controllers/mocks"
+	"github.com/k8gb-io/k8gb/controllers/refresolver/lbservice"
 	"github.com/k8gb-io/k8gb/controllers/resolver"
 	"github.com/k8gb-io/k8gb/controllers/tracing"
+	"github.com/k8gb-io/k8gb/controllers/utils"
 	"github.com/k8gb-io/k8gb/controllers/zones"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/mock/gomock"
+	corev1 "k8s.io/api/core/v1"
 	netv1 "k8s.io/api/networking/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -41,6 +44,7 @@ import (
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	controllerruntime "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
 
 func TestReconciliation(t *testing.T) {
@@ -218,6 +222,35 @@ func TestFilterServersByZoneDelegations(t *testing.T) {
 			expectedHostCount: 0,
 			expectedHosts:     []string{},
 		},
+		{
+			name: "host with a trailing dot matches delegation zone",
+			servers: []*v1beta1io.Server{
+				{Host: "app.cloud.example.com."},
+			},
+			zoneDelegations:   []string{"cloud.example.com"},
+			expectedHostCount: 1,
+			expectedHosts:     []string{"app.cloud.example.com."},
+		},
+		{
+			name: "host with a trailing dot matches delegation zone with a trailing dot",
+			servers: []*v1beta1io.Server{
+				{Host: "app.cloud.example.com."},
+			},
+			zoneDelegations:   []string{"cloud.example.com."},
+			expectedHostCount: 1,
+			expectedHosts:     []string{"app.cloud.example.com."},
+		},
+		{
+			name: "hosts with a trailing dot outside the delegation zone are dropped",
+			servers: []*v1beta1io.Server{
+				{Host: "app.cloud.example.com."},
+				{Host: "app.notcloud.example.com."},
+				{Host: "app.other.com."},
+			},
+			zoneDelegations:   []string{"cloud.example.com"},
+			expectedHostCount: 1,
+			expectedHosts:     []string{"app.cloud.example.com."},
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -233,6 +266,50 @@ func TestFilterServersByZoneDelegations(t *testing.T) {
 				}
 				assert.ElementsMatch(t, test.expectedHosts, actualHosts)
 			}
+		})
+	}
+}
+
+// TestFilterServersByZoneDelegationsFromHostnameAnnotation runs the hostname annotation through the real
+// LoadBalancer Service reference resolver, as the controller does, and then through the zone delegation filter.
+func TestFilterServersByZoneDelegationsFromHostnameAnnotation(t *testing.T) {
+	tests := []struct {
+		name     string
+		hostname string
+		expected bool
+	}{
+		{"relative hostname", "app.cloud.example.com", true},
+		{"absolute hostname with a trailing dot", "app.cloud.example.com.", true},
+		{"absolute hostname outside the zone", "app.notcloud.example.com.", false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			service := &corev1.Service{
+				ObjectMeta: metav1.ObjectMeta{Name: "web", Namespace: "default"},
+				Spec:       corev1.ServiceSpec{Type: corev1.ServiceTypeLoadBalancer},
+			}
+			gslb := &v1beta1io.Gslb{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:        "web",
+					Namespace:   "default",
+					Annotations: map[string]string{utils.HostnameAnnotation: test.hostname},
+				},
+				Spec: v1beta1io.GslbSpec{
+					ResourceRef: v1beta1io.ResourceRef{
+						ObjectReference: corev1.ObjectReference{Kind: "Service", Name: "web", Namespace: "default"},
+					},
+				},
+			}
+			k8sClient := fake.NewClientBuilder().WithObjects(service).Build()
+
+			serviceResolver, err := lbservice.NewReferenceResolver(gslb, k8sClient)
+			assert.NoError(t, err)
+			servers, err := serviceResolver.GetServers()
+			assert.NoError(t, err)
+
+			filtered := filterServersByZoneDelegations(servers, createTestZonesDelegations([]string{"cloud.example.com"}))
+
+			assert.Equal(t, test.expected, len(filtered) == 1)
 		})
 	}
 }
