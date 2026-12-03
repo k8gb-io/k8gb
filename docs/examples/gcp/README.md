@@ -17,8 +17,8 @@ This example deploys K8GB across two GKE clusters:
 1. Two GKE clusters in different regions with Workload Identity enabled:
    - **Standard GKE (manual)**: Enable `--workload-pool=<PROJECT_ID>.svc.id.goog` on the cluster **and** `--workload-metadata=GKE_METADATA` on the node pool.
    - **Autopilot GKE**: Node-pool metadata is managed automatically (do not run `node-pools update`), but verify `--workload-pool=<PROJECT_ID>.svc.id.goog` is set on the cluster.
-2. A Cloud DNS managed zone with `dns.googleapis.com` and `iamcredentials.googleapis.com` enabled (see [provider_gcp.md - Prerequisites](../../provider_gcp.md#prerequisites))
-3. Service account with `roles/dns.admin` and `roles/iam.workloadIdentityUser` (see [provider_gcp.md - Authentication](../../provider_gcp.md#authentication-methods))
+2. A Cloud DNS managed zone. Enable `dns.googleapis.com` in the DNS project and `iamcredentials.googleapis.com` for the Workload Identity setup. See the [Cloud DNS prerequisites](../../provider_gcp.md#prerequisites).
+3. A Google service account with `roles/dns.admin` in the DNS project. On that Google service account, grant `roles/iam.workloadIdentityUser` to `serviceAccount:<GKE_PROJECT_ID>.svc.id.goog[k8gb/k8gb-external-dns]` for each GKE project. See the [Workload Identity setup](../../provider_gcp.md#authentication-methods).
 
 ## Deployment
 
@@ -102,9 +102,9 @@ nslookup roundrobin.gcp-test.k8gb.io 8.8.8.8
 
 ### Common GKE Gotchas
 
-- **`k8gb-coredns` LoadBalancer stuck `<pending>` (`LoadBalancerMixedProtocolNotSupported`)**: GKE's default external LoadBalancer does not support mixed TCP+UDP on port 53. Either:
-  - Set `loadBalancerClass: networking.gke.io/l4-regional-external` on `coredns.service` (supports both UDP and TCP on port 53; `spec.loadBalancerClass` is immutable once created, so set it at install time or recreate the Service), **or**
-  - Patch `k8gb-coredns` to UDP-only (UDP queries work; TCP queries will time out):
+- **`k8gb-coredns` LoadBalancer stuck `<pending>` (`LoadBalancerMixedProtocolNotSupported`)**: The mixed TCP/UDP Service requires GKE `1.34.1-gke.2190000` or later and the `HttpLoadBalancing` add-on. Before `1.36.2-gke.1498000`, mixed-protocol load balancing supports IPv4 external load balancers only. See the [GKE requirements](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/mixed-protocol-lb#requirements).
+  - The examples set `coredns.service.loadBalancerClass` to `networking.gke.io/l4-regional-external` at install time. Recreate an existing target-pool Service to switch to this class.
+  - For a temporary UDP-only smoke test, confirm that port index `1` is TCP before applying the patch below (TCP queries to the Service will time out):
     ```bash
     kubectl patch svc k8gb-coredns -n k8gb --type=json -p='[{"op":"remove","path":"/spec/ports/1"}]'
     ```
@@ -112,10 +112,14 @@ nslookup roundrobin.gcp-test.k8gb.io 8.8.8.8
   - **Standard GKE**: Ensure `--workload-pool=<PROJECT_ID>.svc.id.goog` is set on the cluster and `--workload-metadata=GKE_METADATA` is set on the node pool.
   - **Autopilot GKE**: Ensure `--workload-pool=<PROJECT_ID>.svc.id.goog` is set on the cluster (do not update node pools).
   - Verify `k8gb-external-dns` ServiceAccount has `iam.gke.io/gcp-service-account=<GSA_EMAIL>` and restart `deployment/k8gb-external-dns`.
-- **Testing without owning a domain**: Create a temporary `--visibility=public` Cloud DNS zone (e.g., `k8gb.test`), update `parentZone`/`domainFilters`/`loadBalancedZone` accordingly, and query CoreDNS directly instead of `8.8.8.8`:
-  ```bash
-  dig @<COREDNS_EXTERNAL_IP> failover.gcp-test.k8gb.test A +norecurse
-  ```
+- **Testing without owning a domain**:
+  - For an undelegated public Cloud DNS zone such as `k8gb.test`, update both cluster values files. Set `parentZone` and `extdns.domainFilters` to `k8gb.test`, and set `loadBalancedZone` to `gcp-test.k8gb.test`.
+  - Update `spec.ingress.rules[].host` in the failover and round-robin manifests to `failover.gcp-test.k8gb.test` and `roundrobin.gcp-test.k8gb.test`, respectively.
+  - Set `k8gb.edgeDNSServers` on both clusters to the authoritative nameservers Cloud DNS assigned to the test zone. k8gb uses these servers to look up the peer cluster's glue records.
+  - Query each cluster's CoreDNS external IP directly:
+    ```bash
+    dig @<COREDNS_EXTERNAL_IP> failover.gcp-test.k8gb.test A +norecurse
+    ```
 
 ## Testing Failover
 
