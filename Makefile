@@ -577,7 +577,7 @@ goreleaser:
 
 .PHONY: release-images
 release-images: goreleaser
-	goreleaser release --snapshot --clean --skip=validate,publish,sbom,sign
+	PATH="$$(go env GOPATH)/bin:$$PATH" goreleaser release --snapshot --clean --skip=validate,publish,sbom,sign
 
 # build the docker image
 .PHONY: docker-build
@@ -737,6 +737,30 @@ chainsaw:
 			--report-format JUNIT-STEP --report-path ../tmp/chainsaw \
 			2>&1) | tee tmp/chainsaw/chainsaw.log
 
+AWS_REGION ?= eu-central-1
+
+.PHONY: route53-infra-up
+route53-infra-up: ## Provision AWS Route53 test zone and IAM user with OpenTofu
+	@region="$(AWS_REGION)"; \
+	if [ -t 0 ] && [ "$(origin AWS_REGION)" = "file" ]; then \
+		read -r -p "AWS region [$$region]: " input_region; \
+		region="$${input_region:-$$region}"; \
+	fi; \
+	cd dns-provider-test/route53/opentofu && tofu init -upgrade && tofu apply -auto-approve -var="aws_region=$$region"
+
+.PHONY: route53-infra-down
+route53-infra-down: ## Destroy AWS Route53 test zone and IAM user with OpenTofu
+	@region="$(AWS_REGION)"; \
+	if [ -t 0 ] && [ "$(origin AWS_REGION)" = "file" ]; then \
+		read -r -p "AWS region [$$region]: " input_region; \
+		region="$${input_region:-$$region}"; \
+	fi; \
+	cd dns-provider-test/route53/opentofu && tofu destroy -auto-approve -var="aws_region=$$region"
+
+.PHONY: test-route53
+test-route53: ## Run AWS Route53 end-to-end integration test harness
+	RUN_ROUTE53_E2E=1 go test -count=1 -v -timeout 15m ./dns-provider-test/route53/...
+
 .PHONY: website
 website:
 	@if [ "$(CI)" = "true" ]; then\
@@ -875,8 +899,14 @@ define uninstall-prometheus
 	$(call stop-scraping,"app.kubernetes.io/name=coredns",$1)
 endef
 
+ifdef K8GB_EDGE_DNS_SERVER
+HELM_EDGE_DNS_ARG = --set k8gb.edgeDNSServers[0]=$(K8GB_EDGE_DNS_SERVER)
+else
+HELM_EDGE_DNS_ARG = --set k8gb.edgeDNSServers[0]=$(shell $(CLUSTER_GSLB_GATEWAY)):1053
+endif
+
 define get-helm-args
---set k8gb.clusterGeoTag='$(call nth-geo-tag,$1)' --set k8gb.extGslbClustersGeoTags='$(call get-ext-tags,$1)' --set extdns.txtOwnerId='k8gb-$(call nth-geo-tag,$1)' --set extdns.txtPrefix='k8gb-$(call nth-geo-tag,$1)-' --set k8gb.edgeDNSServers[0]=$(shell $(CLUSTER_GSLB_GATEWAY)):1053
+--set k8gb.clusterGeoTag='$(call nth-geo-tag,$1)' --set k8gb.extGslbClustersGeoTags='$(call get-ext-tags,$1)' --set extdns.txtOwnerId='k8gb-$(call nth-geo-tag,$1)' --set extdns.txtPrefix='k8gb-$(call nth-geo-tag,$1)-' $(HELM_EDGE_DNS_ARG)
 endef
 
 define get-helm-values-file
