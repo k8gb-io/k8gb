@@ -71,6 +71,8 @@ nav:
     - blog/index.md
 theme:
   name: material
+  # classic keeps the Material for MkDocs look; modern is Zensical's newer design.
+  variant: classic
   custom_dir: overrides
   logo: images/k8gb-icon-color.svg
   favicon: images/k8gb-icon-color.svg

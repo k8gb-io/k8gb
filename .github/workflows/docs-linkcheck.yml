@@ -96,16 +96,10 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
-          python-version: '3.x'
+          python-version: '3.12'
 
-      - name: Install MkDocs
-        run: |
-          pip3 install \
-            mkdocs \
-            mkdocs-material \
-            mkdocs-git-revision-date-localized-plugin \
-            mike \
-            mkdocs-llmstxt==0.5.1
+      - name: Install Zensical
+        run: pip3 install -r hack/docs-requirements.txt
 
       - name: Test the docs build helpers
         run: make docs-test

@@ -1,0 +1,7 @@
+# Toolchain for the k8gb.io docs: pip install -r hack/docs-requirements.txt
+# Used by the docs workflows, Netlify previews and local builds (Python 3.11+).
+zensical==0.1.5
+# Zensical's fork of mike for versioned docs:
+# https://zensical.org/docs/compatibility/mkdocs/mike/
+# Pinned to the commit we tested, two config fixes after its 2.2.0+zensical-0.1.0 tag.
+mike @ git+https://github.com/squidfunk/mike.git@2d4ad799442f4592db8ad53b179bfb33db8c69ac

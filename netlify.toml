@@ -1,7 +1,7 @@
 [build]
-  command = "pip install mkdocs mkdocs-material mkdocs-git-revision-date-localized-plugin mike mkdocs-llmstxt==0.5.1 && python3 hack/docs_build.py prepare && mkdocs build && python3 hack/docs_build.py fix-llmstxt site"
+  command = "pip install -r hack/docs-requirements.txt && python3 hack/docs_build.py prepare && zensical build && python3 hack/docs_build.py fix-llmstxt site"
   publish = "site/"
 
 [build.environment]
-  # mkdocs-llmstxt needs Python 3.11 or newer.
+  # Zensical needs Python 3.11 or newer.
   PYTHON_VERSION = "3.12"
