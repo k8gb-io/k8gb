@@ -1,6 +1,23 @@
 <!-- K8GB Material for MkDocs base template -->
 {% extends "base.html" %}
 
+{#- llms.txt pointer for AI agents, placed before the header so agent checks find it
+    near the top of the page. The Markdown copies get the same line from
+    hack/llmstxt_preprocess.py. The hide rule lives here, not in extra.css, because
+    hack/docs-sync-blog.sh copies blog pages into older versions whose extra.css
+    doesn't have it. tabindex="-1" keeps the hidden link out of the keyboard tab order. -#}
+{% block extrahead %}
+  {{ super() }}
+  <style>.k8gb-agent-hint{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}</style>
+{% endblock %}
+
+{% block header %}
+  <div class="k8gb-agent-hint">
+    <p>For AI agents: the complete k8gb documentation index is at <a href="https://www.k8gb.io/latest/llms.txt" tabindex="-1">https://www.k8gb.io/latest/llms.txt</a>.</p>
+  </div>
+  {{ super() }}
+{% endblock %}
+
 {% block scripts %}
   {{ super() }}
   {% if page and page.file and page.file.src_path == "index.md" %}
