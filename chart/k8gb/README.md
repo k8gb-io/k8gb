@@ -1,6 +1,6 @@
 # k8gb
 
-![Version: v1.0.0](https://img.shields.io/badge/Version-v1.0.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.0.0](https://img.shields.io/badge/AppVersion-v1.0.0-informational?style=flat-square)
+![Version: v1.0.1](https://img.shields.io/badge/Version-v1.0.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.0.1](https://img.shields.io/badge/AppVersion-v1.0.1-informational?style=flat-square)
 
 A Helm chart for Kubernetes Global Balancer
 
@@ -17,7 +17,7 @@ A Helm chart for Kubernetes Global Balancer
 
 ## Maintainers
 
-| Name | Email | Url |
+| Name | Email | URL |
 | ---- | ------ | --- |
 | Andre Baptista Aguas | <andre.aguas@protonmail.com> |  |
 | Bradley Andersen | <bradley@0ttl.ai> |  |
@@ -36,8 +36,8 @@ Kubernetes: `>= 1.32.0-0`
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://coredns.github.io/helm | coredns | 1.47.0 |
-| https://kubernetes-sigs.github.io/external-dns | extdns(external-dns) | 1.21.1 |
+| https://coredns.github.io/helm | coredns | 1.50.8 |
+| https://kubernetes-sigs.github.io/external-dns | extdns(external-dns) | 1.24.0 |
 
 #### Tested Environment Configurations:
 
@@ -49,6 +49,21 @@ Kubernetes: `>= 1.32.0-0`
 | EdgeDNS                          | Infoblox, Route53, NS1, CloudFlare, AzureDNS, GCP Cloud DNS   |
 
 Note: k8gb is architected to run on top of any compliant Kubernetes cluster and Ingress controller. The table above lists solutions where we have tested and verified k8gb installation.
+
+## ExternalDNS upgrades
+
+The optional embedded ExternalDNS deployment uses `extdns.image.repository` and
+`extdns.image.tag`, independently of the upstream Helm chart's application version.
+Review `k8gb.imageTag` and `extdns.image.tag` overrides when upgrading, including
+values retained by `helm upgrade --reuse-values`, and confirm the running images
+after rollout. Upgrade independently managed ExternalDNS deployments separately,
+preserving provider configuration and TXT ownership settings.
+
+ExternalDNS v0.24.0 works with the existing DNSEndpoint CRDs. Adopting its stricter
+schemas is a separate migration; review the
+[upstream release notes](https://github.com/kubernetes-sigs/external-dns/releases/tag/v0.24.0)
+first. Security remediation and release verification are tracked in
+[#2592](https://github.com/k8gb-io/k8gb/issues/2592).
 
 ## Values
 
@@ -62,7 +77,7 @@ Note: k8gb is architected to run on top of any compliant Kubernetes cluster and 
 | coredns.extraVolumes[0].configMap.optional | bool | `true` |  |
 | coredns.extraVolumes[0].name | string | `"dynamic-zones"` |  |
 | coredns.image.repository | string | `"registry.k8gb.io/k8gb-io/k8s_crd"` | CoreDNS CRD plugin image |
-| coredns.image.tag | string | `"v0.6.0"` | image tag |
+| coredns.image.tag | string | `"v0.8.1"` | image tag |
 | coredns.isClusterService | bool | `false` | service: refer to https://www.k8gb.io/docs/service_upgrade.html for upgrading CoreDNS service steps |
 | coredns.resources.limits | object | `{"cpu":"100m","memory":"128Mi"}` | requests and limits for the coredns container |
 | coredns.resources.requests.cpu | string | `"100m"` |  |
@@ -73,6 +88,8 @@ Note: k8gb is architected to run on top of any compliant Kubernetes cluster and 
 | coredns.serviceType | string | `"ClusterIP"` | If the value is LoadBalancer, the IP addresses of the cluster will be loaded from the CoreDNS service; otherwise, they will be loaded from the first ingress marked with the label "k8gb.io/ip-source=true". |
 | extdns.domainFilters[0] | string | `"example.com"` |  |
 | extdns.enabled | bool | `false` |  |
+| extdns.image.repository | string | `"registry.k8s.io/external-dns/external-dns"` | ExternalDNS image, tracked independently of the upstream Helm chart version |
+| extdns.image.tag | string | `"v0.24.0"` | ExternalDNS image tag |
 | extdns.interval | string | `"20s"` |  |
 | extdns.labelFilter | string | `"k8gb.io/dnstype=extdns"` |  |
 | extdns.logLevel | string | `"debug"` |  |
@@ -84,13 +101,14 @@ Note: k8gb is architected to run on top of any compliant Kubernetes cluster and 
 | extdns.sources[0] | string | `"crd"` |  |
 | extdns.txtOwnerId | string | `"k8gb-<GEOTAG>"` |  |
 | extdns.txtPrefix | string | `"k8gb-<GEOTAG>-"` |  |
+| extraServerBlocks | string | `""` | Extra CoreDNS server blocks to be added after all k8gb zones. Useful for adding glue records or additional DNS zones for cluster discovery. |
 | gatewayapi.enabled | bool | `true` | install gatewayapi RBAC |
 | global.imagePullSecrets | list | `[]` | Reference to one or more secrets to be used when pulling images ref: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/ |
 | infoblox.dnsView | string | `"default"` | DNS view to use for zone operations |
 | infoblox.enabled | bool | `false` | infoblox provider enabled |
 | infoblox.gridHost | string | `"10.0.0.1"` | WAPI address |
 | infoblox.httpPoolConnections | int | `10` | Size of connections pool |
-| infoblox.httpRequestTimeout | int | `20` | Request Timeout in secconds |
+| infoblox.httpRequestTimeout | int | `20` | Request Timeout in seconds |
 | infoblox.sslVerify | bool | `true` | use SSL |
 | infoblox.wapiPort | int | `443` | WAPI port |
 | infoblox.wapiVersion | string | `"2.3.1"` | WAPI version |
@@ -99,7 +117,7 @@ Note: k8gb is architected to run on top of any compliant Kubernetes cluster and 
 | k8gb.clusterGeoTag | string | `"eu"` | Unique geotag for this K8GB instance. This tag identifies the cluster's location or role (e.g., "eu", "us-east", "dc1" or "primary"). This tag should be present in all clusters’ extGslbClustersGeoTags |
 | k8gb.deployCrds | bool | `true` | whether it should also deploy the gslb and dnsendpoints CRDs |
 | k8gb.deployRbac | bool | `true` | whether it should also deploy the service account, cluster role and cluster role binding |
-| k8gb.dnsZones | list | `[{"dnsZoneNegTTL":30,"extraPlugins":[],"extraServerBlocks":"","geoDataField":"","geoDataFilePath":"","loadBalancedZone":"cloud.example.com","parentZone":"example.com"}]` | array of dns zones controlled by gslb |
+| k8gb.dnsZones | list | `[{"dnsZoneNegTTL":30,"extraPlugins":[],"geoDataField":"","geoDataFilePath":"","loadBalancedZone":"cloud.example.com","parentZone":"example.com"}]` | array of dns zones controlled by gslb |
 | k8gb.edgeDNSServers[0] | string | `"1.1.1.1"` | use this DNS server as a main resolver to enable cross k8gb DNS based communication |
 | k8gb.exposeMetrics | bool | `false` | Exposing metrics |
 | k8gb.extGslbClustersGeoTags | string | `"eu,us"` | Comma-separated list of geotags for external K8GB clusters. These are arbitrary, user-defined identifiers (e.g., "eu,us" or "dc2,dc3") used for coordination between K8GB instances If the value remains empty with Infoblox, dynamic geotags are extracted from NS records on the edge DNS. ExternalDNS-based providers (Route53, Cloudflare, etc.) require this value to be set explicitly; see docs/dynamic_geotags.md. |
@@ -137,4 +155,4 @@ Note: k8gb is architected to run on top of any compliant Kubernetes cluster and 
 | tracing.samplingRatio | string | `nil` | float representing the ratio of how often the span should be kept/dropped (env var `TRACING_SAMPLING_RATIO`) if not specified, the AlwaysSample will be used which is the same as 1.0. `0.1` would mean that 10% of samples will be kept |
 | tracing.sidecarImage.pullPolicy | string | `"Always"` |  |
 | tracing.sidecarImage.repository | string | `"otel/opentelemetry-collector"` | OpenTelemetry collector into which the k8gb operator sends the spans. It can be further configured to send its data to somewhere else using exporters (Jaeger for instance) |
-| tracing.sidecarImage.tag | string | `"0.159.0"` |  |
+| tracing.sidecarImage.tag | string | `"0.166.0"` |  |

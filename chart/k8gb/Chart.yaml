@@ -3,19 +3,19 @@ name: k8gb
 description: A Helm chart for Kubernetes Global Balancer
 icon: https://www.k8gb.io/images/k8gb-icon-color.svg
 type: application
-version: v1.0.0
-appVersion: v1.0.0
+version: v1.0.1
+appVersion: v1.0.1
 kubeVersion: ">= 1.32.0-0"
 
 dependencies:
   - name: coredns
     repository: https://coredns.github.io/helm
-    version: 1.47.0
+    version: 1.50.8
   - name: external-dns
     alias: extdns
     condition: extdns.enabled
     repository: https://kubernetes-sigs.github.io/external-dns
-    version: 1.21.1
+    version: 1.24.0
 
 home: https://www.k8gb.io/
 sources:

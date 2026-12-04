@@ -1,8 +1,11 @@
 # GSLB ResourceRef Support
-Starting from v0.15.0, k8gb introduces a much simpler way to link a GSLB resource to an Ingress object in Kubernetes. You no longer need to duplicate the Ingress configuration in your GSLB definition—instead, you can simply reference an existing Ingress. 
+Starting from v0.15.0, k8gb introduces a much simpler way to link a GSLB resource to an Ingress object in Kubernetes. You no longer need to duplicate the Ingress configuration in your GSLB definition—instead, you can simply reference an existing Ingress.
 This makes your Ingress the single source of truth for application routing.
 
-K8GB supports the following ingress resources:
+For **new** deployments, prefer [Gateway API](https://gateway-api.sigs.k8s.io/) resources (supported since v0.17.0). Kubernetes Ingress remains supported; Ingress NGINX itself was
+[retired in March 2026](https://www.kubernetes.dev/blog/2025/11/12/ingress-nginx-retirement/) and should not be chosen for greenfield installs.
+
+K8GB supports the following ingress / gateway resources:
 
 * [Kubernetes Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/)
 * [Kubernetes LoadBalancer Service](https://kubernetes.io/docs/concepts/services-networking/service/#loadbalancer)
@@ -74,6 +77,64 @@ spec:
     kind: HTTPRoute
     name: playground-failover-httproute
 ```
+
+##### Routes attached to a ListenerSet
+A route's `parentRefs` may point at a [ListenerSet](https://gateway-api.sigs.k8s.io/guides/user-guides/listener-set/)
+(`gateway.networking.k8s.io/v1`) instead of a Gateway. k8gb follows the ListenerSet's `spec.parentRef` to the Gateway
+it is attached to and reads that Gateway's addresses, exactly as for a route parented directly to the Gateway.
+This applies to every Gateway API route kind listed above.
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata:
+  name: tenant
+  namespace: tenant
+spec:
+  parentRef:
+    name: shared
+    namespace: gateway-infra
+  listeners:
+    - name: app-443
+      hostname: app.example.com
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: tls-app
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: app
+  namespace: tenant
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: ListenerSet
+      name: tenant
+  hostnames:
+    - app.example.com
+  rules:
+    - backendRefs:
+        - name: app
+          port: 8080
+---
+apiVersion: k8gb.io/v1beta1
+kind: Gslb
+metadata:
+  name: app
+  namespace: tenant
+spec:
+  resourceRef:
+    apiVersion: gateway.networking.k8s.io/v1
+    kind: HTTPRoute
+    name: app
+```
+
+A route may reference several ListenerSets, or a ListenerSet and a Gateway, as long as they all resolve to the same
+Gateway. The experimental `XListenerSet` (`gateway.networking.x-k8s.io`) is not supported.
 
 #### GatewayAPI GRPCRoute
 ```yaml

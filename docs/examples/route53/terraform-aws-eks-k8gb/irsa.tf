@@ -1,11 +1,19 @@
 module "iam_assumable_role_admin" {
-  source                        = "terraform-aws-modules/iam/aws//modules/iam-assumable-role-with-oidc"
-  version                       = "6.8.1"
-  create_role                   = true
-  role_name                     = "external-dns-${var.cluster_name}"
-  provider_url                  = replace(module.eks-cluster.cluster_oidc_issuer_url, "https://", "")
-  role_policy_arns              = [aws_iam_policy.external-dns-route53.arn]
-  oidc_fully_qualified_subjects = ["system:serviceaccount:k8gb:k8gb-external-dns"]
+  source          = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts"
+  version         = "6.12.0"
+  name            = "external-dns-${var.cluster_name}"
+  use_name_prefix = false
+
+  oidc_providers = {
+    eks = {
+      provider_arn               = module.eks-cluster.oidc_provider_arn
+      namespace_service_accounts = ["k8gb:k8gb-external-dns"]
+    }
+  }
+
+  policies = {
+    external-dns-route53 = aws_iam_policy.external-dns-route53.arn
+  }
 }
 
 resource "aws_iam_policy" "external-dns-route53" {

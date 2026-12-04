@@ -4,7 +4,9 @@
 - [Getting started](#getting-started)
 - [Getting help](#getting-help)
 - [Reporting issues](#reporting-issues)
+- [Escalating to the CRA steward](#escalating-to-the-cra-steward)
 - [Contribution flow](#contribution-flow)
+- [Building from source](#building-from-source)
 - [Local setup](#local-setup)
   - [Deploy k8gb locally](#deploy-k8gb-locally)
   - [Upgrade k8gb to local candidate](#upgrade-k8gb-to-local-candidate)
@@ -34,6 +36,8 @@
 k8gb is licensed under [Apache 2 License](https://github.com/k8gb-io/k8gb/blob/master/LICENSE) and accepts contributions via GitHub pull requests.
 This document outlines the resources and guidelines necessary to follow by contributors to the k8gb project.
 
+> **Project policies.** Contributor role development is described in [`CONTRIBUTOR_LADDER.md`](CONTRIBUTOR_LADDER.md). Expectations for AI-assisted contributions are described in [`AI_POLICY.md`](AI_POLICY.md). These documents supplement this guide and do not change its testing, DCO, security, or Maintainer-LGTM requirements.
+
 ## Getting started
 
 - Fork the repository on GitHub
@@ -50,7 +54,30 @@ Another great way to get help is to attend the community meetings. Community mee
 ## Reporting issues
 
 Reporting bugs is one of the best ways to contribute.
-Feel free to open an issue describing your problem or question.
+Before opening an issue, search the [existing issues](https://github.com/k8gb-io/k8gb/issues) to see whether the problem has already been reported.
+If it hasn't, [open a new issue](https://github.com/k8gb-io/k8gb/issues/new) and include:
+
+- the k8gb version (Helm chart and app version)
+- the Kubernetes version and distribution, and how many clusters are involved
+- the DNS provider, for example Route53, Infoblox or Cloudflare
+- the `Gslb` resource and Helm values involved, with any secrets removed
+- the k8gb controller logs, for example `kubectl logs -n <namespace> -l name=k8gb`
+- the steps to reproduce, what you expected to happen, and what happened instead
+
+Questions are welcome too, as an issue or in the channels listed under [Getting help](#getting-help).
+
+Please don't report security vulnerabilities in public issues. Follow [SECURITY.md](SECURITY.md) instead.
+
+## Escalating to the CRA steward
+
+k8gb is supported under the Linux Foundation CRA stewardship framework, as stated in [SECURITY.md](SECURITY.md).
+Maintainers escalate two kinds of event to the Linux Foundation steward at [steward@linuxfoundation.org](mailto:steward@linuxfoundation.org):
+
+- **Actively exploited vulnerabilities:** a vulnerability where the project has reliable evidence that a malicious actor has exploited it.
+- **Severe incidents:** a security compromise of the project's own IT infrastructure.
+
+Ordinary vulnerabilities with no evidence of exploitation are not escalation events and follow the process in [SECURITY.md](SECURITY.md).
+Remediation never waits on the decision to escalate.
 
 ## Contribution flow
 
@@ -65,6 +92,18 @@ Following is a rough outline for the contributor's workflow:
 - Submit a pull request to k8gb-io/k8gb GitHub repository.
 - Resolve review comments.
 - PR must receive an "LGTM" approval from at least one maintainer listed in the `CODEOWNERS` file.
+
+## Building from source
+
+k8gb is written in Go. The Go version and all library dependencies are pinned in [`go.mod`](https://github.com/k8gb-io/k8gb/blob/master/go.mod), and [`DEPENDENCY.md`](https://github.com/k8gb-io/k8gb/blob/master/DEPENDENCY.md) describes how dependencies are managed.
+The tools needed to build and test locally (Go, yq v4, Git, Docker, kubectl, Helm and k3d) are listed in the [environment prerequisites](docs/local.md#environment-prerequisites) of the local playground guide.
+
+From the repository root:
+
+- `make test` generates code and CRD manifests and runs the unit tests.
+- `make lint` installs the pinned golangci-lint version and runs it.
+- `make release-images` builds the k8gb binaries and container image locally with GoReleaser, as a snapshot that publishes nothing.
+- `make upgrade-candidate` builds an image from your working tree and deploys it to the local test clusters, see [Local setup](#local-setup).
 
 ## Local setup
 
@@ -249,7 +288,21 @@ Pull requests should also use the appropriate project labels ("bug", "enhancemen
 
 ## Documentation
 
-If contribution changes the existing APIs or user interface, it must include sufficient documentation explaining the use of the new or updated feature.
+If a contribution changes existing APIs or the user interface, include enough documentation to explain the new or updated feature.
+
+k8gb.io is built from this repository with MkDocs (`mkdocs.yml`). The same
+markdown is also read on GitHub, so link style depends on where the file lives:
+
+- **Repository-root files** (`README.md`, `CONTRIBUTING.md`): use `docs/<page>.md`
+  so GitHub resolves the path. `docs/link_fixer.py` rewrites those hrefs when
+  MkDocs builds the site.
+- **Files under `docs/`**: use same-tree relative links (`local.md`, `../metrics.md`).
+- **Targets outside `docs/`** (for example `adr/`): use a GitHub blob or tree URL.
+- **Symlinked nav pages**: keep paths correct for the real file; `link_fixer.py`
+  rewrites them for the MkDocs path (see `docs/crossplane_globalapp.md`).
+
+`mkdocs build --strict` fails the build if a markdown link does not resolve
+inside the docs tree.
 
 Markdown under `docs/` is published via MkDocs (see `mkdocs.yml`). Before opening a docs PR, run the same checks CI runs:
 

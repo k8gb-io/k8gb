@@ -24,7 +24,9 @@ For more user-centric targets in that makefile consult `make help`.
 
 ## Environment prerequisites
 
-- [Install **Go**](https://golang.org/dl/) — use the version pinned in the repository's `go.mod` (currently `1.26.5`)
+- [Install **Go**](https://go.dev/dl/) — use the version pinned in [`go.mod`](https://github.com/k8gb-io/k8gb/blob/master/go.mod) (CI uses `go-version-file: ./go.mod`)
+
+- [Install **yq v4**](https://github.com/mikefarah/yq) (Mike Farah's implementation), required by `make test` to generate CRD manifests.
 
 - [Install **Git**](https://git-scm.com/downloads)
 
@@ -43,6 +45,8 @@ For more user-centric targets in that makefile consult `make help`.
  - [install **helm3**](https://helm.sh/docs/intro/install/) to deploy k8gb and related test workloads
 
  - [install **k3d**](https://k3d.io/) to run local [k3s](https://k3s.io/) clusters (minimum v5.3.0 version is required)
+
+ - Install **GNU coreutils** for `timeout`, used to bound image imports. It is included in most Linux distributions; on macOS, run `brew install coreutils` to provide `gtimeout`.
 
  - [install **golangci-lint**](https://golangci-lint.run/docs/welcome/install/) for code quality checks
 

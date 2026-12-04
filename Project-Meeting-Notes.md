@@ -27,8 +27,291 @@ Join the [Zoom Meeting](https://zoom-lfx.platform.linuxfoundation.org/meeting/92
 - Medium: [https://medium.com/@kubernetesglobalbalancer](https://medium.com/@kubernetesglobalbalancer) 
 - YouTube: [https://youtube.com/@k8gb823](https://youtube.com/@k8gb823)
 
+<details open><summary><strong>November 25, 2026 #105</strong></summary>
 
-<details open><summary><strong>August 5, 2026 #98</strong></summary>
+## November 25, 2026 #105
+
+**Attendees**
+
+- Dinar
+- Yury
+- Bradley
+
+**Backlog**
+
+- [Issue Review](https://github.com/k8gb-io/k8gb/issues)
+- [PR Reviews](https://github.com/k8gb-io/k8gb/pulls)
+
+[**Zoom Recording**](https://zoom.us/rec/share/VQRw9Ag4si36bquYNgOWi5HsRfwABobpfIv--uOuNoAnEIWyvY639gM6M9GPIXvL.f6G2aprEPkKK_fVi) | [**On YouTube**](https://youtu.be/32N20QLbu3Y)
+
+**Agenda**
+
+- <u>News</u>
+  - Security Slam
+    - The Security Slam is a collaborative, 30-day virtual challenge hosted by the Cloud Native Computing Foundation (CNCF) and the Open Source Security Foundation (OpenSSF) that helps open source maintainers and contributors strengthen their projects' security posture through practical, milestone-based hygiene goals.
+    - Due to [@itsfarhan](https://github.com/itsfarhan)'s efforts, k8gb earned 6/6 badges in this year's Security Slam: https://securityslam.com/outcomes/fall-2026/k8gb
+  - KubeCon
+    - k8gb talks:
+      - Lightning talk
+        - **k8gb is growing up** highlighted k8gb's latest updates, community growth, and real-world applications in resilient AI inference and sovereign multi-cloud infrastructure.
+        - [recording](https://www.youtube.com/watch?v=aUFtEHqHhsY) | [slides](https://drive.google.com/file/d/14CShYYlPqkW1MKxWXSvA7lM0aF1hum6V/view?usp=sharing) | [Fabrizio Sgura](https://github.com/xiloss)'s [linkedin post](https://lnkd.in/p/eFUvCbt4)
+      - Kubernetes on Edge Day
+        - **When the Region Goes Dark** demonstrated how k8gb delivers decentralized, DNS-based global load balancing and automated failover across distributed edge sites, even during intermittent connectivity and network partitions - without relying on a central proxy or single provider.
+        - [recording](https://www.youtube.com/watch?v=0LpKYR3gAz4) | [slides](https://drive.google.com/file/d/1n5xy8EgWB-KP-6en0jAEckYkZBZ6YpeP/view?usp=sharing) | [Fabrizio Sgura](https://github.com/xiloss)'s [linkedin post](https://lnkd.in/p/e9rgrJdv)
+    - booth
+      - lots of preventing split brain, building a sovereign stack, balancing ai inference workloads
+      - multiple folks asked about single-cluster failover - blog post / demo in the coming weeks
+  - KCD Porto
+    - k8gb talks:
+      - In [**Highly Available, Barely Running - Multi-Region HA That Doesn't Cost Twice**](https://kcd-porto-2026.sessionize.com/session/1300190), [Nuno Guedes](https://github.com/infbase) and [Filipe Revez](https://github.com/filipevrevez) demonstrated a cost-effective, open-source architecture for multi-region and multi-cloud high availability that uses Flux, KEDA, and k8gb to scale standby workloads from zero on demand and automate DNS-based failover without expensive, idle infrastructure.
+      - In [**Open Source Is Not Free: Why Enterprises Must Help Build the Software They Depend On**](https://kcd-porto-2026.sessionize.com/session/1298811), [Nuno Guedes](https://github.com/infbase) and [Yury](https://github.com/ytsarev) used the journey of k8gb to show why enterprises must move beyond passive consumption and actively sustain the open-source software they rely on through production validation, maintainer support, and non-code contributions.
+- <u>(More) Community Contributions</u>
+  - [Karsten S](https://www.linkedin.com/in/kubernetes-experte/) explained how network partitions between Kubernetes clusters can trigger a split-brain "false failover" in k8gb hot-cold setups—causing both clusters to serve traffic simultaneously—and shares practical monitoring, testing, and architectural mitigation strategies in [this LinkedIn post](https://lnkd.in/p/ejk6W9RP). Karsten [has written about k8gb before](https://lnkd.in/p/eyQQKVXH). 
+  - [46 PRs closed since last time](https://github.com/k8gb-io/k8gb/pulls?q=is%3Apr+state%3Aclosed+closed%3A%3E%40today-4w). Some highlights:
+    - [@vicsufer](https://github.com/vicsufer) added [Gateway API ListenerSet support](https://github.com/k8gb-io/k8gb/pull/2540). k8gb now accepts routes whose parent is a ListenerSet, part of the Gateway API v1.5 standard. Before this, those routes failed because k8gb only looked for a Gateway parent.
+    - [@ankushkhakale](https://github.com/ankushkhakale) added [DNS fallback on SERVFAIL](https://github.com/k8gb-io/k8gb/pull/2625). When a DNS server answers SERVFAIL, k8gb now tries the next configured server. Before, it only did that on network errors. He also [moved public DNS integration tests into their own suite](https://github.com/k8gb-io/k8gb/pull/2605).
+- WIP Reference Architectures / Demos
+  - [NeoNephos](https://github.com/k8gb-io/k8gb/issues/2535)
+  - [KEDA](https://github.com/k8gb-io/k8gb/issues/2536)
+  - [Add opt-in NVIDIA Dynamo routing and failover demo](https://github.com/k8gb-io/k8gb/pull/2579)
+  - [Zero-Traffic Region Upgrades with GitOps](https://github.com/k8gb-io/k8gb/issues/2618)
+
+**Actions**
+
+- [docs PRs](https://github.com/k8gb-io/k8gb/pulls?q=is%3Apr+state%3Aopen+docs%3A)
+- some [old, forgotten actions](#old-actions) 😭 
+- figure out FOSSA failure (looks good in workflows, but badge on site shows failure)... need access / ping LF - FOSSA looks green now
+- https://github.com/k8gb-io/k8gb/actions/runs/38555953119/job/115825003921 - scorecard workflow/job to fix in master
+- k8gb 1.1 release to include latest security fixes
+- https://github.com/k8gb-io/coredns-crd-plugin security release first to include into 1.1
+- figure out how to run the same scanner as artifact hub before the release https://artifacthub.io/packages/helm/k8gb/k8gb?modal=security-report to catch issues early
+
+</details>
+
+<details><summary><strong>October 28, 2026 #104</strong></summary>
+
+## October 28, 2026 #104
+
+**Attendees**
+- [@itsfarhan](https://github.com/itsfarhan)
+- [@infbase](https://github.com/infbase)
+- [@elohmrow](https://github.com/elohmrow)
+
+**Backlog**
+- [Issue Review](https://github.com/k8gb-io/k8gb/issues)
+- [PR Reviews](https://github.com/k8gb-io/k8gb/pulls)
+
+[**Zoom Recording**](https://zoom.us/rec/share/CIAvF_a5PcTM_wIiqHHStqIkRw1dahXiapG-dCQ37qc_P__o9E5CiUPLpeB_87N0.FwGqkRzJYEstJT-S) | [**On YouTube**](https://youtu.be/RkXa8utL6Q0)
+
+**Agenda**
+
+- <u>News</u>
+  - [@itsfarhan](https://github.com/itsfarhan) is working hard on the [Security Slam Fall 2026: OSPS Baseline L2 work plan](https://github.com/k8gb-io/k8gb/issues/2563) ... let's help! Badges earned so far:
+    - [Cleaner, Chronicler and CRA Readiness](https://securityslam.com/slam26/participating-projects)
+    - Next up: Inspector Badge - work started here [Update self-assessment.md to the OpenSSF self-assessment template](https://github.com/k8gb-io/k8gb/pull/2574)
+  - Yury gave a great talk at Sovereign Cloud Days last week: [Who Controls the Failover? Sovereign Global Traffic Management with Kubernetes](https://www.sovereign-cloud-days.eu/en/event/sovereign-cloud-days-2026-1/track/who-controls-the-failover-sovereign-global-traffic-management-with-kubernetes-63) ... arguing that a truly “sovereign” cloud also controls its own failover, and showing how k8gb can switch traffic between Kubernetes clusters using DNS without depending on any one cloud provider. Timely, given Google's recent "power event" ;) [Here are the slides](https://drive.google.com/file/d/1XAC71NuRYxLEdvfOJgAQFmKvMDb_sOfs/view?usp=sharing)
+- <u>Community Contributions</u>
+  - CLO Monitor - Agent Readiness report
+    - [@higgsboson1710](https://github.com/higgsboson1710) --> [docs: add AGENTS.md for CLOMonitor Agent Readiness](https://github.com/k8gb-io/k8gb/pull/2564)
+    - [@itsfarhan](https://github.com/itsfarhan) --> [docs: publish llms.txt and Markdown pages for agent readiness](https://github.com/k8gb-io/k8gb/pull/2569)
+  - [@michalcukierman](https://github.com/michalcukierman) ... these relate to per-application zone delegation
+    - [fix: allow local delegation withdrawal while peers remain](https://github.com/k8gb-io/k8gb/pull/2560) ... fixes a bug in k8gb where a cluster leaving a dynamic zone could have its ZoneDelegation held in a terminating state by peers that were still serving the zone, which blocked it from rejoining under the same name. With the fix, the cluster can withdraw on its own once the parent DNS confirms its NS and glue records are gone.
+    - [fix: resolve application A records at the zone apex](https://github.com/k8gb-io/coredns-crd-plugin/pull/170) ... fixes the CoreDNS plugin returning empty answers to A queries for a zone’s apex, which broke per-application delegation where the app hostname is itself the delegated zone (e.g. project.edge.example.com). Those queries now resolve to the app’s healthy IP addresses.
+  - [k8gb-ui](https://github.com/steemax/k8gb-ui) ... a web console for viewing and managing k8gb Gslb resources across several Kubernetes clusters from one place
+- <u>Other</u>
+  - [external-dns has a new CRD](https://github.com/kubernetes-sigs/external-dns/blob/2abb229c77453b29273345443e636d2cc2d78103/config/crd/standard/dnsendpoints.externaldns.k8s.io.yaml) ... https://github.com/kubernetes-sigs/external-dns/pull/5372 ... these are meant to [allow finer grained control over endpoint.DNSEndpoint custom resource](https://github.com/kubernetes-sigs/external-dns/issues/4575)
+  - [Add opt-in NVIDIA Dynamo routing and failover demo](https://github.com/k8gb-io/k8gb/pull/2579) ... this is a follow-on / companion demo to our earlier [AI Inference Resilience Demo](https://github.com/k8gb-io/k8gb/blob/master/docs/ai-inference-demo.md) ... adds an optional demo showing k8gb failing over AI inference traffic between two regions: each region runs a small Qwen model on NVIDIA Dynamo, and when the primary region’s frontend goes down, DNS sends requests to the other one.
+  - [PRs since last time](https://github.com/k8gb-io/k8gb/pulls?q=is%3Apr+state%3Aclosed+closed%3A%3E%40today-2w) 
+- <u>KubeCon</u>
+  - [Lightning Talk](https://events.linuxfoundation.org/kubecon-cloudnativecon-north-america/program/schedule/?id=1289881)
+  - Booth
+    - Tuesday 3:00 PM – 7:00 PM, Wednesday 1:55 PM – 5:00 PM, Thursday 12:25 PM – 2:00 PM
+    - Kiosk Number: P-8B
+    - Location: Solutions Showcase | Level 1 | Hall 5
+
+**Actions**
+- [docs PRs](https://github.com/k8gb-io/k8gb/pulls?q=is%3Apr+state%3Aopen+docs%3A)
+- some [old, forgotten actions](#old-actions) 😭 
+- figure out FOSSA failure (looks good in workflows, but badge on site shows failure)... need access / ping LF - FOSSA looks green now
+- https://github.com/k8gb-io/k8gb/actions/runs/38555953119/job/115825003921 - scorecard workflow/job to fix in master
+- k8gb 1.1 release to include latest security fixes
+- https://github.com/k8gb-io/coredns-crd-plugin security release first to include into 1.1
+- figure out how to run the same scanner as artifact hub before the release https://artifacthub.io/packages/helm/k8gb/k8gb?modal=security-report to catch issues early
+
+**Nice-to-Haves**
+- Reference platforms: [NeoNephos](https://github.com/k8gb-io/k8gb/issues/2535), [KEDA](https://github.com/k8gb-io/k8gb/issues/2536), Sidero, etc.
+- KEDA+k8gb integration talk submitted to Sovereign Days together with Jirka [@jkremser](https://github.com/jkremser)
+
+</details>
+
+<details><summary><strong>October 14, 2026 #103</strong></summary>
+
+## October 14, 2026 #103
+
+**Attendees**
+- [@itsfarhan](https://github.com/itsfarhan)
+- [@k0da](https://github.com/k0da)
+- [@ytsarev](https://github.com/ytsarev)
+
+**Backlog**
+- [Issue Review](https://github.com/k8gb-io/k8gb/issues)
+- [PR Reviews](https://github.com/k8gb-io/k8gb/pulls)
+
+[**Zoom Recording**](https://zoom.us/rec/share/bd8p3FWC4nvlsTtVFmQ1xed0cGWfq6cVjoiDkKjXgsl52uksETDNdT8ubt3etjQ_.e9XOx0FfFBmx3Vga) | [**On YouTube**](https://youtu.be/NtmiDRpjPT0)
+
+**Agenda**
+
+- News
+  - Congrats to [@itsfarhan](https://github.com/itsfarhan) for becoming k8gb's first official `Contributor` on our new ladder: https://github.com/k8gb-io/k8gb/issues/2534 🎉
+  - k8gb featured in [KubeCon China keynote](https://youtu.be/sE7w96iH_L0?t=405i) 🔥
+- Talks / Events
+  - KubeCon NA: submitted for `:all-the-things:`: Lightning Talk, Contribfest, Maintainer Track, Co-located, Main Track ... k8gb is everywhere!
+  - EU Sovereign Cloud Days: [Who Controls the Failover? Sovereign Global Traffic Management with Kubernetes](https://www.sovereign-cloud-days.eu/en/event/sovereign-cloud-days-2026-1/track/who-controls-the-failover-sovereign-global-traffic-management-with-kubernetes-63)
+  - Participating in [Security Slam 2026](https://securityslam.com/slam26/participating-projects)
+    - thanks [@aryasoni98](https://github.com/aryasoni98) and [@itsfarhan](https://github.com/itsfarhan)!!
+- [FAUN.dev review](https://faun.dev/toolbox/k8gb/review/)
+- Community Contributions
+  - https://github.com/k8gb-io/k8gb/pull/2513
+- Other
+  - CLOMonitor new agentic readiness metric failing: 
+    - https://clomonitor.io/projects/cncf/k8gb#k8gb_agent_readiness --> new `good first` issue https://github.com/k8gb-io/k8gb/issues/2539
+  - be careful of upcoming ExternalDNS breaking change (v0.22.0): https://lnkd.in/p/e3uZmQQJ
+
+**Actions**
+- [docs PRs](https://github.com/k8gb-io/k8gb/pulls?q=is%3Apr+state%3Aopen+docs%3A)
+- Move the community meeting to a US-friendly time. - Nice idea by @k0da to make bi-weekly rotation between EU and US friendly slots  
+- some [old, forgotten actions](#old-actions) 😭 
+- figure out FOSSA failure (looks good in workflows, but badge on site shows failure)... need access / ping LF - FOSSA looks green now
+- https://github.com/k8gb-io/k8gb/actions/runs/38555953119/job/115825003921 - scorecard workflow/job to fix in master
+- k8gb 1.1 release to include latest security fixes
+- https://github.com/k8gb-io/coredns-crd-plugin security release first to include into 1.1
+- figure out how to run the same scanner as artifact hub before the release https://artifacthub.io/packages/helm/k8gb/k8gb?modal=security-report to catch issues early
+
+**Nice-to-Haves**
+- Reference platforms: [NeoNephos](https://github.com/k8gb-io/k8gb/issues/2535), [KEDA](https://github.com/k8gb-io/k8gb/issues/2536), Sidero, etc.
+- KEDA+k8gb integration talk submitted to Sovereign Days together with Jirka [@jkremser](https://github.com/jkremser)
+</details>
+
+<details><summary><strong>September 30, 2026 #102</strong></summary>
+
+## September 30, 2026 #102
+
+**Attendees**
+- [@ytsarev](https://github.com/ytsarev)
+- [@elohmrow](https://github.com/elohmrow)
+
+**Backlog**
+- [Issue Review](https://github.com/k8gb-io/k8gb/issues)
+- [PR Reviews](https://github.com/k8gb-io/k8gb/pulls)
+
+[**Zoom Recording**](https://zoom.us/rec/share/rRRwBynwbcsbUEte0-qI6ts1x62921LxFACFcV2AmOMXO61qnfxqwnX14ge7EEut.vYkAbVsUeiHQ2ZX8) | [**On YouTube**](https://youtu.be/b3RN-kWG3Ks)
+
+**Agenda**
+
+- CLOMonitor new agentic readiness metric failing: 
+  - https://clomonitor.io/projects/cncf/k8gb#k8gb_agent_readiness --> new `good first` issue https://github.com/k8gb-io/k8gb/issues/2539
+- be careful of upcoming ExternalDNS breaking change (v0.22.0): https://lnkd.in/p/e3uZmQQJ
+  - need to get a better idea of the blast radius here, so for now cannot approve things like https://github.com/k8gb-io/k8gb/pull/2537    
+- new Gateway API contributor: https://github.com/k8gb-io/k8gb/pull/2540
+- introduce CNCF automation for maintainers: https://github.com/k8gb-io/k8gb/pull/2532
+- add requirements for becoming a Contributor: https://github.com/k8gb-io/k8gb/pull/2533
+  - confirm first contributor!: https://github.com/k8gb-io/k8gb/issues/2534 
+- this https://github.com/k8gb-io/k8gb/pull/2525 is failing due to a problem with Istio ... @ytsarev will manual push without the Istio change.
+
+**Actions**
+- [docs PRs](https://github.com/k8gb-io/k8gb/pulls?q=is%3Apr+state%3Aopen+docs%3A)
+- Move the community meeting to a US-friendly time. 
+- some [old, forgotten actions](#old-actions) 😭 
+- figure out FOSSA failure (looks good in workflows, but badge on site shows failure)... need access / ping LF
+- figure out if we need to do anything (ex: officially recording in docu) around Farhan's progression to Contributor status with respect to:
+  - https://www.k8gb.io/master/CONTRIBUTOR_LADDER/
+  - https://github.com/k8gb-io/k8gb/pull/2532
+- @ytsarev to re-push https://github.com/k8gb-io/k8gb/pull/2401
+
+**Nice-to-Haves**
+- Reference platforms: [NeoNephos](https://github.com/k8gb-io/k8gb/issues/2535), [KEDA](https://github.com/k8gb-io/k8gb/issues/2536), Sidero, etc.
+
+</details>
+
+<details><summary><strong>September 16, 2026 #101</strong></summary>
+
+## September 16, 2026 #101
+
+**Attendees**
+- [@ytsarev](https://github.com/ytsarev)
+- [@elohmrow](https://github.com/elohmrow)
+- [@k0da](https://github.com/k0da)
+
+**Backlog**
+- [Issue Review](https://github.com/k8gb-io/k8gb/issues)
+- [PR Reviews](https://github.com/k8gb-io/k8gb/pulls)
+
+[**Zoom Recording**](https://zoom.us/rec/share/TWF7jUYkC1xT_Aa1wP0SZAE3tEFuQ1L30H7zVPHuqRT-JlkWSKQNqKpHEymuIBks.IBAUZI5pN9WnjBpn) | [**On YouTube**](https://youtu.be/Z-_kPeDgVNs)
+
+**Agenda**
+- k8gb in the news: [K8gb Hits CNCF Incubating: DNS GSLB for Self-Hosted Clusters Without Route 53](https://bex.co/blog/2026/08/22/k8gb-cncf-incubating-global-load-balancing-self-hosted-clusters)
+- new [contributor ladder](https://www.k8gb.io/master/CONTRIBUTOR_LADDER/) and [ai policy](https://www.k8gb.io/master/AI_POLICY/)
+- Community Update - since last meeting:
+  - 10 new stargazers
+  - 26 new LinkedIn followers
+- Scarf
+  - most traffic from US, 2nd most from Germany
+  - one LinkedIn post got like from someone at FB, who are also appearing in
+  page views on Scarf
+- Failing tests
+  - [FOSSA License Scan](https://app.fossa.com/projects/custom%2B162%2Fgithub.com%2Fk8gb-io%2Fk8gb/refs/branch/master/c65d73d7d35568b1584dc3d5d21dd6369497cf25/preview?revisionScanId=121073088)
+  - [Helm Publish workflow](https://github.com/k8gb-io/k8gb/actions/workflows/helm_publish.yaml)
+
+**Actions**
+- new issues to create:
+  - v1.0.1 with https://github.com/k8gb-io/k8gb/pull/2401 ... first pushs again to that PR to ensure tests ran (GH issue last time)
+  - update contributor ladder to include nominating / approval process to become a contributor ... then test it with [@itsfarhan](https://github.com/itsfarhan)
+  - reach out to https://bex.co/blog/authors/dora - how are they using k8gb, maybe a blog post or joint talk at KubeCon Barcelona
+  - figure out FOSSA failure (looks good in workflows, but badge on site shows failure)... need access / ping LF
+  - figure out why [this run](https://github.com/k8gb-io/k8gb/actions/runs/35077432107/job/104733074039) failed
+- [docs PRs](https://github.com/k8gb-io/k8gb/pulls?q=is%3Apr+state%3Aopen+docs%3A)
+- Move the community meeting to a US-friendly time. 
+- some [old, forgotten actions](#old-actions) 😭 
+
+**Nice-to-Haves**
+- Reference platforms: NeoNephos, Sidero, etc.
+
+</details>
+
+<details><summary><strong>🎉 September 2, 2026 #100 🎉</strong></summary>
+
+## September 2, 2026 #100
+
+**Attendees**
+
+- [@kuritka](https://github.com/kuritka)
+- [@ytsarev](https://github.com/ytsarev)
+- [@elohmrow](https://github.com/elohmrow)
+- [@k0da](https://github.com/k0da)
+
+**Backlog**
+
+- [Issue Review](https://github.com/k8gb-io/k8gb/issues)
+- [PR Reviews](https://github.com/k8gb-io/k8gb/pulls)
+
+[**Zoom Recording**](https://zoom.us/rec/share/dL0BU1aZIzAZ5D4zpKnmg9v-z6P6QL86KMzZwTrVayQ3VjAaQZ_6Kg3piJsCg9Tt.jVQG7uMuEWscktSk)
+
+[**On YouTube**](https://youtu.be/t38x_kjLcAQ)
+
+**News**
+
+**Agenda**
+
+- Release v1.0!!
+
+**Actions**
+
+- Move the community meeting to a US-friendly time.
+- Docs PRs overview by @aryasoni98 
+
+</details>
+
+<details><summary><strong>August 5, 2026 #98</strong></summary>
 
 ## August 5, 2026 #98
 
@@ -185,7 +468,7 @@ Join the [Zoom Meeting](https://zoom-lfx.platform.linuxfoundation.org/meeting/92
     - **k8s-native IDP networking layer**. Platform engineers are positioning k8gb as the multi-cluster traffic and dns layer inside a broader idp, rather than as a standalone gslb product.
 - **what's your use case?**
 
-**Actions**
+<a id="old-actions"></a>**Actions**
 
 - create a k0rdent reference platform
 - create a blog post highlighting new zone delegation functionality, extend k8gb documentation once the feature is finished

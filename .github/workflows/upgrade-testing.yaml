@@ -2,22 +2,13 @@ name: Upgrade Testing
 
 on:
   push:
-    paths-ignore:
-      - '**.md'
-      - '**.svg'
-      - '**.drawio'
-      - '.spelling'
+    branches: [master]
   pull_request:
     branches:
       - master
     # The specific activity types are listed here to include "labeled" and "unlabeled"
     # (which are not included by default for the "pull_request" trigger).
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
-    paths-ignore:
-      - '**.md'
-      - '**.svg'
-      - '**.drawio'
-      - '.spelling'
 permissions:
   contents: read
 
@@ -25,29 +16,9 @@ env:
   K3D_VERSION: v5.8.3
 
 jobs:
-  skip-check:
-    runs-on: ubuntu-latest
-    name: Skip the job?
-    outputs:
-          should_skip: ${{ steps.skip_check.outputs.should_skip }}
-    steps:
-    - name: Harden Runner
-      uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
-      with:
-        egress-policy: block
-        allowed-endpoints: >-
-          api.github.com:443
-
-    - id: skip_check
-      uses: fkirc/skip-duplicate-actions@b974a9395958c231af965b70070979a577efa578 # v5.3.2
-      with:
-        skip_after_successful_duplicate: 'true'
-        do_not_skip: '["workflow_dispatch", "schedule"]'
-
   upgrade-testing:
-    runs-on: ubuntu-24.04
-    needs: skip-check
-    if: ${{ needs.skip-check.outputs.should_skip != 'true' }} && !contains( github.event.pull_request.labels.*.name, 'renovate')
+    runs-on: ubuntu-26.04
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'renovate') }}
     steps:
       # Keep Terratest exempt: Harden Runner sinkholes localhost DNS lookups
       # used by Podinfo health probes, preventing the test pods from becoming ready.
@@ -56,19 +27,19 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
          go-version-file: ./go.mod
 
       - name: Setup helm
-        uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
-          version: v4.2.4
+          version: v4.3.2
 
       - name: Build artifacts
-        uses: goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94 # v7.2.3
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
-          version: v2.12.7
+          version: v2.20.3
           args: release --clean --skip=publish,validate,sbom,sign --snapshot
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -95,9 +66,11 @@ jobs:
           k3d-version: ${{ env.K3D_VERSION }}
 
       - name: K8GB deploy stable version
+        timeout-minutes: 20
         run: make deploy-stable-version list-running-pods
 
       - name: K8GB deploy test version
+        timeout-minutes: 20
         run: make deploy-test-version list-running-pods
 
       - name: Run Terratest
@@ -111,7 +84,7 @@ jobs:
         if: always()
         uses: ./.github/actions/print-terratest-debug
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: terratest-logs

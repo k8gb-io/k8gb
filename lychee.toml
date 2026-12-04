@@ -43,6 +43,10 @@ exclude = [
     'github\.com/k8gb-io/k8gb/(tree|blob)/master/deploy',
     # admiralty.io presents a netlify.app TLS cert, so lychee fails on SSL.
     'admiralty\.io',
+    # linkedin.com blocks automated checkers (returns status 999).
+    'linkedin\.com',
+    # securityslam.com blocks automated checkers.
+    'securityslam\.com',
 ]
 
 # Symlinked copies are checked via the canonical root files (README.md, CONTRIBUTING.md).

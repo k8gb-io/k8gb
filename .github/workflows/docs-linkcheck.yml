@@ -101,7 +101,8 @@ jobs:
             mkdocs-material \
             mkdocs-git-revision-date-localized-plugin \
             mkdocs-simple-hooks \
-            mike
+            mike \
+            mkdocs-llmstxt==0.5.1
 
       - name: Build docs (strict)
         run: mkdocs build --strict

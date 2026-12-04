@@ -15,17 +15,40 @@ Feel free to reuse this code fully or partially and adapt for your existing scen
 * EKS custom tags
 * IRSA(IAM Roles for Service Accounts) role reference
 
-## Install Ingress Controller
+## Ingress controller used by this walkthrough
+
+This walkthrough uses ingress-nginx. The application manifests below create an Ingress with
+`ingressClassName: nginx` and a Gslb referencing that Ingress. A Gateway API deployment requires
+corresponding Gateway, HTTPRoute, and Gslb manifests.
+
+For **new** deployments, prefer a maintained [Gateway API](https://gateway-api.sigs.k8s.io/) implementation.
+k8gb supports HTTPRoute and other route resources through `spec.resourceRef` — see
+[Resource References](resource_ref.md). Local playground examples are available under
+`deploy/gslb/*gatewayapi*`.
+
+Kubernetes Ingress remains supported with maintained Ingress controllers. The retirement below
+applies specifically to ingress-nginx.
+
+> **ingress-nginx status:** the Kubernetes ingress-nginx project was
+> [retired in March 2026](https://www.kubernetes.dev/blog/2025/11/12/ingress-nginx-retirement/)
+> ([Steering/SRC statement](https://www.kubernetes.io/blog/2026/01/29/ingress-nginx-statement/)).
+> Do not start new production installs on it. Existing tutorials that still show
+> `ingressClassName: nginx` are legacy examples only.
+
+The following pinned manifest is retained as a legacy ingress-nginx installation reference:
 
 ```sh
-kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v0.40.2/deploy/static/provider/aws/deploy.yaml
+# Legacy path only — prefer Gateway API for new installs
+kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/deploy/static/provider/aws/deploy.yaml
 ```
 
 ## Deploy k8gb
 
 Example helm configuration files can be found [here](https://github.com/k8gb-io/k8gb/tree/master/docs/examples/route53/k8gb)
 
-Modify them to reflect your `dnsZone`, `edgeDNSZone`, valid `hostedZoneID` and `irsaRole` ARN.
+Modify the example files to set `k8gb.dnsZones` (`loadBalancedZone` / `parentZone`), `k8gb.edgeDNSServers` (an array), `extdns.domainFilters` (the parent zones), and the IRSA role ARN in `extdns.serviceAccount.annotations["eks.amazonaws.com/role-arn"]`. To restrict ExternalDNS to a particular hosted zone ID, set `extdns.extraArgs.zone-id-filter`.
+
+> **Migration note:** the current chart requires `k8gb.dnsZones`; the legacy `k8gb.dnsZone` / `k8gb.edgeDNSZone` keys are no longer supported. See [Multizone Support](multizone.md).
 
 Clone k8gb repository and use `helm` with custom values
 
@@ -75,7 +98,7 @@ kubectl -n test-gslb get gslb test-gslb-failover -o yaml
 aws route53 list-resource-record-sets --hosted-zone-id $YOUR_HOSTED_ZONE_ID
 ```
 
-You should see that `gslb-ns-$dnsZone-$geotag` NS and glue A records were created to
+You should see that `gslb-ns-$loadBalancedZone-$geotag` NS and glue A records were created to
 automatically configure DNS zone delegation.
 
 * Check test application availability.

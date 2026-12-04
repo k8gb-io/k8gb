@@ -10,6 +10,7 @@ spec:
         http:
           paths:
           - path: /
+            pathType: Prefix
             backend:
               service:
                 name: frontend-podinfo # Service name to enable GSLB for

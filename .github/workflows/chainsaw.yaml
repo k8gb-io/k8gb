@@ -6,22 +6,12 @@ on:
       - master
     tags:
       - '**'
-    paths-ignore:
-      - '**.md'
-      - '**.svg'
-      - '**.drawio'
-      - '.spelling'
   pull_request:
     branches:
       - master
     # The specific activity types are listed here to include "labeled" and "unlabeled"
     # (which are not included by default for the "pull_request" trigger).
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
-    paths-ignore:
-      - '**.md'
-      - '**.svg'
-      - '**.drawio'
-      - '.spelling'
 permissions:
   contents: read
 
@@ -34,17 +24,18 @@ env:
 
 jobs:
   chainsaw:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     strategy:
       matrix:
         k8s-version: ${{ contains(github.event.pull_request.labels.*.name, 'heavy-tests') && fromJSON('["v1.32.11-k3s1","v1.33.7-k3s1","v1.34.3-k3s1"]') || fromJSON('["v1.34.3-k3s1"]') }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           # Audit: https://github.com/k8gb-io/k8gb/actions/runs/34329541730
           # Include Go/tool downloads on cache misses and regional Kubernetes registry redirects.
+          # Istio's chart repository redirects from blob.istio.io to istio-release.r2.istio.io.
           allowed-endpoints: >-
             api.github.com:443
             github.com:443
@@ -72,7 +63,8 @@ jobs:
             coredns.github.io:443
             kubernetes-sigs.github.io:443
             kubernetes.github.io:443
-            istio-release.storage.googleapis.com:443
+            blob.istio.io:443
+            istio-release.r2.istio.io:443
             stefanprodan.github.io:443
             k8gb.io:443
             www.k8gb.io:443
@@ -91,19 +83,19 @@ jobs:
         run: chainsaw version
 
       - name: Setup golang
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: ./go.mod
 
       - name: Setup helm
-        uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
-          version: v4.2.4
+          version: v4.3.2
 
       - name: Build artifacts
-        uses: goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94 # v7.2.3
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
-          version: v2.12.7
+          version: v2.20.3
           args: release --clean --skip=publish,validate,sbom,sign --snapshot
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -121,7 +113,11 @@ jobs:
         with:
           cluster-name: "test-gslb1"
           # k3d-version: v5.7.4
-          args: --verbose --image docker.io/rancher/k3s:${{ matrix.k8s-version }} -c k3d/test-gslb1.yaml
+          # Exercise owner-reference admission with the chart's explicit RBAC.
+          args: >-
+            --verbose --image docker.io/rancher/k3s:${{ matrix.k8s-version }}
+            -c k3d/test-gslb1.yaml
+            --k3s-arg=--kube-apiserver-arg=enable-admission-plugins=OwnerReferencesPermissionEnforcement@server:*
           k3d-version: ${{ env.K3D_VERSION }}
 
 
@@ -130,11 +126,16 @@ jobs:
         with:
           cluster-name: "test-gslb2"
           # k3d-version: v5.7.4
-          args: --verbose --image docker.io/rancher/k3s:${{ matrix.k8s-version }} -c k3d/test-gslb2.yaml
+          # Exercise owner-reference admission with the chart's explicit RBAC.
+          args: >-
+            --verbose --image docker.io/rancher/k3s:${{ matrix.k8s-version }}
+            -c k3d/test-gslb2.yaml
+            --k3s-arg=--kube-apiserver-arg=enable-admission-plugins=OwnerReferencesPermissionEnforcement@server:*
           k3d-version: ${{ env.K3D_VERSION }}
 
 
       - name: K8GB deployment
+        timeout-minutes: 20
         run: |
           make deploy-test-version list-running-pods
           echo "Cluster 1 (eu):"
@@ -149,8 +150,23 @@ jobs:
         if: always()
         uses: ./.github/actions/print-chainsaw-debug
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: chainsaw-logs-${{ matrix.k8s-version }}
           path: ${{ github.workspace }}/tmp/chainsaw
+
+  required:
+    name: CI / Chainsaw
+    if: ${{ always() }}
+    needs: [chainsaw]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+      - name: Reject failed or cancelled jobs
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: exit 1

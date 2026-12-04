@@ -55,15 +55,15 @@ HELM_ARGS ?=
 K8GB_COREDNS_IP ?= kubectl get svc k8gb-coredns -n k8gb -o custom-columns='IP:spec.clusterIP' --no-headers
 LOG_FORMAT ?= simple
 LOG_LEVEL ?= debug
-CONTROLLER_GEN_VERSION ?= v0.21.0
+CONTROLLER_GEN_VERSION ?= v0.23.0
 GOLIC_VERSION ?= v0.7.2
-GOLANGCI_VERSION ?= v2.13.2
+GOLANGCI_VERSION ?= v2.15.0
 GRAFANA_VERSION ?= 10.5.15
-GATEWAY_API_VERSION ?= v1.6.2
-ISTIO_VERSION ?= v1.30.4
+GATEWAY_API_VERSION ?= v1.7.0
+ISTIO_VERSION ?= v1.32.1
 NGINX_INGRESS_VERSION ?= 4.15.1
-PODINFO_VERSION ?= 6.15.0
-PROMETHEUS_VERSION ?= 29.27.2
+PODINFO_VERSION ?= 6.17.0
+PROMETHEUS_VERSION ?= 31.0.2
 POD_NAMESPACE ?= k8gb
 CLUSTER_GEO_TAG ?= eu
 EXT_GSLB_CLUSTERS_GEO_TAGS ?= us
@@ -138,6 +138,7 @@ check: license lint test ## Check project integrity
 clean-test-apps:
 	kubectl delete --ignore-not-found -f deploy/test-apps
 	helm -n test-gslb uninstall frontend
+	$(MAKE) clean-listenerset-examples
 
 # see: https://dev4devs.com/2019/05/04/operator-framework-how-to-debug-golang-operator-projects/
 .PHONY: debug-idea
@@ -187,7 +188,7 @@ deploy-gcp-local-setup: ## Deploy local setup with GCP Cloud DNS (requires GCP_P
 deploy-stable-version:
 	$(call deploy-edgedns)
 	@for c in $(CLUSTER_IDS); do \
-		$(MAKE) deploy-local-cluster CLUSTER_ID=$$c ;\
+		$(MAKE) deploy-local-cluster CLUSTER_ID=$$c || exit $$? ;\
 	done
 
 .PHONY: deploy-test-version
@@ -195,13 +196,26 @@ deploy-test-version: ## Upgrade k8gb to the test version on existing clusters
 	$(call deploy-edgedns)
 	@echo -e "\n$(YELLOW)import k8gb docker image to all $(CLUSTERS_NUMBER) clusters$(NC)"
 
-	@for c in $(CLUSTER_IDS); do \
-		echo -e "\n$(CYAN)$(CLUSTER_NAME)$$c:$(NC)" ;\
-		k3d image import $(REPO):$(SEMVER)-$(ARCH) -c $(CLUSTER_NAME)$$c ;\
+	@timeout=$$(command -v timeout || command -v gtimeout) || { \
+		echo "GNU timeout is required (macOS: brew install coreutils)" >&2 ;\
+		exit 1 ;\
+	} ;\
+	for c in $(CLUSTER_IDS); do \
+		for attempt in 1 2 3; do \
+			echo -e "\n$(CYAN)$(CLUSTER_NAME)$$c: image import attempt $$attempt/3$(NC)" ;\
+			if "$$timeout" --kill-after=10s 2m k3d image import --mode=direct $(REPO):$(SEMVER)-$(ARCH) -c $(CLUSTER_NAME)$$c; then \
+				break ;\
+			else \
+				status=$$? ;\
+			fi ;\
+			echo "Image import failed or timed out (exit $$status)" >&2 ;\
+			if [ "$$attempt" -eq 3 ]; then exit $$status; fi ;\
+			sleep 5 ;\
+		done ;\
 	done
 
 	@for c in $(CLUSTER_IDS); do \
-		$(MAKE) deploy-local-cluster CLUSTER_ID=$$c VERSION=$(SEMVER)-$(ARCH) CHART='./chart/k8gb' ;\
+		$(MAKE) deploy-local-cluster CLUSTER_ID=$$c VERSION=$(SEMVER)-$(ARCH) CHART='./chart/k8gb' || exit $$? ;\
 	done
 
 .PHONY: list-running-pods
@@ -261,7 +275,7 @@ deploy-local-cluster:
 
 	@echo -e "\n$(YELLOW)Install Istio CRDs $(NC)"
 	kubectl create namespace istio-system --dry-run=client -o yaml | kubectl apply -f -
-	helm repo add --force-update istio https://istio-release.storage.googleapis.com/charts
+	helm repo add --force-update istio https://blob.istio.io/istio-release/charts
 	helm repo update
 	helm upgrade -i istio-base istio/base -n istio-system --version "$(ISTIO_VERSION)"
 
@@ -316,6 +330,8 @@ deploy-test-apps: ## Deploy Podinfo (example app) and Apply Gslb Custom Resource
 	@echo -e "\n$(YELLOW)Deploy GSLB CR failover examples for Gateway API TLSRoute versions $(NC)"
 	$(call apply-cr,deploy/gslb/k8gb.io_v1beta1_gslb_cr_gatewayapi_tlsroute_versions.yaml)
 
+	$(MAKE) deploy-listenerset-examples
+
 	@echo -e "\n$(YELLOW)Deploy podinfo $(NC)"
 	kubectl apply -f deploy/test-apps
 	helm repo add podinfo https://stefanprodan.github.io/podinfo
@@ -337,6 +353,18 @@ deploy-test-apps: ## Deploy Podinfo (example app) and Apply Gslb Custom Resource
 		--set image.repository="$(PODINFO_IMAGE_REPO)" \
 		podinfo/podinfo \
 		--version $(PODINFO_VERSION)
+
+.PHONY: deploy-listenerset-examples
+deploy-listenerset-examples: ## Deploy standalone ListenerSet examples in the current context
+	@echo -e "\n$(YELLOW)Deploy GSLB CR for Gateway API ListenerSets $(NC)"
+	$(call apply-cr,deploy/gslb/k8gb.io_v1beta1_gslb_cr_gatewayapi_listenerset_same_namespace.yaml)
+	$(call apply-cr,deploy/gslb/k8gb.io_v1beta1_gslb_cr_gatewayapi_listenerset_shared_gateway.yaml)
+
+.PHONY: clean-listenerset-examples
+clean-listenerset-examples: ## Remove ListenerSet examples and their namespaces from the current context
+	kubectl delete --ignore-not-found \
+		-f deploy/gslb/k8gb.io_v1beta1_gslb_cr_gatewayapi_listenerset_same_namespace.yaml \
+		-f deploy/gslb/k8gb.io_v1beta1_gslb_cr_gatewayapi_listenerset_shared_gateway.yaml
 
 .PHONY: deploy-legacy-migration-cases
 deploy-legacy-migration-cases: ## Apply legacy migration demo resources for local setup
@@ -675,6 +703,12 @@ test-round-robin:
 test-failover:
 	@$(call hit-testapp-host, "failover.cloud.example.com")
 
+.PHONY: test-listenerset
+test-listenerset: ## Send HTTP requests through the same-namespace and both shared-Gateway ListenerSet ports
+	@$(call hit-testapp-host, "http://local-listenerset.$(GSLB_DOMAIN):38081")
+	@$(call hit-testapp-host, "http://shared-listenerset.$(GSLB_DOMAIN):38083")
+	@$(call hit-testapp-host, "http://shared-listenerset.$(GSLB_DOMAIN):38084")
+
 # executes terratests
 .PHONY: terratest
 terratest: # Run terratest suite
@@ -689,7 +723,7 @@ terratest: # Run terratest suite
 # executes chainsaw e2e tests
 .PHONY: chainsaw
 chainsaw:
-	mkdir -p chainsaw/kubeconfig
+	mkdir -p chainsaw/kubeconfig tmp/chainsaw
 	k3d kubeconfig get test-gslb1 > chainsaw/kubeconfig/eu.config
 	k3d kubeconfig get test-gslb2 > chainsaw/kubeconfig/us.config
 	@$(eval RUNNING_CLUSTERS := $(shell k3d cluster list --no-headers | grep $(CLUSTER_NAME) -c))
@@ -697,8 +731,11 @@ chainsaw:
 		echo -e "$(RED)Make sure you run the tests against at least two running clusters$(NC)" ;\
 		exit 1;\
 	fi
-	cd chainsaw && CLUSTERS_NUMBER=$(RUNNING_CLUSTERS) chainsaw test --config ./config.yaml --values ./values.yaml
-	rm -r chainsaw/kubeconfig
+	@trap 'rm -rf chainsaw/kubeconfig' EXIT; \
+		set -o pipefail; \
+		(cd chainsaw && CLUSTERS_NUMBER=$(RUNNING_CLUSTERS) chainsaw test --config ./config.yaml --values ./values.yaml \
+			--report-format JUNIT-STEP --report-path ../tmp/chainsaw \
+			2>&1) | tee tmp/chainsaw/chainsaw.log
 
 .PHONY: website
 website:
