@@ -897,13 +897,34 @@ endef
 
 # Documentation with Mkdocs
 
-.PHONY: docs-list docs-deploy docs-deploy-master docs-deploy-last-3 docs-sync-blog
+DOCS_BUILD := python3 hack/docs_build.py
+# hack/docs_build.py rewrites the links in the files behind the docs/ symlinks
+# before a build and puts the files back afterwards. Release tags from before it
+# existed fix those links with the MkDocs hook in docs/link_fixer.py instead.
+DOCS_PREPARE = if [ -f hack/docs_build.py ]; then $(DOCS_BUILD) prepare; fi
+DOCS_RESTORE = if [ -f hack/docs_build.py ]; then $(DOCS_BUILD) restore; fi
+
+.PHONY: docs-linkcheck docs-test docs-build-strict docs-serve docs-list docs-deploy docs-deploy-master docs-deploy-last-3 docs-sync-blog
 
 docs-linkcheck: ## Check documentation links with lychee (requires lychee: https://lychee.cli.rs)
 	lychee --config lychee.toml --root-dir . --exclude-path 'docs/index.md' --exclude-path 'docs/CONTRIBUTING.md' --exclude-path 'docs/crossplane_globalapp.md' README.md CONTRIBUTING.md ADOPTERS.md GOVERNANCE.md DEPENDENCY.md 'docs/**/*.md' 'adr/**/*.md'
 
-docs-build-strict: ## Build the mkdocs site with --strict (fails on nav/link warnings)
-	python3 -m mkdocs build --strict
+docs-test: ## Run the unit tests for the docs build helpers in hack/
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s hack -p 'test_docs_*.py'
+
+docs-build-strict: ## Build the docs site with --strict (fails on nav/link warnings)
+	@set -eu; \
+	$(DOCS_BUILD) prepare; \
+	trap '$(DOCS_BUILD) restore' EXIT INT TERM; \
+	python3 -m mkdocs build --strict; \
+	$(DOCS_BUILD) fix-llmstxt site; \
+	$(DOCS_BUILD) check site
+
+docs-serve: ## Preview the docs site at http://localhost:8000 with live reload
+	@set -eu; \
+	$(DOCS_BUILD) prepare; \
+	trap '$(DOCS_BUILD) restore' EXIT INT TERM; \
+	python3 -m mkdocs serve
 
 docs-list: ## List deployed versions
 	mike list
@@ -924,7 +945,7 @@ docs-deploy: ## Deploy docs with mike for VERSION (requires VERSION)
 	fi; \
 	git fetch --force --tags; \
 	ORIGINAL_REF=$$(git symbolic-ref --short -q HEAD || git rev-parse HEAD); \
-	cleanup() { git checkout --quiet -- mkdocs.yml 2>/dev/null || true; git checkout --quiet "$$ORIGINAL_REF"; }; \
+	cleanup() { $(DOCS_RESTORE) || true; git checkout --quiet -- mkdocs.yml 2>/dev/null || true; git checkout --quiet "$$ORIGINAL_REF"; }; \
 	trap cleanup EXIT INT TERM; \
 	echo "Deploying documentation for $$VERSION"; \
 	if ! git show "$$VERSION:mkdocs.yml" >/dev/null 2>&1; then \
@@ -932,6 +953,7 @@ docs-deploy: ## Deploy docs with mike for VERSION (requires VERSION)
 		exit 1; \
 	fi; \
 	git checkout --quiet "$$VERSION"; \
+	$(DOCS_PREPARE); \
 	echo "Ensuring mike version provider in mkdocs.yml for $$VERSION"; \
 	yq eval -i '.extra.version.provider = "mike"' mkdocs.yml; \
 	mike deploy --push "$$VERSION"; \
@@ -945,6 +967,7 @@ docs-deploy: ## Deploy docs with mike for VERSION (requires VERSION)
 		mike deploy --push --update-aliases "$$VERSION" latest; \
 		mike set-default --push latest; \
 	fi; \
+	$(DOCS_RESTORE); \
 	git checkout --quiet -- mkdocs.yml; \
 	mike list
 
@@ -955,9 +978,10 @@ docs-deploy-master: ## Deploy docs for master branch
 		exit 1; \
 	fi; \
 	echo "Deploying documentation for master branch"; \
+	$(DOCS_BUILD) prepare; \
+	trap '$(DOCS_BUILD) restore || true; git checkout --quiet -- mkdocs.yml' EXIT INT TERM; \
 	yq eval -i '.extra.version.provider = "mike"' mkdocs.yml; \
-	mike deploy --push master; \
-	git checkout --quiet -- mkdocs.yml
+	mike deploy --push master
 
 docs-deploy-last-3: ## Deploy docs for latest 3 release tags
 	@set -eu; \
@@ -981,7 +1005,7 @@ docs-deploy-last-3: ## Deploy docs for latest 3 release tags
 		exit 1; \
 	fi; \
 	ORIGINAL_REF=$$(git symbolic-ref --short -q HEAD || git rev-parse HEAD); \
-	cleanup() { git checkout --quiet -- mkdocs.yml 2>/dev/null || true; git checkout --quiet "$$ORIGINAL_REF"; }; \
+	cleanup() { $(DOCS_RESTORE) || true; git checkout --quiet -- mkdocs.yml 2>/dev/null || true; git checkout --quiet "$$ORIGINAL_REF"; }; \
 	trap cleanup EXIT INT TERM; \
 	echo "Deploying latest 3 documentation versions:"; \
 	printf '%s\n' $$DEPLOYABLE_VERSIONS; \
@@ -989,6 +1013,7 @@ docs-deploy-last-3: ## Deploy docs for latest 3 release tags
 	for version in $$DEPLOYABLE_VERSIONS; do \
 		echo "Deploying $$version"; \
 		git checkout --quiet "$$version"; \
+		$(DOCS_PREPARE); \
 		echo "Ensuring mike version provider in mkdocs.yml for $$version"; \
 		yq eval -i '.extra.version.provider = "mike"' mkdocs.yml; \
 		if [ "$$version" = "$$LATEST_VERSION" ]; then \
@@ -996,6 +1021,7 @@ docs-deploy-last-3: ## Deploy docs for latest 3 release tags
 		else \
 			mike deploy --push "$$version"; \
 		fi; \
+		$(DOCS_RESTORE); \
 		git checkout --quiet -- mkdocs.yml; \
 	done; \
 	mike set-default --push latest; \

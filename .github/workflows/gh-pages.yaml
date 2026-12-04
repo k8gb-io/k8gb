@@ -10,7 +10,8 @@ on:
       - '**.md'
       - 'docs/**'
       - 'mkdocs.yml'
-      - 'hack/docs-sync-blog.sh'
+      - 'hack/docs*'
+      - 'overrides/**'
       - '.github/workflows/gh-pages.yaml'
   workflow_dispatch:
 permissions:
@@ -47,7 +48,7 @@ jobs:
 
       - name: Install MkDocs
         run: |
-          pip3 install mkdocs mkdocs-material mkdocs-git-revision-date-localized-plugin mkdocs-simple-hooks mike mkdocs-llmstxt==0.5.1
+          pip3 install mkdocs mkdocs-material mkdocs-git-revision-date-localized-plugin mike mkdocs-llmstxt==0.5.1
 
       - name: Setup git config
         run: |
