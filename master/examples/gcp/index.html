@@ -2928,6 +2928,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Verification">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#common-gke-gotchas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common GKE Gotchas
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2990,9 +3007,11 @@
 - <strong>Parent Zone</strong>: <code>k8gb.io</code> (Cloud DNS managed zone for delegation)</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Two GKE clusters in different regions with Workload Identity enabled</li>
-<li>A Cloud DNS managed zone (see <a href="../../provider_gcp/#prerequisites">provider_gcp.md - Prerequisites</a>)</li>
-<li>Service account with <code>roles/dns.admin</code> (see <a href="../../provider_gcp/#authentication-methods">provider_gcp.md - Authentication</a>)</li>
+<li>Two GKE clusters in different regions with Workload Identity enabled:</li>
+<li><strong>Standard GKE (manual)</strong>: Enable <code>--workload-pool=&lt;PROJECT_ID&gt;.svc.id.goog</code> on the cluster <strong>and</strong> <code>--workload-metadata=GKE_METADATA</code> on the node pool.</li>
+<li><strong>Autopilot GKE</strong>: Node-pool metadata is managed automatically (do not run <code>node-pools update</code>), but verify <code>--workload-pool=&lt;PROJECT_ID&gt;.svc.id.goog</code> is set on the cluster.</li>
+<li>A Cloud DNS managed zone. Enable <code>dns.googleapis.com</code> in the DNS project and <code>iamcredentials.googleapis.com</code> for the Workload Identity setup. See the <a href="../../provider_gcp/#prerequisites">Cloud DNS prerequisites</a>.</li>
+<li>A Google service account with <code>roles/dns.admin</code> in the DNS project. On that Google service account, grant <code>roles/iam.workloadIdentityUser</code> to <code>serviceAccount:&lt;GKE_PROJECT_ID&gt;.svc.id.goog[k8gb/k8gb-external-dns]</code> for each GKE project. See the <a href="../../provider_gcp/#authentication-methods">Workload Identity setup</a>.</li>
 </ol>
 <h2 id="deployment">Deployment<a class="headerlink" href="#deployment" title="Permanent link">&para;</a></h2>
 <ol>
@@ -3068,13 +3087,32 @@
 <p><strong>For detailed verification steps and troubleshooting, see:</strong>
 - <a href="../../provider_gcp/#verification">Verification</a>
 - <a href="../../provider_gcp/#monitoring-and-troubleshooting">Troubleshooting</a></p>
+<h3 id="common-gke-gotchas">Common GKE Gotchas<a class="headerlink" href="#common-gke-gotchas" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>k8gb-coredns</code> LoadBalancer stuck <code>&lt;pending&gt;</code> (<code>LoadBalancerMixedProtocolNotSupported</code>)</strong>: The mixed TCP/UDP Service requires GKE <code>1.34.1-gke.2190000</code> or later and the <code>HttpLoadBalancing</code> add-on. Before <code>1.36.2-gke.1498000</code>, mixed-protocol load balancing supports IPv4 external load balancers only. See the <a href="https://docs.cloud.google.com/kubernetes-engine/docs/how-to/mixed-protocol-lb#requirements">GKE requirements</a>.</li>
+<li>The examples set <code>coredns.service.loadBalancerClass</code> to <code>networking.gke.io/l4-regional-external</code> at install time. Recreate an existing target-pool Service to switch to this class.</li>
+<li>For a temporary UDP-only smoke test, confirm that port index <code>1</code> is TCP before applying the patch below (TCP queries to the Service will time out):
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>kubectl<span class="w"> </span>patch<span class="w"> </span>svc<span class="w"> </span>k8gb-coredns<span class="w"> </span>-n<span class="w"> </span>k8gb<span class="w"> </span>--type<span class="o">=</span>json<span class="w"> </span>-p<span class="o">=</span><span class="s1">'[{"op":"remove","path":"/spec/ports/1"}]'</span>
+</code></pre></div></li>
+<li><strong><code>ACCESS_TOKEN_SCOPE_INSUFFICIENT</code> in <code>k8gb-external-dns</code> logs</strong>:</li>
+<li><strong>Standard GKE</strong>: Ensure <code>--workload-pool=&lt;PROJECT_ID&gt;.svc.id.goog</code> is set on the cluster and <code>--workload-metadata=GKE_METADATA</code> is set on the node pool.</li>
+<li><strong>Autopilot GKE</strong>: Ensure <code>--workload-pool=&lt;PROJECT_ID&gt;.svc.id.goog</code> is set on the cluster (do not update node pools).</li>
+<li>Verify <code>k8gb-external-dns</code> ServiceAccount has <code>iam.gke.io/gcp-service-account=&lt;GSA_EMAIL&gt;</code> and restart <code>deployment/k8gb-external-dns</code>.</li>
+<li><strong>Testing without owning a domain</strong>:</li>
+<li>For an undelegated public Cloud DNS zone such as <code>k8gb.test</code>, update both cluster values files. Set <code>parentZone</code> and <code>extdns.domainFilters</code> to <code>k8gb.test</code>, and set <code>loadBalancedZone</code> to <code>gcp-test.k8gb.test</code>.</li>
+<li>Update <code>spec.ingress.rules[].host</code> in the failover and round-robin manifests to <code>failover.gcp-test.k8gb.test</code> and <code>roundrobin.gcp-test.k8gb.test</code>, respectively.</li>
+<li>Set <code>k8gb.edgeDNSServers</code> on both clusters to the authoritative nameservers Cloud DNS assigned to the test zone. k8gb uses these servers to look up the peer cluster's glue records.</li>
+<li>Query each cluster's CoreDNS external IP directly:
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>dig<span class="w"> </span>@&lt;COREDNS_EXTERNAL_IP&gt;<span class="w"> </span>failover.gcp-test.k8gb.test<span class="w"> </span>A<span class="w"> </span>+norecurse
+</code></pre></div></li>
+</ul>
 <h2 id="testing-failover">Testing Failover<a class="headerlink" href="#testing-failover" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Scale down the primary cluster application</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>kubectl<span class="w"> </span>scale<span class="w"> </span>deployment<span class="w"> </span>frontend-podinfo<span class="w"> </span>--replicas<span class="o">=</span><span class="m">0</span><span class="w"> </span>-n<span class="w"> </span>test-gslb
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Wait for health check to detect failure (~30-60 seconds)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Verify DNS now points to secondary cluster</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>nslookup<span class="w"> </span>failover.gcp-test.k8gb.io<span class="w"> </span><span class="m">8</span>.8.8.8
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Scale down the primary cluster application</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>kubectl<span class="w"> </span>scale<span class="w"> </span>deployment<span class="w"> </span>frontend-podinfo<span class="w"> </span>--replicas<span class="o">=</span><span class="m">0</span><span class="w"> </span>-n<span class="w"> </span>test-gslb
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Wait for health check to detect failure (~30-60 seconds)</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># Verify DNS now points to secondary cluster</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>nslookup<span class="w"> </span>failover.gcp-test.k8gb.io<span class="w"> </span><span class="m">8</span>.8.8.8
 </code></pre></div>
 <h2 id="additional-resources">Additional Resources<a class="headerlink" href="#additional-resources" title="Permanent link">&para;</a></h2>
 <ul>
@@ -3103,7 +3141,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 22, 2025 14:57:09 UTC">November 22, 2025</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 4, 2026 01:50:12 UTC">December 4, 2026</span>
   </span>
 
     
