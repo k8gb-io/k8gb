@@ -103,7 +103,7 @@ flowchart LR
     class a3 review
 ```
 
-He filed [issue #528](https://github.com/ossf/pvtr-github-repo-scanner/issues/528) with the run, the logs and steps to reproduce it. Same day later he opened the fix, [#529](https://github.com/ossf/pvtr-github-repo-scanner/pull/529). The fixed scanner looks at both kinds of branch protection together, so a check counts as required if either one requires it, directly or through a gate job.
+He filed [issue #528](https://github.com/ossf/pvtr-github-repo-scanner/issues/528) with the run, the logs and steps to reproduce it. Later the same day he opened the fix, [#529](https://github.com/ossf/pvtr-github-repo-scanner/pull/529). The fixed scanner looks at both kinds of branch protection together, so a check counts as required if either one requires it, directly or through a gate job.
 
 The fix also changes what happens when the scan can't see a setting. The scan runs in GitHub Actions with a read-only token, which can read the code but not most repository settings. Before the fix, a setting the token couldn't see counted as missing. Now the rule comes back as Needs Review, the scanner's way of saying a person has to check it. Yury ran the old and the new scanner against k8gb side by side, and the required-checks rule was the only result that changed.
 
@@ -115,7 +115,7 @@ One more thing we noticed that day: the GitHub Actions run that produced the fai
 
 ### 1. Most of the work is writing down what you already do
 
-k8gb already tracked dependencies with Renovate, had a security policy, and had a self-assessment from an earlier TAG Security review. What was missing was those facts written down where a scanner and a reviewer look for them: in Security Insights, and in files with the names they expect. Of the twelve PRs I opened for the Slam, two added a workflow. The other ten were documentation and metadata.
+k8gb already tracked dependencies with Renovate, had a security policy, and had a self-assessment from an earlier TAG Security review. What was missing was having those facts written down where a scanner and a reviewer look for them: in Security Insights, and in files with the names they expect. Of the twelve PRs I opened for the Slam, two added a workflow. The other ten were documentation and metadata.
 
 A short `ARCHITECTURE.md` turned the Baseline's design documentation check from Needs Review to Passed, because that's the file the scanner looks for. The people reviewing our badge submissions checked the details too: the Mechanizer review asked us to point the scanner entry in Security Insights at the weekly workflow instead of a single result page ([#2611](https://github.com/k8gb-io/k8gb/pull/2611)).
 
