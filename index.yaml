@@ -61,8 +61,111 @@ entries:
       artifacthub.io/operator: "true"
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
+    appVersion: v1.1.0
+    created: "2026-12-04T11:09:04.670442965Z"
+    dependencies:
+    - name: coredns
+      repository: https://coredns.github.io/helm
+      version: 1.50.8
+    - alias: extdns
+      condition: extdns.enabled
+      name: external-dns
+      repository: https://kubernetes-sigs.github.io/external-dns
+      version: 1.24.0
+    description: A Helm chart for Kubernetes Global Balancer
+    digest: 0ec2da9adcc5bf58ad40cc4d14b91dcc329e3900a89af46534d287a38072567f
+    home: https://www.k8gb.io/
+    icon: https://www.k8gb.io/images/k8gb-icon-color.svg
+    keywords:
+    - gslb
+    - dns-lb
+    - kuberneters-global-balancer
+    - kubernetes-operator
+    - balancer
+    - multi-cluster
+    kubeVersion: '>= 1.32.0-0'
+    maintainers:
+    - email: andre.aguas@protonmail.com
+      name: Andre Baptista Aguas
+    - email: bradley@0ttl.ai
+      name: Bradley Andersen
+    - email: dinar.valeev@absa.africa
+      name: Dinar Valeev
+    - email: jiri.kremser@gmail.com
+      name: Jiri Kremser
+    - email: kuritka@gmail.com
+      name: Michal Kuritka
+    - email: yury@upbound.io
+      name: Yury Tsarev
+    name: k8gb
+    sources:
+    - https://github.com/k8gb-io/k8gb
+    type: application
+    urls:
+    - charts/k8gb-v1.1.0.tgz
+    version: v1.1.0
+  - annotations:
+      artifacthub.io/crds: |
+        - kind: Gslb
+          version: v1beta1
+          name: gslbs.k8gb.io
+          displayName: Gslb
+          description: Gslb resource for global load balancing strategy configuration
+        - kind: Gslb
+          version: v1beta1
+          name: gslbs.k8gb.absa.oss
+          displayName: Gslb
+          description: Legacy Gslb resource (k8gb.absa.oss)
+        - kind: DNSEndpoint
+          name: dnsendpoints.externaldns.k8s.io
+          version: v1alpha1
+          displayName: DNSEndpoint
+          description: Using ExternalDNS it synchronizes exposed Kubernetes Services and Ingresses with DNS providers
+        - kind: ZoneDelegation
+          version: v1beta1
+          name: zonedelegations.k8gb.io
+          displayName: ZoneDelegation
+          description: ZoneDelegation enables dynamic activation of DNS zones via the ZoneDelegation resource to prevent premature NXDOMAIN responses in multi-tenant or shared clusters.
+      artifacthub.io/crdsExamples: |
+        - apiVersion: k8gb.io/v1beta1
+          kind: Gslb
+          metadata:
+            name: test-gslb-failover
+            namespace: test-gslb
+          spec:
+            ingress:
+              rules:
+                - host: failover.test.k8gb.io # Desired GSLB enabled FQDN
+                  http:
+                    paths:
+                    - path: /
+                      backend:
+                        service:
+                          name: frontend-podinfo # Service name to enable GSLB for
+                          port:
+                            name: http
+            strategy:
+              type: failover # Global load balancing strategy
+              primaryGeoTag: eu-west-1 # Primary cluster geo tag
+        - apiVersion: k8gb.io/v1beta1
+          kind: ZoneDelegation
+          metadata:
+            name: test-zone
+          spec:
+            loadBalancedZone: test-zone.cloud.example.com
+            parentZone: cloud.example.com
+            dnsZoneNegTTL: 30
+          status:
+            dnsServers:
+              - name: gslb-ns-eu-cloud.example.com
+                address: 172.18.0.6
+              - name: gslb-ns-us-cloud.example.com
+                address: 172.18.0.10
+      artifacthub.io/operator: "true"
+      artifacthub.io/operatorCapabilities: Seamless Upgrades
+    apiVersion: v2
     appVersion: v1.0.1
-    created: "2026-10-16T09:59:10.43517292Z"
+    created: "2026-12-04T11:09:04.664881108Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -165,7 +268,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v1.0.0
-    created: "2026-10-16T09:59:10.430324987Z"
+    created: "2026-12-04T11:09:04.660831301Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -268,7 +371,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.21.0-rc4
-    created: "2026-10-16T09:59:10.40154257Z"
+    created: "2026-12-04T11:09:04.639374224Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -371,7 +474,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.21.0-rc3
-    created: "2026-10-16T09:59:10.3979477Z"
+    created: "2026-12-04T11:09:04.636388647Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -474,7 +577,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.21.0-rc2
-    created: "2026-10-16T09:59:10.393357137Z"
+    created: "2026-12-04T11:09:04.63388413Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -577,7 +680,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.21.0-rc1
-    created: "2026-10-16T09:59:10.389760023Z"
+    created: "2026-12-04T11:09:04.630798502Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -680,7 +783,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.20.0
-    created: "2026-10-16T09:59:10.385342093Z"
+    created: "2026-12-04T11:09:04.62707653Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -783,7 +886,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.19.0
-    created: "2026-10-16T09:59:10.381776538Z"
+    created: "2026-12-04T11:09:04.624060877Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -862,7 +965,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.18.1
-    created: "2026-10-16T09:59:10.377370936Z"
+    created: "2026-12-04T11:09:04.621713978Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -939,7 +1042,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.18.0
-    created: "2026-10-16T09:59:10.373916941Z"
+    created: "2026-12-04T11:09:04.618826574Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -1016,7 +1119,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.17.0
-    created: "2026-10-16T09:59:10.369536656Z"
+    created: "2026-12-04T11:09:04.616559605Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -1093,7 +1196,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.16.0
-    created: "2026-10-16T09:59:10.366098179Z"
+    created: "2026-12-04T11:09:04.613595655Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -1170,7 +1273,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.15.0
-    created: "2026-10-16T09:59:10.361788336Z"
+    created: "2026-12-04T11:09:04.6114232Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -1247,7 +1350,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.15.0-rc3
-    created: "2026-10-16T09:59:10.358304825Z"
+    created: "2026-12-04T11:09:04.6085122Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -1324,7 +1427,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.15.0-rc2
-    created: "2026-10-16T09:59:10.353771975Z"
+    created: "2026-12-04T11:09:04.605386326Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -1401,7 +1504,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.15.0-rc1
-    created: "2026-10-16T09:59:10.349564993Z"
+    created: "2026-12-04T11:09:04.603255923Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -1478,7 +1581,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.14.0
-    created: "2026-10-16T09:59:10.34630471Z"
+    created: "2026-12-04T11:09:04.600784432Z"
     dependencies:
     - name: coredns
       repository: https://k8gb-io.github.io/coredns-helm
@@ -1550,7 +1653,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.13.0
-    created: "2026-10-16T09:59:10.344128306Z"
+    created: "2026-12-04T11:09:04.59932433Z"
     dependencies:
     - name: coredns
       repository: https://absaoss.github.io/coredns-helm
@@ -1620,7 +1723,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.12.2
-    created: "2026-10-16T09:59:10.34112461Z"
+    created: "2026-12-04T11:09:04.598007765Z"
     dependencies:
     - name: coredns
       repository: https://absaoss.github.io/coredns-helm
@@ -1690,7 +1793,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.11.5
-    created: "2026-10-16T09:59:10.339119586Z"
+    created: "2026-12-04T11:09:04.596662806Z"
     dependencies:
     - name: coredns
       repository: https://absaoss.github.io/coredns-helm
@@ -1762,7 +1865,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.11.4
-    created: "2026-10-16T09:59:10.337019545Z"
+    created: "2026-12-04T11:09:04.594793698Z"
     dependencies:
     - name: coredns
       repository: https://absaoss.github.io/coredns-helm
@@ -1834,7 +1937,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.11.2
-    created: "2026-10-16T09:59:10.334913412Z"
+    created: "2026-12-04T11:09:04.593641962Z"
     dependencies:
     - name: coredns
       repository: https://absaoss.github.io/coredns-helm
@@ -1906,7 +2009,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.11.1
-    created: "2026-10-16T09:59:10.332170643Z"
+    created: "2026-12-04T11:09:04.592348491Z"
     dependencies:
     - name: coredns
       repository: https://absaoss.github.io/coredns-helm
@@ -1978,7 +2081,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.10.0
-    created: "2026-10-16T09:59:10.330157244Z"
+    created: "2026-12-04T11:09:04.590426838Z"
     dependencies:
     - name: coredns
       repository: https://absaoss.github.io/coredns-helm
@@ -2049,7 +2152,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.9.0
-    created: "2026-10-16T09:59:10.426319058Z"
+    created: "2026-12-04T11:09:04.657914933Z"
     dependencies:
     - name: coredns
       repository: https://absaoss.github.io/coredns-helm
@@ -2118,7 +2221,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.8.8
-    created: "2026-10-16T09:59:10.423975246Z"
+    created: "2026-12-04T11:09:04.656876798Z"
     dependencies:
     - name: coredns
       repository: https://absaoss.github.io/coredns-helm
@@ -2186,7 +2289,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.8.7
-    created: "2026-10-16T09:59:10.422445673Z"
+    created: "2026-12-04T11:09:04.655513802Z"
     dependencies:
     - name: coredns
       repository: https://absaoss.github.io/coredns-helm
@@ -2254,7 +2357,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.8.6
-    created: "2026-10-16T09:59:10.420893767Z"
+    created: "2026-12-04T11:09:04.654276427Z"
     dependencies:
     - name: coredns
       repository: https://absaoss.github.io/coredns-helm
@@ -2322,7 +2425,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.8.5
-    created: "2026-10-16T09:59:10.419353063Z"
+    created: "2026-12-04T11:09:04.653203238Z"
     dependencies:
     - name: coredns
       repository: https://absaoss.github.io/coredns-helm
@@ -2389,7 +2492,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.8.4
-    created: "2026-10-16T09:59:10.416775468Z"
+    created: "2026-12-04T11:09:04.652234448Z"
     dependencies:
     - name: coredns
       repository: https://absaoss.github.io/coredns-helm
@@ -2452,7 +2555,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.8.3
-    created: "2026-10-16T09:59:10.41526482Z"
+    created: "2026-12-04T11:09:04.651150543Z"
     dependencies:
     - name: coredns
       repository: https://absaoss.github.io/coredns-helm
@@ -2503,7 +2606,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.8.2
-    created: "2026-10-16T09:59:10.413775803Z"
+    created: "2026-12-04T11:09:04.649574897Z"
     dependencies:
     - name: coredns
       repository: https://absaoss.github.io/coredns-helm
@@ -2557,7 +2660,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.8.1
-    created: "2026-10-16T09:59:10.412277308Z"
+    created: "2026-12-04T11:09:04.648495379Z"
     dependencies:
     - name: coredns
       repository: https://absaoss.github.io/coredns-helm
@@ -2608,7 +2711,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.8.0
-    created: "2026-10-16T09:59:10.409916248Z"
+    created: "2026-12-04T11:09:04.647425366Z"
     dependencies:
     - name: coredns
       repository: https://absaoss.github.io/coredns-helm
@@ -2659,7 +2762,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.7.7
-    created: "2026-10-16T09:59:10.408492683Z"
+    created: "2026-12-04T11:09:04.646152126Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -2710,7 +2813,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.7.6
-    created: "2026-10-16T09:59:10.407017391Z"
+    created: "2026-12-04T11:09:04.643706727Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -2761,7 +2864,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.7.5
-    created: "2026-10-16T09:59:10.405691059Z"
+    created: "2026-12-04T11:09:04.642864327Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -2793,7 +2896,7 @@ entries:
       artifacthub.io/operatorCapabilities: Seamless Upgrades
     apiVersion: v2
     appVersion: v0.7.4
-    created: "2026-10-16T09:59:10.404055968Z"
+    created: "2026-12-04T11:09:04.641654273Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -2810,7 +2913,7 @@ entries:
     version: v0.7.4
   - apiVersion: v2
     appVersion: 0.7.2
-    created: "2026-10-16T09:59:10.32831719Z"
+    created: "2026-12-04T11:09:04.589238405Z"
     dependencies:
     - name: coredns
       repository: https://coredns.github.io/helm
@@ -2825,4 +2928,4 @@ entries:
     urls:
     - charts/k8gb-0.7.2.tgz
     version: 0.7.2
-generated: "2026-10-16T09:59:10.326152487Z"
+generated: "2026-12-04T11:09:04.58768989Z"
