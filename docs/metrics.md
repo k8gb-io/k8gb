@@ -52,5 +52,5 @@ Optionally k8gb operator can expose traces in OpenTelemetry format to any availa
 
 [prometheus]: https://prometheus.io/
 [prometheus-operator]: https://github.com/prometheus-operator/prometheus-operator
-[service-monitor]: https://github.com/prometheus-operator/prometheus-operator/blob/main/Documentation/api.md#servicemonitor
+[service-monitor]: https://github.com/prometheus-operator/prometheus-operator/blob/main/Documentation/api-reference/api.md#servicemonitor
 [controller-runtime-metrics]: https://book.kubebuilder.io/reference/metrics.html
