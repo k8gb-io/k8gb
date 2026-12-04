@@ -39,7 +39,7 @@ k8gb is licensed under [Apache 2 License](https://github.com/k8gb-io/k8gb/blob/m
 ## Getting started
 
 - Fork the repository on GitHub
-- See the [local playground guide](https://www.k8gb.io/latest/local/index.md) for local dev environment setup
+- See the [local playground guide](https://github.com/k8gb-io/k8gb/blob/master/docs/local.md) for local dev environment setup
 
 ## Getting help
 
@@ -179,7 +179,7 @@ make terratest
 
 ## Metrics
 
-More info about k8gb metrics can be found in the [metrics.md](https://www.k8gb.io/latest/metrics/index.md) document. If you need to check and query the k8gb metrics locally, you can install a Prometheus in the local clusters using the `make deploy-prometheus` command.
+More info about k8gb metrics can be found in the [metrics.md](https://github.com/k8gb-io/k8gb/blob/master/docs/metrics.md) document. If you need to check and query the k8gb metrics locally, you can install a Prometheus in the local clusters using the `make deploy-prometheus` command.
 
 The deployed Prometheus scrapes metrics from the dedicated k8gb operator endpoint and makes them accessible via Prometheus web UI:
 
@@ -286,6 +286,18 @@ k8gb.io is built from this repository with MkDocs (`mkdocs.yml`). The same markd
 - **Symlinked nav pages**: keep paths correct for the real file; `link_fixer.py` rewrites them for the MkDocs path (see `docs/crossplane_globalapp.md`).
 
 `mkdocs build --strict` fails the build if a markdown link does not resolve inside the docs tree.
+
+Markdown under `docs/` is published via MkDocs (see `mkdocs.yml`). Before opening a docs PR, run the same checks CI runs:
+
+```
+# Install once: https://lychee.cli.rs (or `brew install lychee`)
+make docs-linkcheck
+
+# Requires MkDocs + plugins used by .github/workflows/gh-pages.yaml
+make docs-build-strict
+```
+
+`docs-linkcheck` uses [lychee](https://github.com/lycheeverse/lychee) with `lychee.toml`. `docs-build-strict` runs `mkdocs build --strict` so nav orphans and missing relative links fail locally.
 
 ## k8gb.io website
 

@@ -1808,7 +1808,7 @@ K8GB supports the following ingress / gateway resources:
 - [GRPCRoute](https://gateway-api.sigs.k8s.io/reference/api-types/grpcroute/)
 - [TCPRoute](https://gateway-api.sigs.k8s.io/guides/user-guides/tcp/)
 - [UDPRoute](https://gateway-api.sigs.k8s.io/reference/api-types/udproute/)
-- [TLSRoute](https://gateway-api.sigs.k8s.io/geps/gep-2643/?h=tls#tlsroute-tls-passthrough)
+- [TLSRoute](https://gateway-api.sigs.k8s.io/reference/api-types/tlsroute/)
 
 ## 1. Declaration by Name
 
@@ -2456,7 +2456,7 @@ k8gb is trying to find a service labeled with `app.kubernetes.io/name=coredns` w
 ## External load balancer
 
 CoreDNS can be also exposed for DNS UDP traffic via external load balancer, if underlying infrastructure supports that.\
-[AWS EKS](https://aws.amazon.com/eks) with [NLB](https://docs.aws.amazon.com/eks/latest/userguide/network-load-balancing.html) and [k3d](https://www.k3d.io) with [ServiceLB](https://rancher.com/docs/k3s/latest/en/networking/#service-load-balancer) are good examples of such an infrastructure proven to work for k8gb deployments.\
+[AWS EKS](https://aws.amazon.com/eks) with [NLB](https://docs.aws.amazon.com/eks/latest/userguide/load-balancing.html) and [k3d](https://www.k3d.io) with [ServiceLB](https://docs.k3s.io/networking/basic-network-options) are good examples of such an infrastructure proven to work for k8gb deployments.\
 We're using this approach in our [AWS+Route53](https://www.k8gb.io/latest/deploy_route53/index.md) reference setup with [k8gb helm chart](https://artifacthub.io/packages/helm/k8gb/k8gb) providing out-of-the-box support for external load balancer scenario. CoreDNS service is configured by setting `coredns.serviceType` helm chart value to `LoadBalancer`:
 
 ```
@@ -2554,7 +2554,7 @@ ______________________________________________________________________
 
 - [install **kubectl**](https://kubernetes.io/docs/tasks/tools/install-kubectl/) to operate k8s clusters
 - [install **helm3**](https://helm.sh/docs/intro/install/) to deploy k8gb and related test workloads
-- [install **k3d**](https://k3d.io/#installation) to run local [k3s](https://k3s.io/) clusters (minimum v5.3.0 version is required)
+- [install **k3d**](https://k3d.io/) to run local [k3s](https://k3s.io/) clusters (minimum v5.3.0 version is required)
 - Install **GNU coreutils** for `timeout`, used to bound image imports. It is included in most Linux distributions; on macOS, run `brew install coreutils` to provide `gtimeout`.
 - [install **golangci-lint**](https://golangci-lint.run/docs/welcome/install/) for code quality checks
 
@@ -3211,7 +3211,7 @@ spec:
     protocol: TCP
 ```
 
-With `k8gb.serviceMonitor.enabled: true`, the chart also installs a [ServiceMonitor](https://github.com/prometheus-operator/prometheus-operator/blob/main/Documentation/api.md#servicemonitor) that scrapes the `metrics` port when [Prometheus Operator](https://github.com/prometheus-operator/prometheus-operator) is present in the cluster.
+With `k8gb.serviceMonitor.enabled: true`, the chart also installs a [ServiceMonitor](https://github.com/prometheus-operator/prometheus-operator/blob/main/Documentation/api-reference/api.md#servicemonitor) that scrapes the `metrics` port when [Prometheus Operator](https://github.com/prometheus-operator/prometheus-operator) is present in the cluster.
 
 In addition to [controller-runtime](https://book.kubebuilder.io/reference/metrics.html) standard metrics, k8gb registers the following application metrics (`controllers/providers/metrics/prometheus.go`):
 
@@ -4887,7 +4887,7 @@ k8gb is licensed under [Apache 2 License](https://github.com/k8gb-io/k8gb/blob/m
 ## Getting started
 
 - Fork the repository on GitHub
-- See the [local playground guide](https://www.k8gb.io/latest/local/index.md) for local dev environment setup
+- See the [local playground guide](https://github.com/k8gb-io/k8gb/blob/master/docs/local.md) for local dev environment setup
 
 ## Getting help
 
@@ -5027,7 +5027,7 @@ make terratest
 
 ## Metrics
 
-More info about k8gb metrics can be found in the [metrics.md](https://www.k8gb.io/latest/metrics/index.md) document. If you need to check and query the k8gb metrics locally, you can install a Prometheus in the local clusters using the `make deploy-prometheus` command.
+More info about k8gb metrics can be found in the [metrics.md](https://github.com/k8gb-io/k8gb/blob/master/docs/metrics.md) document. If you need to check and query the k8gb metrics locally, you can install a Prometheus in the local clusters using the `make deploy-prometheus` command.
 
 The deployed Prometheus scrapes metrics from the dedicated k8gb operator endpoint and makes them accessible via Prometheus web UI:
 
@@ -5134,6 +5134,18 @@ k8gb.io is built from this repository with MkDocs (`mkdocs.yml`). The same markd
 - **Symlinked nav pages**: keep paths correct for the real file; `link_fixer.py` rewrites them for the MkDocs path (see `docs/crossplane_globalapp.md`).
 
 `mkdocs build --strict` fails the build if a markdown link does not resolve inside the docs tree.
+
+Markdown under `docs/` is published via MkDocs (see `mkdocs.yml`). Before opening a docs PR, run the same checks CI runs:
+
+```
+# Install once: https://lychee.cli.rs (or `brew install lychee`)
+make docs-linkcheck
+
+# Requires MkDocs + plugins used by .github/workflows/gh-pages.yaml
+make docs-build-strict
+```
+
+`docs-linkcheck` uses [lychee](https://github.com/lycheeverse/lychee) with `lychee.toml`. `docs-build-strict` runs `mkdocs build --strict` so nav orphans and missing relative links fail locally.
 
 ## k8gb.io website
 

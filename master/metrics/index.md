@@ -17,7 +17,7 @@ spec:
     protocol: TCP
 ```
 
-With `k8gb.serviceMonitor.enabled: true`, the chart also installs a [ServiceMonitor](https://github.com/prometheus-operator/prometheus-operator/blob/main/Documentation/api.md#servicemonitor) that scrapes the `metrics` port when [Prometheus Operator](https://github.com/prometheus-operator/prometheus-operator) is present in the cluster.
+With `k8gb.serviceMonitor.enabled: true`, the chart also installs a [ServiceMonitor](https://github.com/prometheus-operator/prometheus-operator/blob/main/Documentation/api-reference/api.md#servicemonitor) that scrapes the `metrics` port when [Prometheus Operator](https://github.com/prometheus-operator/prometheus-operator) is present in the cluster.
 
 In addition to [controller-runtime](https://book.kubebuilder.io/reference/metrics.html) standard metrics, k8gb registers the following application metrics (`controllers/providers/metrics/prometheus.go`):
 

@@ -37,7 +37,7 @@ ______________________________________________________________________
 
 - [install **kubectl**](https://kubernetes.io/docs/tasks/tools/install-kubectl/) to operate k8s clusters
 - [install **helm3**](https://helm.sh/docs/intro/install/) to deploy k8gb and related test workloads
-- [install **k3d**](https://k3d.io/#installation) to run local [k3s](https://k3s.io/) clusters (minimum v5.3.0 version is required)
+- [install **k3d**](https://k3d.io/) to run local [k3s](https://k3s.io/) clusters (minimum v5.3.0 version is required)
 - Install **GNU coreutils** for `timeout`, used to bound image imports. It is included in most Linux distributions; on macOS, run `brew install coreutils` to provide `gtimeout`.
 - [install **golangci-lint**](https://golangci-lint.run/docs/welcome/install/) for code quality checks
 

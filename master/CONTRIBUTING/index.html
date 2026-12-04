@@ -3971,7 +3971,7 @@ This document outlines the resources and guidelines necessary to follow by contr
 <h2 id="getting-started">Getting started<a class="headerlink" href="#getting-started" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Fork the repository on GitHub</li>
-<li>See the <a href="../local/">local playground guide</a> for local dev environment setup</li>
+<li>See the <a href="https://github.com/k8gb-io/k8gb/blob/master/docs/local.md">local playground guide</a> for local dev environment setup</li>
 </ul>
 <h2 id="getting-help">Getting help<a class="headerlink" href="#getting-help" title="Permanent link">&para;</a></h2>
 <p>Feel free to ask for help and join the discussions at <a href="https://github.com/k8gb-io/k8gb/discussions">k8gb community discussions forum</a>.
@@ -4093,7 +4093,7 @@ There is a dedicated make target available for Goland:</p>
 </li>
 </ol>
 <h2 id="metrics">Metrics<a class="headerlink" href="#metrics" title="Permanent link">&para;</a></h2>
-<p>More info about k8gb metrics can be found in the <a href="../metrics/">metrics.md</a> document.
+<p>More info about k8gb metrics can be found in the <a href="https://github.com/k8gb-io/k8gb/blob/master/docs/metrics.md">metrics.md</a> document.
 If you need to check and query the k8gb metrics locally, you can install a Prometheus in the local clusters using the <code>make deploy-prometheus</code> command.</p>
 <p>The deployed Prometheus scrapes metrics from the dedicated k8gb operator endpoint and makes them accessible via Prometheus web UI:</p>
 <ul>
@@ -4185,6 +4185,14 @@ markdown is also read on GitHub, so link style depends on where the file lives:<
 </ul>
 <p><code>mkdocs build --strict</code> fails the build if a markdown link does not resolve
 inside the docs tree.</p>
+<p>Markdown under <code>docs/</code> is published via MkDocs (see <code>mkdocs.yml</code>). Before opening a docs PR, run the same checks CI runs:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Install once: https://lychee.cli.rs (or `brew install lychee`)</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>make<span class="w"> </span>docs-linkcheck
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Requires MkDocs + plugins used by .github/workflows/gh-pages.yaml</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>make<span class="w"> </span>docs-build-strict
+</code></pre></div>
+<p><code>docs-linkcheck</code> uses <a href="https://github.com/lycheeverse/lychee">lychee</a> with <code>lychee.toml</code>. <code>docs-build-strict</code> runs <code>mkdocs build --strict</code> so nav orphans and missing relative links fail locally.</p>
 <h2 id="k8gbio-website">k8gb.io website<a class="headerlink" href="#k8gbio-website" title="Permanent link">&para;</a></h2>
 <p>k8gb.io website is a Jekyll-based static website generated from project markdown documentation and hosted by GitHub Pages.
 <code>gh-pages</code> branch contains the website source, including configuration, website layout, and styling.
@@ -4196,7 +4204,7 @@ Changes to the k8gb.io website layout and styling should be checked out from the
 <li>Check-out the <a href="https://github.com/k8gb-io/k8gb/tree/gh-pages"><code>gh-pages</code></a> branch</li>
 <li>Create dedicated <a href="https://github.com/settings/tokens/new">GitHub Personal Access Token</a> with <code>public_repo</code> permission and assign it to the <code>JEKYLL_GITHUB_TOKEN</code> environment variable:</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">JEKYLL_GITHUB_TOKEN</span><span class="o">=</span>&lt;your-github-token&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">JEKYLL_GITHUB_TOKEN</span><span class="o">=</span>&lt;your-github-token&gt;
 </code></pre></div>
 <ul>
 <li>Run <code>make</code> and serve the local copy of the k8gb.io website.</li>
@@ -4210,38 +4218,38 @@ Changes to the k8gb.io website layout and styling should be checked out from the
 <p>When the dev environment is behind a proxy, it might be required to use a custom SSL CA certificate,
 otherwise, Jekyll is not able to update its plugins and dependencies.
 Local website authoring target automatically detects and wires the SSL certificate to its docker container from the path provided by the <code>CUSTOM_CERT_PATH</code> environment variable:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CUSTOM_CERT_PATH</span><span class="o">=</span>/path/to/custom/certificate.pem
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CUSTOM_CERT_PATH</span><span class="o">=</span>/path/to/custom/certificate.pem
 </code></pre></div>
 <blockquote>
 <p>NOTE: Certificate should be in a PEM format</p>
 </blockquote>
 <h4 id="env-support">.env support<a class="headerlink" href="#env-support" title="Permanent link">&para;</a></h4>
 <p>Environment variables can be stored in a local <code>.env</code> file in the project's root to retain their persistency between the authoring sessions:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>JEKYLL_GITHUB_TOKEN=&lt;your-github-token&gt;
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>CUSTOM_CERT_PATH=&lt;your-custom-ssl-certificate&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>JEKYLL_GITHUB_TOKEN=&lt;your-github-token&gt;
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>CUSTOM_CERT_PATH=&lt;your-custom-ssl-certificate&gt;
 </code></pre></div>
 <h2 id="end-to-end-demo-helper">End-to-end demo helper<a class="headerlink" href="#end-to-end-demo-helper" title="Permanent link">&para;</a></h2>
 <p>The demo helper is designed to work with <code>podinfo</code> that was deployed by</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>make<span class="w"> </span>deploy-test-apps
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>make<span class="w"> </span>deploy-test-apps
 </code></pre></div>
 <p>It will configure <code>podinfo</code> to expose geotag as part of an HTTP response.</p>
 <p>To test and/or demonstrate continuous query to GSLB enabled endpoint execute</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>make<span class="w"> </span>demo<span class="w"> </span><span class="nv">DEMO_URL</span><span class="o">=</span>https://failover.cloud.example.com
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>make<span class="w"> </span>demo<span class="w"> </span><span class="nv">DEMO_URL</span><span class="o">=</span>https://failover.cloud.example.com
 </code></pre></div>
 <p>The happy path will look like:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="o">[</span>Thu<span class="w"> </span>May<span class="w"> </span><span class="m">27</span><span class="w"> </span><span class="m">15</span>:35:26<span class="w"> </span>UTC<span class="w"> </span><span class="m">2021</span><span class="o">]</span><span class="w"> </span>...
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="m">200</span><span class="w">  </span><span class="s2">"message"</span>:<span class="w"> </span><span class="s2">"eu-west-1"</span>,
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="o">[</span>Thu<span class="w"> </span>May<span class="w"> </span><span class="m">27</span><span class="w"> </span><span class="m">15</span>:35:31<span class="w"> </span>UTC<span class="w"> </span><span class="m">2021</span><span class="o">]</span><span class="w"> </span>...
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="m">200</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="w">  </span><span class="s2">"message"</span>:<span class="w"> </span><span class="s2">"eu-west-1"</span>,
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="o">[</span>Thu<span class="w"> </span>May<span class="w"> </span><span class="m">27</span><span class="w"> </span><span class="m">15</span>:35:36<span class="w"> </span>UTC<span class="w"> </span><span class="m">2021</span><span class="o">]</span><span class="w"> </span>...
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="o">[</span>Thu<span class="w"> </span>May<span class="w"> </span><span class="m">27</span><span class="w"> </span><span class="m">15</span>:35:26<span class="w"> </span>UTC<span class="w"> </span><span class="m">2021</span><span class="o">]</span><span class="w"> </span>...
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="m">200</span><span class="w">  </span><span class="s2">"message"</span>:<span class="w"> </span><span class="s2">"eu-west-1"</span>,
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="o">[</span>Thu<span class="w"> </span>May<span class="w"> </span><span class="m">27</span><span class="w"> </span><span class="m">15</span>:35:31<span class="w"> </span>UTC<span class="w"> </span><span class="m">2021</span><span class="o">]</span><span class="w"> </span>...
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="m">200</span>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="w">  </span><span class="s2">"message"</span>:<span class="w"> </span><span class="s2">"eu-west-1"</span>,
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="o">[</span>Thu<span class="w"> </span>May<span class="w"> </span><span class="m">27</span><span class="w"> </span><span class="m">15</span>:35:36<span class="w"> </span>UTC<span class="w"> </span><span class="m">2021</span><span class="o">]</span><span class="w"> </span>...
 </code></pre></div>
 <p>The sources for demo helper images can be found <a href="https://github.com/k8gb-io/k8gb/tree/master/deploy/test-apps/curldemo/">here</a></p>
 <p>To enable verbose debug output declare <code>DEMO_DEBUG=1</code> like
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>make<span class="w"> </span>demo<span class="w"> </span><span class="nv">DEMO_URL</span><span class="o">=</span>https://failover.cloud.example.com<span class="w"> </span><span class="nv">DEMO_DEBUG</span><span class="o">=</span><span class="m">1</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>make<span class="w"> </span>demo<span class="w"> </span><span class="nv">DEMO_URL</span><span class="o">=</span>https://failover.cloud.example.com<span class="w"> </span><span class="nv">DEMO_DEBUG</span><span class="o">=</span><span class="m">1</span>
 </code></pre></div></p>
 <h2 id="release-process">Release process<a class="headerlink" href="#release-process" title="Permanent link">&para;</a></h2>
 <ul>
@@ -4249,7 +4257,7 @@ Local website authoring target automatically detects and wires the SSL certifica
 commit message starts with <code>RELEASE:</code>.</li>
 <li>In addition, bump the version in <code>chart/k8gb/README.md</code> to reflect correct version tags in artifacthub after
 release, e.g.
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>chart/k8gb/README.md:![Version: v0.13.0](https://img.shields.io/badge/Version-v0.13.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.13.0](https://img.shields.io/badge/AppVersion-v0.13.0-informational?style=flat-square)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>chart/k8gb/README.md:![Version: v0.13.0](https://img.shields.io/badge/Version-v0.13.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.13.0](https://img.shields.io/badge/AppVersion-v0.13.0-informational?style=flat-square)
 </code></pre></div></li>
 <li>Ensure <code>stable</code> become <code>next</code>. Update <code>deploy/helm/stable.yaml</code> with <code>deploy/helm/next.yaml</code>.</li>
 <li>Merge the Pull Request after the review approval (make sure the squash or rebase is used, merge commit will not trigger the release pipeline)</li>
@@ -4288,9 +4296,9 @@ compliant with the <a href="https://in-toto.io/Statement/v0.1">in-toto Attestati
 - <strong>Public key</strong>: Available in <a href="https://github.com/k8gb-io/k8gb/blob/master/cosign.pub"><code>cosign.pub</code></a> file
 - <strong>Passphrase</strong>: Stored as repository secret (<code>COSIGN_PASSWORD</code>)</p>
 <p>To regenerate signing keys:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>cosign<span class="w"> </span>generate-key-pair
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="c1"># Update COSIGN_{PRIVATE,PUBLIC}_KEY &amp; COSIGN_PASSWORD secrets</span>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="c1"># Update ./cosign.pub file content</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>cosign<span class="w"> </span>generate-key-pair
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="c1"># Update COSIGN_{PRIVATE,PUBLIC}_KEY &amp; COSIGN_PASSWORD secrets</span>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="c1"># Update ./cosign.pub file content</span>
 </code></pre></div></p>
 <h4 id="container-image-signatures">Container Image Signatures<a class="headerlink" href="#container-image-signatures" title="Permanent link">&para;</a></h4>
 <p>All container images are signed with <code>cosign</code> and signatures are pushed to registries:
@@ -4300,58 +4308,58 @@ compliant with the <a href="https://in-toto.io/Statement/v0.1">in-toto Attestati
 <h4 id="verification-instructions">Verification Instructions<a class="headerlink" href="#verification-instructions" title="Permanent link">&para;</a></h4>
 <p>To verify release artifacts using the new SLSA provenance:</p>
 <p><strong>1. Install slsa-verifier:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Download from https://github.com/slsa-framework/slsa-verifier/releases</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>wget<span class="w"> </span>https://github.com/slsa-framework/slsa-verifier/releases/latest/download/slsa-verifier-linux-amd64
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>chmod<span class="w"> </span>+x<span class="w"> </span>slsa-verifier-linux-amd64
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># Download from https://github.com/slsa-framework/slsa-verifier/releases</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>wget<span class="w"> </span>https://github.com/slsa-framework/slsa-verifier/releases/latest/download/slsa-verifier-linux-amd64
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>chmod<span class="w"> </span>+x<span class="w"> </span>slsa-verifier-linux-amd64
 </code></pre></div></p>
 <p><strong>2. Download artifacts:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># Download the binary and provenance from GitHub release</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>wget<span class="w"> </span>https://github.com/k8gb-io/k8gb/releases/download/v0.15.0/k8gb_0.15.0_linux_amd64.tar.gz
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>wget<span class="w"> </span>https://github.com/k8gb-io/k8gb/releases/download/v0.15.0/multiple.intoto.jsonl
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Download the binary and provenance from GitHub release</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>wget<span class="w"> </span>https://github.com/k8gb-io/k8gb/releases/download/v0.15.0/k8gb_0.15.0_linux_amd64.tar.gz
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>wget<span class="w"> </span>https://github.com/k8gb-io/k8gb/releases/download/v0.15.0/multiple.intoto.jsonl
 </code></pre></div></p>
 <p><strong>3. Verify SLSA provenance:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>./slsa-verifier-linux-amd64<span class="w"> </span>verify-artifact<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="w">  </span>--provenance-path<span class="w"> </span>multiple.intoto.jsonl<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="w">  </span>--source-uri<span class="w"> </span>github.com/k8gb-io/k8gb<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="w">  </span>k8gb_0.15.0_linux_amd64.tar.gz
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>./slsa-verifier-linux-amd64<span class="w"> </span>verify-artifact<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="w">  </span>--provenance-path<span class="w"> </span>multiple.intoto.jsonl<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="w">  </span>--source-uri<span class="w"> </span>github.com/k8gb-io/k8gb<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="w">  </span>k8gb_0.15.0_linux_amd64.tar.gz
 </code></pre></div></p>
 <p><strong>4. Verify container images:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="nv">TAG</span><span class="o">=</span>v0.15.0
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="nv">IMG</span><span class="o">=</span>ghcr.io/k8gb-io/k8gb:<span class="si">${</span><span class="nv">TAG</span><span class="si">}</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="c1"># GHCR package may be private to org members, authenticate first</span>
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="nv">GH_USER</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>api<span class="w"> </span>user<span class="w"> </span>--jq<span class="w"> </span>.login<span class="k">)</span>
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="nv">GH_TOKEN</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>auth<span class="w"> </span>token<span class="k">)</span>
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GH_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>docker<span class="w"> </span>login<span class="w"> </span>ghcr.io<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GH_USER</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>--password-stdin
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>cosign<span class="w"> </span>login<span class="w"> </span>ghcr.io<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GH_USER</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GH_TOKEN</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>
-<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a><span class="c1"># verify key-based image signature on the image index digest</span>
-<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a><span class="nv">INDEX_DIGEST</span><span class="o">=</span><span class="k">$(</span>docker<span class="w"> </span>buildx<span class="w"> </span>imagetools<span class="w"> </span>inspect<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">IMG</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'/Digest:/ {print $2; exit}'</span><span class="k">)</span>
-<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>
-<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a><span class="c1"># release pipeline currently signs container images with a legacy key-based</span>
-<a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a><span class="c1"># cosign flow (v1.12.1). Modern cosign enforces transparency log checks by</span>
-<a id="__codelineno-23-15" name="__codelineno-23-15" href="#__codelineno-23-15"></a><span class="c1"># default, so use --insecure-ignore-tlog=true for compatibility verification.</span>
-<a id="__codelineno-23-16" name="__codelineno-23-16" href="#__codelineno-23-16"></a>cosign<span class="w"> </span>verify<span class="w"> </span>--key<span class="w"> </span>cosign.pub<span class="w"> </span>--insecure-ignore-tlog<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="s2">"ghcr.io/k8gb-io/k8gb@</span><span class="si">${</span><span class="nv">INDEX_DIGEST</span><span class="si">}</span><span class="s2">"</span>
-</code></pre></div></p>
-<p><strong>5. Verify container provenance:</strong>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="nv">TAG</span><span class="o">=</span>v0.15.0
 <a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="nv">IMG</span><span class="o">=</span>ghcr.io/k8gb-io/k8gb:<span class="si">${</span><span class="nv">TAG</span><span class="si">}</span>
 <a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># keyless SLSA verification requires modern cosign (v2+; tested with v3.0.5)</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>cosign<span class="w"> </span>version
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="nv">SLSA_ID_RE</span><span class="o">=</span><span class="s1">'^https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v.*$'</span>
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a><span class="c1"># verify provenance on platform manifests in the multi-arch image index</span>
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a><span class="k">for</span><span class="w"> </span>D<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>docker<span class="w"> </span>buildx<span class="w"> </span>imagetools<span class="w"> </span>inspect<span class="w"> </span>--raw<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">IMG</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.manifests[] | select(.platform.architecture != "unknown") | .digest'</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a><span class="w">  </span>cosign<span class="w"> </span>verify-attestation<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a><span class="w">    </span>--output<span class="o">=</span>json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a><span class="w">    </span>--type<span class="w"> </span>slsaprovenance<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a><span class="w">    </span>--certificate-oidc-issuer<span class="w"> </span>https://token.actions.githubusercontent.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a><span class="w">    </span>--certificate-identity-regexp<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SLSA_ID_RE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a><span class="w">    </span><span class="s2">"ghcr.io/k8gb-io/k8gb@</span><span class="si">${</span><span class="nv">D</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-24-17" name="__codelineno-24-17" href="#__codelineno-24-17"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.payload | @base64d | fromjson | .predicateType'</span>
-<a id="__codelineno-24-18" name="__codelineno-24-18" href="#__codelineno-24-18"></a><span class="k">done</span>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># GHCR package may be private to org members, authenticate first</span>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="nv">GH_USER</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>api<span class="w"> </span>user<span class="w"> </span>--jq<span class="w"> </span>.login<span class="k">)</span>
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="nv">GH_TOKEN</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>auth<span class="w"> </span>token<span class="k">)</span>
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GH_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>docker<span class="w"> </span>login<span class="w"> </span>ghcr.io<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GH_USER</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>--password-stdin
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>cosign<span class="w"> </span>login<span class="w"> </span>ghcr.io<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GH_USER</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GH_TOKEN</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>
+<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="c1"># verify key-based image signature on the image index digest</span>
+<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a><span class="nv">INDEX_DIGEST</span><span class="o">=</span><span class="k">$(</span>docker<span class="w"> </span>buildx<span class="w"> </span>imagetools<span class="w"> </span>inspect<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">IMG</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'/Digest:/ {print $2; exit}'</span><span class="k">)</span>
+<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>
+<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a><span class="c1"># release pipeline currently signs container images with a legacy key-based</span>
+<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a><span class="c1"># cosign flow (v1.12.1). Modern cosign enforces transparency log checks by</span>
+<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a><span class="c1"># default, so use --insecure-ignore-tlog=true for compatibility verification.</span>
+<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a>cosign<span class="w"> </span>verify<span class="w"> </span>--key<span class="w"> </span>cosign.pub<span class="w"> </span>--insecure-ignore-tlog<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="s2">"ghcr.io/k8gb-io/k8gb@</span><span class="si">${</span><span class="nv">INDEX_DIGEST</span><span class="si">}</span><span class="s2">"</span>
+</code></pre></div></p>
+<p><strong>5. Verify container provenance:</strong>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="nv">TAG</span><span class="o">=</span>v0.15.0
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="nv">IMG</span><span class="o">=</span>ghcr.io/k8gb-io/k8gb:<span class="si">${</span><span class="nv">TAG</span><span class="si">}</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="c1"># keyless SLSA verification requires modern cosign (v2+; tested with v3.0.5)</span>
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>cosign<span class="w"> </span>version
+<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="nv">SLSA_ID_RE</span><span class="o">=</span><span class="s1">'^https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v.*$'</span>
+<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>
+<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a><span class="c1"># verify provenance on platform manifests in the multi-arch image index</span>
+<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a><span class="k">for</span><span class="w"> </span>D<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>docker<span class="w"> </span>buildx<span class="w"> </span>imagetools<span class="w"> </span>inspect<span class="w"> </span>--raw<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">IMG</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.manifests[] | select(.platform.architecture != "unknown") | .digest'</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a><span class="w">  </span>cosign<span class="w"> </span>verify-attestation<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a><span class="w">    </span>--output<span class="o">=</span>json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a><span class="w">    </span>--type<span class="w"> </span>slsaprovenance<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a><span class="w">    </span>--certificate-oidc-issuer<span class="w"> </span>https://token.actions.githubusercontent.com<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a><span class="w">    </span>--certificate-identity-regexp<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SLSA_ID_RE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a><span class="w">    </span><span class="s2">"ghcr.io/k8gb-io/k8gb@</span><span class="si">${</span><span class="nv">D</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-25-17" name="__codelineno-25-17" href="#__codelineno-25-17"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.payload | @base64d | fromjson | .predicateType'</span>
+<a id="__codelineno-25-18" name="__codelineno-25-18" href="#__codelineno-25-18"></a><span class="k">done</span>
 </code></pre></div></p>
 <p>The verification confirms that artifacts were:
 - Built by the official GitHub Actions workflow
@@ -4361,35 +4369,35 @@ compliant with the <a href="https://in-toto.io/Statement/v0.1">in-toto Attestati
 <p>All Helm charts published to the OCI registry are signed using keyless cosign signatures. End users can verify chart authenticity before installation.</p>
 <h4 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h4>
 <p>Install cosign:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="c1"># Install cosign (choose your platform)</span>
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="c1"># Linux/macOS via Homebrew</span>
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>brew<span class="w"> </span>install<span class="w"> </span>cosign
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="c1"># Or download binary from GitHub releases</span>
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>wget<span class="w"> </span>https://github.com/sigstore/cosign/releases/latest/download/cosign-linux-amd64
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>sudo<span class="w"> </span>mv<span class="w"> </span>cosign-linux-amd64<span class="w"> </span>/usr/local/bin/cosign<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>chmod<span class="w"> </span>+x<span class="w"> </span>cosign-linux-amd64
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>cosign<span class="w"> </span>version
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Install cosign (choose your platform)</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="c1"># Linux/macOS via Homebrew</span>
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>brew<span class="w"> </span>install<span class="w"> </span>cosign
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>
+<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a><span class="c1"># Or download binary from GitHub releases</span>
+<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>wget<span class="w"> </span>https://github.com/sigstore/cosign/releases/latest/download/cosign-linux-amd64
+<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>sudo<span class="w"> </span>mv<span class="w"> </span>cosign-linux-amd64<span class="w"> </span>/usr/local/bin/cosign<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>chmod<span class="w"> </span>+x<span class="w"> </span>cosign-linux-amd64
+<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>cosign<span class="w"> </span>version
 </code></pre></div></p>
 <h4 id="verifying-helm-charts">Verifying Helm Charts<a class="headerlink" href="#verifying-helm-charts" title="Permanent link">&para;</a></h4>
 <p><strong>1. Verify chart signature before installation:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Verify specific release version (replace v0.16.0 with desired version)</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="nv">DIGEST</span><span class="o">=</span><span class="k">$(</span>crane<span class="w"> </span>digest<span class="w"> </span>ghcr.io/k8gb-io/charts/k8gb:v0.16.0<span class="k">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>cosign<span class="w"> </span>verify<span class="w"> </span>ghcr.io/k8gb-io/charts/k8gb@<span class="nv">$DIGEST</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="w">  </span>--certificate-identity<span class="w"> </span><span class="s2">"https://github.com/k8gb-io/k8gb/.github/workflows/helm_sign_oci.yaml@refs/heads/master"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a><span class="w">  </span>--certificate-oidc-issuer<span class="w"> </span><span class="s2">"https://token.actions.githubusercontent.com"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c1"># Verify specific release version (replace v0.16.0 with desired version)</span>
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="nv">DIGEST</span><span class="o">=</span><span class="k">$(</span>crane<span class="w"> </span>digest<span class="w"> </span>ghcr.io/k8gb-io/charts/k8gb:v0.16.0<span class="k">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>cosign<span class="w"> </span>verify<span class="w"> </span>ghcr.io/k8gb-io/charts/k8gb@<span class="nv">$DIGEST</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="w">  </span>--certificate-identity<span class="w"> </span><span class="s2">"https://github.com/k8gb-io/k8gb/.github/workflows/helm_sign_oci.yaml@refs/heads/master"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="w">  </span>--certificate-oidc-issuer<span class="w"> </span><span class="s2">"https://token.actions.githubusercontent.com"</span>
 </code></pre></div></p>
 <p><strong>2. Install verified chart:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c1"># After successful verification, install the chart</span>
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>helm<span class="w"> </span>install<span class="w"> </span>k8gb<span class="w"> </span>oci://ghcr.io/k8gb-io/charts/k8gb<span class="w"> </span>--version<span class="w"> </span>v0.16.0
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># After successful verification, install the chart</span>
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>helm<span class="w"> </span>install<span class="w"> </span>k8gb<span class="w"> </span>oci://ghcr.io/k8gb-io/charts/k8gb<span class="w"> </span>--version<span class="w"> </span>v0.16.0
 </code></pre></div></p>
 <p><strong>3. Verify using digest:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># Get chart digest</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>helm<span class="w"> </span>show<span class="w"> </span>chart<span class="w"> </span>oci://ghcr.io/k8gb-io/charts/k8gb:v0.16.0
-<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="c1"># Verify using digest for immutable reference</span>
-<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>cosign<span class="w"> </span>verify<span class="w"> </span>oci://ghcr.io/k8gb-io/charts/k8gb@sha256:abc123...<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a><span class="w">  </span>--certificate-identity<span class="w"> </span><span class="s2">"https://github.com/k8gb-io/k8gb/.github/workflows/helm_sign_oci.yaml@refs/heads/master"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="w">  </span>--certificate-oidc-issuer<span class="w"> </span><span class="s2">"https://token.actions.githubusercontent.com"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="c1"># Get chart digest</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>helm<span class="w"> </span>show<span class="w"> </span>chart<span class="w"> </span>oci://ghcr.io/k8gb-io/charts/k8gb:v0.16.0
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="c1"># Verify using digest for immutable reference</span>
+<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>cosign<span class="w"> </span>verify<span class="w"> </span>oci://ghcr.io/k8gb-io/charts/k8gb@sha256:abc123...<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a><span class="w">  </span>--certificate-identity<span class="w"> </span><span class="s2">"https://github.com/k8gb-io/k8gb/.github/workflows/helm_sign_oci.yaml@refs/heads/master"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a><span class="w">  </span>--certificate-oidc-issuer<span class="w"> </span><span class="s2">"https://token.actions.githubusercontent.com"</span>
 </code></pre></div></p>
 <h4 id="understanding-the-verification">Understanding the Verification<a class="headerlink" href="#understanding-the-verification" title="Permanent link">&para;</a></h4>
 <p>The verification confirms that:
@@ -4430,7 +4438,7 @@ as part of the release. These files follows this naming pattern:
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="October 28, 2026 15:39:03 UTC">October 28, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 4, 2026 07:23:30 UTC">December 4, 2026</span>
   </span>
 
     
