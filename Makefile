@@ -895,12 +895,12 @@ define setup-dns-provider-secrets
 	[ -n "$(GCP_CREDENTIALS_FILE)" ] && kubectl -n k8gb create secret generic external-dns-gcp-sa --from-file=credentials.json=$(GCP_CREDENTIALS_FILE) || true
 endef
 
-# Documentation with Mkdocs
+# Documentation, built with Zensical (https://zensical.org) from mkdocs.yml
 
 DOCS_BUILD := python3 hack/docs_build.py
 # hack/docs_build.py rewrites the links in the files behind the docs/ symlinks
-# before a build and puts the files back afterwards. Release tags from before it
-# existed fix those links with the MkDocs hook in docs/link_fixer.py instead.
+# before a build and puts the files back afterwards. Tags released with Material
+# for MkDocs fixed those links with a hook instead and are not rebuilt.
 DOCS_PREPARE = if [ -f hack/docs_build.py ]; then $(DOCS_BUILD) prepare; fi
 DOCS_RESTORE = if [ -f hack/docs_build.py ]; then $(DOCS_BUILD) restore; fi
 
@@ -916,7 +916,7 @@ docs-build-strict: ## Build the docs site with --strict (fails on nav/link warni
 	@set -eu; \
 	$(DOCS_BUILD) prepare; \
 	trap '$(DOCS_BUILD) restore' EXIT INT TERM; \
-	python3 -m mkdocs build --strict; \
+	zensical build --strict --clean; \
 	$(DOCS_BUILD) fix-llmstxt site; \
 	$(DOCS_BUILD) check site
 
@@ -924,7 +924,7 @@ docs-serve: ## Preview the docs site at http://localhost:8000 with live reload
 	@set -eu; \
 	$(DOCS_BUILD) prepare; \
 	trap '$(DOCS_BUILD) restore' EXIT INT TERM; \
-	python3 -m mkdocs serve
+	zensical serve
 
 docs-list: ## List deployed versions
 	mike list
@@ -950,6 +950,10 @@ docs-deploy: ## Deploy docs with mike for VERSION (requires VERSION)
 	echo "Deploying documentation for $$VERSION"; \
 	if ! git show "$$VERSION:mkdocs.yml" >/dev/null 2>&1; then \
 		echo "ERROR: $$VERSION does not contain mkdocs.yml"; \
+		exit 1; \
+	fi; \
+	if ! git cat-file -e "$$VERSION:hack/docs_build.py" 2>/dev/null; then \
+		echo "ERROR: $$VERSION was released with Material for MkDocs; its deployed docs are kept as they are"; \
 		exit 1; \
 	fi; \
 	git checkout --quiet "$$VERSION"; \
