@@ -9,6 +9,8 @@ on:
       - '**.md'
       - 'adr/**'
       - 'mkdocs.yml'
+      - 'hack/docs*'
+      - 'overrides/**'
       - 'lychee.toml'
       - '.github/workflows/docs-linkcheck.yml'
   push:
@@ -19,6 +21,8 @@ on:
       - '**.md'
       - 'adr/**'
       - 'mkdocs.yml'
+      - 'hack/docs*'
+      - 'overrides/**'
       - 'lychee.toml'
       - '.github/workflows/docs-linkcheck.yml'
   schedule:
@@ -100,9 +104,11 @@ jobs:
             mkdocs \
             mkdocs-material \
             mkdocs-git-revision-date-localized-plugin \
-            mkdocs-simple-hooks \
             mike \
             mkdocs-llmstxt==0.5.1
 
+      - name: Test the docs build helpers
+        run: make docs-test
+
       - name: Build docs (strict)
-        run: mkdocs build --strict
+        run: make docs-build-strict

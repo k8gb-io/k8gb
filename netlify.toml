@@ -1,5 +1,5 @@
 [build]
-  command = "pip install mkdocs mkdocs-material mkdocs-git-revision-date-localized-plugin mkdocs-simple-hooks mike mkdocs-llmstxt==0.5.1 && mkdocs build"
+  command = "pip install mkdocs mkdocs-material mkdocs-git-revision-date-localized-plugin mike mkdocs-llmstxt==0.5.1 && python3 hack/docs_build.py prepare && mkdocs build && python3 hack/docs_build.py fix-llmstxt site"
   publish = "site/"
 
 [build.environment]
