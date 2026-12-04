@@ -900,9 +900,7 @@ endef
 DOCS_BUILD := python3 hack/docs_build.py
 # hack/docs_build.py rewrites the links in the files behind the docs/ symlinks
 # before a build and puts the files back afterwards. Tags released with Material
-# for MkDocs fixed those links with a hook instead and are not rebuilt.
-DOCS_PREPARE = if [ -f hack/docs_build.py ]; then $(DOCS_BUILD) prepare; fi
-DOCS_RESTORE = if [ -f hack/docs_build.py ]; then $(DOCS_BUILD) restore; fi
+# for MkDocs don't have it, and the deploy targets leave those versions as they are.
 
 .PHONY: docs-linkcheck docs-test docs-build-strict docs-serve docs-list docs-deploy docs-deploy-master docs-deploy-last-3 docs-sync-blog
 
@@ -945,7 +943,7 @@ docs-deploy: ## Deploy docs with mike for VERSION (requires VERSION)
 	fi; \
 	git fetch --force --tags; \
 	ORIGINAL_REF=$$(git symbolic-ref --short -q HEAD || git rev-parse HEAD); \
-	cleanup() { $(DOCS_RESTORE) || true; git checkout --quiet -- mkdocs.yml 2>/dev/null || true; git checkout --quiet "$$ORIGINAL_REF"; }; \
+	cleanup() { $(DOCS_BUILD) restore || true; git checkout --quiet -- mkdocs.yml 2>/dev/null || true; git checkout --quiet "$$ORIGINAL_REF"; }; \
 	trap cleanup EXIT INT TERM; \
 	echo "Deploying documentation for $$VERSION"; \
 	if ! git show "$$VERSION:mkdocs.yml" >/dev/null 2>&1; then \
@@ -957,7 +955,7 @@ docs-deploy: ## Deploy docs with mike for VERSION (requires VERSION)
 		exit 1; \
 	fi; \
 	git checkout --quiet "$$VERSION"; \
-	$(DOCS_PREPARE); \
+	$(DOCS_BUILD) prepare; \
 	echo "Ensuring mike version provider in mkdocs.yml for $$VERSION"; \
 	yq eval -i '.extra.version.provider = "mike"' mkdocs.yml; \
 	mike deploy --push "$$VERSION"; \
@@ -971,7 +969,7 @@ docs-deploy: ## Deploy docs with mike for VERSION (requires VERSION)
 		mike deploy --push --update-aliases "$$VERSION" latest; \
 		mike set-default --push latest; \
 	fi; \
-	$(DOCS_RESTORE); \
+	$(DOCS_BUILD) restore; \
 	git checkout --quiet -- mkdocs.yml; \
 	mike list
 
@@ -987,7 +985,7 @@ docs-deploy-master: ## Deploy docs for master branch
 	yq eval -i '.extra.version.provider = "mike"' mkdocs.yml; \
 	mike deploy --push master
 
-docs-deploy-last-3: ## Deploy docs for latest 3 release tags
+docs-deploy-last-3: ## Deploy docs for the latest 3 release tags that aren't deployed yet
 	@set -eu; \
 	if ! command -v yq >/dev/null 2>&1; then \
 		echo "ERROR: yq is required (https://github.com/mikefarah/yq)"; \
@@ -1008,16 +1006,25 @@ docs-deploy-last-3: ## Deploy docs for latest 3 release tags
 		echo "ERROR: no deployable documentation versions found in latest 3 tags"; \
 		exit 1; \
 	fi; \
+	DEPLOYED_VERSIONS=$$(mike list --json | python3 -c 'import json, sys; print("\n".join(v["version"] for v in json.load(sys.stdin)))'); \
 	ORIGINAL_REF=$$(git symbolic-ref --short -q HEAD || git rev-parse HEAD); \
-	cleanup() { $(DOCS_RESTORE) || true; git checkout --quiet -- mkdocs.yml 2>/dev/null || true; git checkout --quiet "$$ORIGINAL_REF"; }; \
+	cleanup() { $(DOCS_BUILD) restore || true; git checkout --quiet -- mkdocs.yml 2>/dev/null || true; git checkout --quiet "$$ORIGINAL_REF"; }; \
 	trap cleanup EXIT INT TERM; \
-	echo "Deploying latest 3 documentation versions:"; \
+	echo "Latest 3 documentation versions:"; \
 	printf '%s\n' $$DEPLOYABLE_VERSIONS; \
 	LATEST_VERSION=$$(printf '%s\n' $$DEPLOYABLE_VERSIONS | sort -V | tail -n 1); \
 	for version in $$DEPLOYABLE_VERSIONS; do \
+		if printf '%s\n' "$$DEPLOYED_VERSIONS" | grep -qxF "$$version"; then \
+			echo "Skipping $$version: already deployed, and release tags don't change"; \
+			continue; \
+		fi; \
+		if ! git cat-file -e "$$version:hack/docs_build.py" 2>/dev/null; then \
+			echo "WARN: skipping $$version: it was released with Material for MkDocs and isn't deployed"; \
+			continue; \
+		fi; \
 		echo "Deploying $$version"; \
 		git checkout --quiet "$$version"; \
-		$(DOCS_PREPARE); \
+		$(DOCS_BUILD) prepare; \
 		echo "Ensuring mike version provider in mkdocs.yml for $$version"; \
 		yq eval -i '.extra.version.provider = "mike"' mkdocs.yml; \
 		if [ "$$version" = "$$LATEST_VERSION" ]; then \
@@ -1025,8 +1032,12 @@ docs-deploy-last-3: ## Deploy docs for latest 3 release tags
 		else \
 			mike deploy --push "$$version"; \
 		fi; \
-		$(DOCS_RESTORE); \
+		$(DOCS_BUILD) restore; \
 		git checkout --quiet -- mkdocs.yml; \
 	done; \
+	if mike list --json | python3 -c 'import json, sys; aliases = {v["version"]: v["aliases"] for v in json.load(sys.stdin)}; latest = sys.argv[1]; sys.exit(0 if latest in aliases and "latest" not in aliases[latest] else 1)' "$$LATEST_VERSION"; then \
+		echo "Moving the latest alias to $$LATEST_VERSION, which its release deploy didn't do"; \
+		mike alias --push --update-aliases "$$LATEST_VERSION" latest; \
+	fi; \
 	mike set-default --push latest; \
 	mike list
