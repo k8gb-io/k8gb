@@ -81,7 +81,7 @@ jobs:
             'adr/**/*.md'
 
   mkdocs-strict:
-    name: mkdocs build --strict
+    name: zensical build --strict
     runs-on: ubuntu-24.04
     steps:
       - name: Harden Runner
