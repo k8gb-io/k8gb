@@ -105,3 +105,119 @@ runs:
         _IP=$(kubectl --context=${{ inputs.kubectl-context }} get pods -lname=k8gb -n k8gb -o custom-columns='IP:status.podIP' --no-headers)
         kubectl --context=${{ inputs.kubectl-context }} run -it --rm curl-metrics --restart=Never --image=curlimages/curl:7.82.0 -- $_IP:8080/metrics
         echo "::endgroup::"
+
+    - name: Collect cluster state with crust-gather
+      id: crust-gather
+      shell: bash
+      if: failure()
+      continue-on-error: true
+      env:
+        CRUST_GATHER_VERSION: v0.18.2
+        KUBECTL_CONTEXT: ${{ inputs.kubectl-context }}
+      run: |
+        set -uo pipefail
+
+        echo "::group::Collecting cluster state with crust-gather"
+
+        cg_tmp=$(mktemp -d)
+        trap 'rm -rf "$cg_tmp"' EXIT
+
+        out_base="${{ github.workspace }}/tmp/terratest/crust-gather"
+        mkdir -p "$out_base"
+
+        version_num="${CRUST_GATHER_VERSION#v}"
+        archive_name="kubectl-crust-gather_${version_num}_linux_amd64.tar.gz"
+        checksum_name="crust-gather_${version_num}_checksums.txt"
+        release_url="https://github.com/crust-gather/crust-gather/releases/download/${CRUST_GATHER_VERSION}"
+
+        archive="$cg_tmp/$archive_name"
+        checksum_file="$cg_tmp/$checksum_name"
+
+        if ! curl --location --fail --silent --show-error \
+          --retry 3 --retry-delay 2 \
+          --connect-timeout 10 --max-time 120 \
+          "$release_url/$archive_name" -o "$archive"; then
+          echo "::warning::Failed to download crust-gather"
+          echo "::endgroup::"
+          exit 0
+        fi
+
+        if ! curl --location --fail --silent --show-error \
+          --retry 3 --retry-delay 2 \
+          --connect-timeout 10 --max-time 30 \
+          "$release_url/$checksum_name" -o "$checksum_file"; then
+          echo "::warning::Failed to download crust-gather checksums"
+          echo "::endgroup::"
+          exit 0
+        fi
+
+        checksum_line=$(grep -E \
+          "^[[:xdigit:]]{64}  ${archive_name}$" \
+          "$checksum_file" || true)
+
+        if [[ -z "$checksum_line" ]]; then
+          echo "::error::Checksum not found for $archive_name"
+          echo "::endgroup::"
+          exit 0
+        fi
+
+        if ! (cd "$cg_tmp" && printf '%s\n' "$checksum_line" | sha256sum --check --status); then
+          echo "::error::crust-gather SHA-256 verification failed"
+          echo "::endgroup::"
+          exit 0
+        fi
+
+        if ! tar -xzf "$archive" -C "$cg_tmp"; then
+          echo "::warning::Failed to extract crust-gather"
+          echo "::endgroup::"
+          exit 0
+        fi
+
+        if [[ ! -x "$cg_tmp/kubectl-crust-gather" ]]; then
+          echo "::warning::crust-gather binary not found"
+          echo "::endgroup::"
+          exit 0
+        fi
+
+        contexts=$(kubectl config get-contexts -o name |
+          grep -E '^k3d-(test-gslb[0-9]+|edgedns)$' || true)
+
+        if [[ -z "$contexts" ]]; then
+          contexts="${KUBECTL_CONTEXT:-}"
+        fi
+
+        if [[ -z "$contexts" ]]; then
+          echo "::warning::No Kubernetes contexts found"
+          echo "::endgroup::"
+          exit 0
+        fi
+
+        collected=0
+        failed=0
+
+        for ctx in $contexts; do
+          echo "Collecting snapshot for context: $ctx"
+          kc_file="$cg_tmp/kubeconfig-${ctx}"
+
+          if ! kubectl config view --raw --minify \
+            --context="$ctx" > "$kc_file"; then
+            echo "::warning::Unable to generate kubeconfig for $ctx"
+            failed=$((failed + 1))
+            continue
+          fi
+
+          if timeout 180 "$cg_tmp/kubectl-crust-gather" collect \
+            --kubeconfig="$kc_file" \
+            --file="$out_base/$ctx" \
+            --exclude-kind=Secret \
+            --disable-additional-logs; then
+            collected=$((collected + 1))
+          else
+            echo "::warning::Collection failed for $ctx"
+            failed=$((failed + 1))
+          fi
+        done
+
+        echo "Successfully collected: $collected"
+        echo "Failed collections: $failed"
+        echo "::endgroup::"
