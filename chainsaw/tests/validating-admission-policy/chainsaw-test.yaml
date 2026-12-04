@@ -1,0 +1,247 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: validating-admission-policy
+spec:
+  concurrent: false
+  namespace: validating-admission-policy
+  steps:
+  - name: namespace
+    cluster: eu
+    use:
+      template: ../../step-templates/namespace.yaml
+  - name: validating admission policy enforcement
+    description: >-
+      renders ValidatingAdmissionPolicy resources from the Helm chart and verifies
+      the full CREATE/UPDATE enforcement matrix for exposed-ip-addresses and
+      exposed-hostnames annotations across canonical and legacy Gslb APIs
+    cluster: eu
+    try:
+    - script:
+        timeout: 120s
+        content: |
+          set -eu
+
+          chart_dir="../../../chart/k8gb"
+          if [ ! -d "$chart_dir" ]; then
+            chart_dir="$(git rev-parse --show-toplevel)/chart/k8gb"
+          fi
+          if [ ! -d "$chart_dir/charts" ] || [ -z "$(ls -A "$chart_dir/charts" 2>/dev/null)" ]; then
+            helm dependency build "$chart_dir" >/dev/null
+          fi
+
+          helm template k8gb "$chart_dir" \
+            --skip-schema-validation \
+            --set k8gb.validatingAdmissionPolicy.enabled=true \
+            --show-only templates/validatingadmissionpolicy.yaml \
+            | kubectl apply -f -
+
+          gslb_json() {
+            api_ver="$1"
+            obj_name="$2"
+            ann_key="$3"
+            ann_val="$4"
+            if [ -n "$ann_key" ]; then
+              jq -n \
+                --arg apiVersion "$api_ver" \
+                --arg name "$obj_name" \
+                --arg namespace "$NAMESPACE" \
+                --arg annKey "$ann_key" \
+                --arg annVal "$ann_val" \
+                '{
+                  apiVersion: $apiVersion,
+                  kind: "Gslb",
+                  metadata: {
+                    name: $name,
+                    namespace: $namespace,
+                    annotations: {($annKey): $annVal}
+                  },
+                  spec: {
+                    ingress: {
+                      ingressClassName: "nginx",
+                      rules: [{
+                        host: ($name + ".cloud.example.com"),
+                        http: {paths: [{path: "/", pathType: "Prefix", backend: {service: {name: "frontend-podinfo", port: {name: "http"}}}}]}
+                      }]
+                    },
+                    strategy: {type: "roundRobin", dnsTtlSeconds: 5}
+                  }
+                }'
+            else
+              jq -n \
+                --arg apiVersion "$api_ver" \
+                --arg name "$obj_name" \
+                --arg namespace "$NAMESPACE" \
+                '{
+                  apiVersion: $apiVersion,
+                  kind: "Gslb",
+                  metadata: {name: $name, namespace: $namespace},
+                  spec: {
+                    ingress: {
+                      ingressClassName: "nginx",
+                      rules: [{
+                        host: ($name + ".cloud.example.com"),
+                        http: {paths: [{path: "/", pathType: "Prefix", backend: {service: {name: "frontend-podinfo", port: {name: "http"}}}}]}
+                      }]
+                    },
+                    strategy: {type: "roundRobin", dnsTtlSeconds: 5}
+                  }
+                }'
+            fi
+          }
+
+          wait_policy_active() {
+            probe_name="$1"
+            ann_key="$2"
+            bad_val="$3"
+            expected_msg="$4"
+            probe_payload="$(gslb_json "k8gb.io/v1beta1" "$probe_name" "$ann_key" "$bad_val")"
+            for _ in $(seq 1 30); do
+              if printf '%s\n' "$probe_payload" | kubectl create -f - --dry-run=server 2>&1 | grep -qF "$expected_msg"; then
+                echo "Admission policy active for $ann_key"
+                return 0
+              fi
+              sleep 1
+            done
+            echo "Timed out waiting for admission policy enforcing $ann_key" >&2
+            return 1
+          }
+
+          assert_create_allowed() {
+            gslb_json "$1" "$2" "$3" "$4" | kubectl create -f - --dry-run=server >/dev/null
+          }
+
+          assert_create_rejected() {
+            api_ver="$1"
+            obj_name="$2"
+            ann_key="$3"
+            ann_val="$4"
+            expected_msg="$5"
+            payload="$(gslb_json "$api_ver" "$obj_name" "$ann_key" "$ann_val")"
+            set +e
+            output="$(printf '%s\n' "$payload" | kubectl create -f - 2>&1)"
+            rc=$?
+            set -e
+            if [ "$rc" -eq 0 ]; then
+              echo "FAIL: expected CREATE ($api_ver, $ann_key=$ann_val) to be rejected" >&2
+              return 1
+            fi
+            if ! printf '%s' "$output" | grep -qF "$expected_msg"; then
+              echo "FAIL: CREATE ($api_ver, $ann_key=$ann_val) expected '$expected_msg', got: $output" >&2
+              return 1
+            fi
+          }
+
+          assert_update_allowed() {
+            res="$1"
+            obj_name="$2"
+            ann_key="$3"
+            ann_val="$4"
+            patch="$(jq -n --arg key "$ann_key" --arg val "$ann_val" '{metadata:{annotations:{($key):$val}}}')"
+            kubectl patch "$res" "$obj_name" -n "$NAMESPACE" --type=merge -p "$patch" >/dev/null
+          }
+
+          assert_update_rejected() {
+            res="$1"
+            obj_name="$2"
+            ann_key="$3"
+            ann_val="$4"
+            expected_msg="$5"
+            patch="$(jq -n --arg key "$ann_key" --arg val "$ann_val" '{metadata:{annotations:{($key):$val}}}')"
+            set +e
+            output="$(kubectl patch "$res" "$obj_name" -n "$NAMESPACE" --type=merge -p "$patch" 2>&1)"
+            rc=$?
+            set -e
+            if [ "$rc" -eq 0 ]; then
+              echo "FAIL: expected UPDATE ($res/$obj_name, $ann_key=$ann_val) to be rejected" >&2
+              return 1
+            fi
+            if ! printf '%s' "$output" | grep -qF "$expected_msg"; then
+              echo "FAIL: UPDATE ($res/$obj_name, $ann_key=$ann_val) expected '$expected_msg', got: $output" >&2
+              return 1
+            fi
+          }
+
+          ip_msg="must contain valid IPv4 addresses"
+          hostname_msg="must contain valid RFC 1123 hostnames"
+          tab_nl_ips="$(printf '\t192.0.2.30 ,\n192.0.2.40\t')"
+          tab_nl_hosts="$(printf '\tnode1.example.com ,\n node2.example.com\t')"
+
+          # Allow for admission-cache propagation in the API server
+          wait_policy_active "probe-ip" "k8gb.io/exposed-ip-addresses" "invalid-ip" "$ip_msg"
+          wait_policy_active "probe-hostname" "k8gb.io/exposed-hostnames" "invalid hostname!" "$hostname_msg"
+
+          for target in \
+            "k8gb.io/v1beta1:gslbs.k8gb.io:canonical" \
+            "k8gb.absa.oss/v1beta1:gslbs.k8gb.absa.oss:legacy"; do
+            api_version="${target%%:*}"
+            rest="${target#*:}"
+            resource="${rest%%:*}"
+            prefix="${rest#*:}"
+
+            # Absent annotations are allowed on CREATE
+            assert_create_allowed "$api_version" "${prefix}-absent" "" ""
+
+            # Seed valid persisted resources for UPDATE checks
+            gslb_json "$api_version" "${prefix}-ip" "k8gb.io/exposed-ip-addresses" "192.0.2.1" | kubectl apply -f - >/dev/null
+            gslb_json "$api_version" "${prefix}-hostname" "k8gb.io/exposed-hostnames" "node1.example.com" | kubectl apply -f - >/dev/null
+
+            idx=0
+            for val in \
+              "192.0.2.1" \
+              "192.0.2.1, 192.0.2.2" \
+              "  192.0.2.10 ,  192.0.2.20  " \
+              "$tab_nl_ips"; do
+              idx=$((idx + 1))
+              assert_create_allowed "$api_version" "${prefix}-ip-ok-${idx}" "k8gb.io/exposed-ip-addresses" "$val"
+              assert_update_allowed "$resource" "${prefix}-ip" "k8gb.io/exposed-ip-addresses" "$val"
+            done
+
+            idx=0
+            for val in \
+              "256.256.256.256" \
+              "2001:db8::1" \
+              "192.0.2.1," \
+              "010.0.0.1" \
+              "" \
+              "invalid-hostname" \
+              "192.0.2.1, invalid-ip"; do
+              idx=$((idx + 1))
+              assert_create_rejected "$api_version" "${prefix}-ip-bad-${idx}" "k8gb.io/exposed-ip-addresses" "$val" "$ip_msg"
+              assert_update_rejected "$resource" "${prefix}-ip" "k8gb.io/exposed-ip-addresses" "$val" "$ip_msg"
+            done
+
+            idx=0
+            for val in \
+              "node1.example.com" \
+              "node1.example.com, node2.example.com" \
+              "$tab_nl_hosts"; do
+              idx=$((idx + 1))
+              assert_create_allowed "$api_version" "${prefix}-host-ok-${idx}" "k8gb.io/exposed-hostnames" "$val"
+              assert_update_allowed "$resource" "${prefix}-hostname" "k8gb.io/exposed-hostnames" "$val"
+            done
+
+            idx=0
+            for val in \
+              "not valid hostname!" \
+              "node1.example.com," \
+              "" \
+              "-bad.example.com"; do
+              idx=$((idx + 1))
+              assert_create_rejected "$api_version" "${prefix}-host-bad-${idx}" "k8gb.io/exposed-hostnames" "$val" "$hostname_msg"
+              assert_update_rejected "$resource" "${prefix}-hostname" "k8gb.io/exposed-hostnames" "$val" "$hostname_msg"
+            done
+          done
+    finally:
+    - script:
+        content: |
+          set -eu
+          chart_dir="../../../chart/k8gb"
+          if [ ! -d "$chart_dir" ]; then
+            chart_dir="$(git rev-parse --show-toplevel)/chart/k8gb"
+          fi
+          helm template k8gb "$chart_dir" \
+            --skip-schema-validation \
+            --set k8gb.validatingAdmissionPolicy.enabled=true \
+            --show-only templates/validatingadmissionpolicy.yaml \
+            | kubectl delete -f - --ignore-not-found
