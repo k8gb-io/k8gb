@@ -5,8 +5,8 @@
    rules also cover Zensical's markup, so the same file can later be copied into each
    version folder. That is why it only relies on markup they all share:
      - md-* classes and the data-md-color-scheme / data-md-color-primary attributes;
-     - k8gb's own classes (.star-*, .md-header__star*, .disable-logo), plus .k8-bar* from the
-       header partial, which only builds from now on carry.
+     - k8gb's own classes (.star-*, .md-header__star*, .disable-logo), plus .k8-bar* and .k8-footer*
+       from the header and footer partials, which only builds from now on carry.
    Theme variables come first; component rules only where variables can't reach.
    Selectors pair [data-md-color-scheme] with [data-md-color-primary] so they outrank the
    palette stylesheet whatever primary colour a version was built with. */
@@ -577,6 +577,30 @@
 .md-footer-copyright, .md-footer-meta { color: var(--k8-ink-3); }
 .md-footer-meta.md-typeset a, .md-footer-copyright a { color: var(--k8-ink-2); }
 .md-footer-meta.md-typeset a:is(:hover, :focus) { color: var(--k8-link); }
+
+/* The footer partial: the project and the CNCF line, three link columns, then the legal lines. Older
+   versions keep their one-line footer and only take the colours above. */
+.k8-footer .md-footer-meta { border-top: 0; }
+.k8-footer__inner { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 3fr); gap: 1.6rem 2.4rem; padding: 2rem .8rem 1.6rem; }
+.k8-footer__name { display: inline-flex; align-items: center; gap: .5rem; color: var(--k8-ink); font-size: .8rem; font-weight: 600; letter-spacing: -.01em; }
+.k8-footer__name :is(img, svg) { display: block; width: auto; height: 1.2rem; }
+.k8-footer__project p { max-width: 22rem; margin: .5rem 0 0; font-size: .68rem; line-height: 1.55; color: var(--k8-ink-2); }
+.k8-footer__cncf { display: inline-block; margin-top: 1.1rem; }
+.k8-footer__cncf img { display: block; width: 7.5rem; height: auto; }
+.k8-footer__links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem 1.6rem; }
+.k8-footer__column h2 { margin: 0 0 .5rem; font-size: .56rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--k8-ink-3); }
+.k8-footer__column ul { margin: 0; padding: 0; list-style: none; }
+.k8-footer__column a { display: inline-block; padding: .2rem 0; font-size: .68rem; color: var(--k8-ink); }
+.k8-footer__column a:is(:hover, :focus) { color: var(--k8-link); }
+.k8-footer__legal { padding: 1rem .8rem 1.4rem; border-top: 1px solid var(--k8-line); font-size: .6rem; line-height: 1.6; color: var(--k8-ink-3); }
+.k8-footer__legal a { color: var(--k8-ink-2); text-decoration: underline; text-decoration-color: var(--k8-line-2); text-underline-offset: .15em; }
+.k8-footer__legal a:is(:hover, :focus) { color: var(--k8-link); }
+@media screen and (max-width: 44.984375em) {
+  .k8-footer__inner { grid-template-columns: minmax(0, 1fr); padding: 1.6rem 1rem 1.2rem; }
+  .k8-footer__links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .k8-footer__column a { padding: .5rem 0; }
+  .k8-footer__legal { padding: 1rem 1rem 1.4rem; }
+}
 
 /* ---------- 8. homepage star banner (injected by overrides/main.html) ---------- */
 
