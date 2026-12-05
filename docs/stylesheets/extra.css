@@ -163,6 +163,15 @@
 .md-header--shadow { box-shadow: 0 1px 0 var(--k8-line), var(--k8-shadow); }
 .md-header__title { font-size: .8rem; font-weight: 600; letter-spacing: -.01em; }
 .md-header__topic:first-child { font-weight: 600; }
+/* Past the page heading the theme hides the site name and shows the page title in its place. Versions
+   up to v1.1.0 were built without the page-title slot, so their header went blank: keep a lone site name
+   in view. */
+.md-header__title--active .md-header__topic:only-child {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  z-index: 0;
+}
 .md-header__button:hover { opacity: 1; color: var(--k8-link); }
 
 .md-tabs {
