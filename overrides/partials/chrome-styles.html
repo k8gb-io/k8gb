@@ -24,7 +24,7 @@
   }
 
   /* The one-bar header's GitHub link: "Star", then the star count the theme fetches. Phones show the
-     GitHub mark and the count. */
+     GitHub mark only, so the link keeps one width whether or not the count has loaded. */
   .md-header .k8-bar__star {
     display: flex;
     flex-shrink: 0;
@@ -50,8 +50,7 @@
   .k8-bar__star .md-source__fact::before { display: none; }
   @media screen and (max-width: 44.984375em) {
     .md-header .k8-bar__star { padding: 0 .5rem; }
-    .k8-bar__star-label { display: none; }
-    .k8-bar__star .md-source__facts { padding-left: 0; border-left: 0; }
+    .k8-bar__star-text { display: none; }
   }
   /* Under 390px the version chip needs the room (it takes 102px), so the link goes, as the theme's own
      repository link does on phones; the navigation drawer still has it. Under 340px the logo goes too. */
