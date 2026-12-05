@@ -144,6 +144,8 @@ plugins:
       # Agent Readiness checks look (https://www.k8gb.io/latest/).
       base_url: https://www.k8gb.io/latest/
       full_output: llms-full.txt
+      # Adds the "For AI agents" llms.txt pointer to each page's Markdown copy.
+      preprocess: hack/llmstxt_preprocess.py
       markdown_description: >-
         k8gb is a cloud native Global Server Load Balancing (GSLB) solution for
         Kubernetes. It is a Kubernetes operator that reconciles Gslb resources,

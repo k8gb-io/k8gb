@@ -64,6 +64,7 @@ tmp/chainsaw/
 mkdocs-env/
 site/
 docs/__pycache__/
+hack/__pycache__/
 
 # Trivy security scan results
 trivy-*.sarif
