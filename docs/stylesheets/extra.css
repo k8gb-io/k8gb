@@ -5,7 +5,8 @@
    rules also cover Zensical's markup, so the same file can later be copied into each
    version folder. That is why it only relies on markup they all share:
      - md-* classes and the data-md-color-scheme / data-md-color-primary attributes;
-     - k8gb's own classes (.star-*, .md-header__star*, .disable-logo).
+     - k8gb's own classes (.star-*, .md-header__star*, .disable-logo), plus .k8-bar* from the
+       header partial, which only builds from now on carry.
    Theme variables come first; component rules only where variables can't reach.
    Selectors pair [data-md-color-scheme] with [data-md-color-primary] so they outrank the
    palette stylesheet whatever primary colour a version was built with. */
@@ -208,6 +209,25 @@
   .md-header--shadow ~ .md-container > .md-tabs { box-shadow: 0 1px 0 var(--k8-line), var(--k8-shadow); }
 }
 
+/* The one-bar header (partials/header.html): site name and version, then Documentation and Blog. The
+   name sizes to its text so the sections can follow it. Phones have no room for the name, so they show
+   the logo, which the theme otherwise hides below 76.25em. */
+.k8-bar .md-header__title { flex: 0 1 auto; min-width: 0; }
+[dir=ltr] .k8-bar .md-header__title { margin-right: auto; }
+.k8-bar .md-header__topic { position: static; }
+.k8-bar__sections { display: none; align-self: stretch; }
+.k8-bar__sections .md-tabs__list { height: 100%; margin: 0; overflow: visible; }
+.k8-bar__sections .md-tabs__item { display: flex; align-items: center; height: 100%; }
+.k8-bar__sections .md-tabs__link { margin-top: 0; }
+@media screen and (min-width: 76.25em) {
+  [dir=ltr] .k8-bar .md-header__title { margin-right: .4rem; }
+  .k8-bar__sections { display: block; margin-right: auto; }
+}
+@media screen and (max-width: 44.984375em) {
+  .k8-bar .md-header__topic > .md-ellipsis { display: none; }
+  .k8-bar .md-header__button.md-logo { display: block; }
+}
+
 .md-version__current {
   padding: .22rem .5rem;
   border: 1px solid var(--k8-line-2);
@@ -264,6 +284,45 @@
 /* the repository link (version, stars, forks) */
 .md-source { color: var(--k8-ink-2); }
 .md-source__facts { font-family: var(--k8-mono); font-variation-settings: "MONO" 1; font-size: .56rem; }
+
+/* The one-bar header's GitHub link: "Star", then the star count the theme fetches. Phones show the
+   GitHub mark and the count. */
+.md-header .k8-bar__star {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: .4rem;
+  height: 1.7rem;
+  margin: 0 .4rem;
+  padding: 0 .65rem;
+  border: 1px solid var(--k8-line-2);
+  border-radius: 999px;
+  color: var(--k8-ink);
+  font-size: .66rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: border-color .2s var(--k8-out), background-color .2s var(--k8-out);
+}
+.md-header .k8-bar__star:hover { opacity: 1; border-color: var(--k8-ink-3); background-color: var(--k8-surface); }
+.k8-bar__star .md-source__icon { display: flex; width: auto; height: auto; }
+[dir] .k8-bar__star .md-source__icon svg { width: .8rem; height: .8rem; margin: 0; }
+.k8-bar__star-text { display: flex; align-items: center; gap: .45rem; white-space: nowrap; }
+.k8-bar__star .md-source__facts { width: auto; margin: 0; padding-left: .45rem; border-left: 1px solid var(--k8-line-2); font-size: .6rem; font-weight: 500; opacity: 1; color: var(--k8-ink-2); }
+.k8-bar__star .md-source__fact:not(.md-source__fact--stars),
+.k8-bar__star .md-source__fact::before { display: none; }
+@media screen and (max-width: 44.984375em) {
+  .md-header .k8-bar__star { padding: 0 .5rem; }
+  .k8-bar__star-label { display: none; }
+  .k8-bar__star .md-source__facts { padding-left: 0; border-left: 0; }
+}
+/* Under 390px the version chip needs the room (it takes 102px), so the link goes, as the theme's own
+   repository link does on phones; the navigation drawer still has it. Under 340px the logo goes too. */
+@media screen and (max-width: 24.3125em) {
+  .md-header .k8-bar__star { display: none; }
+}
+@media screen and (max-width: 21.1875em) {
+  .k8-bar .md-header__button.md-logo { display: none; }
+}
 
 /* k8gb's own header star link */
 .md-header .md-header__star,
