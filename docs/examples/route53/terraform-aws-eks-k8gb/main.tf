@@ -87,7 +87,21 @@ module "eks-cluster" {
           max_price = var.spot_price
         }
       }
-      bootstrap_extra_args = "--kubelet-extra-args '--node-labels=node.kubernetes.io/lifecycle=spot'"
+      # AL2023 uses nodeadm; bootstrap_extra_args is only used by the AL2 template.
+      cloudinit_pre_nodeadm = [
+        {
+          content_type = "application/node.eks.aws"
+          content      = <<-EOT
+            ---
+            apiVersion: node.eks.aws/v1alpha1
+            kind: NodeConfig
+            spec:
+              kubelet:
+                flags:
+                  - --node-labels=node.kubernetes.io/lifecycle=spot
+          EOT
+        }
+      ]
 
       min_size     = (var.ec2_workers == true ? length(data.aws_availability_zones.available.names) : 0)
       max_size     = (var.ec2_workers == true ? length(data.aws_availability_zones.available.names) + 1 : 0)
