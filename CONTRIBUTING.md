@@ -290,31 +290,48 @@ Pull requests should also use the appropriate project labels ("bug", "enhancemen
 
 If a contribution changes existing APIs or the user interface, include enough documentation to explain the new or updated feature.
 
-k8gb.io is built from this repository with MkDocs (`mkdocs.yml`). The same
-markdown is also read on GitHub, so link style depends on where the file lives:
+k8gb.io is built from this repository with [Zensical](https://zensical.org), which
+reads `mkdocs.yml`. The same markdown is also read on GitHub, so link style depends
+on where the file lives:
 
 - **Repository-root files** (`README.md`, `CONTRIBUTING.md`): use `docs/<page>.md`
-  so GitHub resolves the path. `docs/link_fixer.py` rewrites those hrefs when
-  MkDocs builds the site.
+  so GitHub resolves the path. `hack/docs_build.py prepare` rewrites those links
+  before each build, and `hack/docs_build.py restore` puts the files back.
 - **Files under `docs/`**: use same-tree relative links (`local.md`, `../metrics.md`).
 - **Targets outside `docs/`** (for example `adr/`): use a GitHub blob or tree URL.
-- **Symlinked nav pages**: keep paths correct for the real file; `link_fixer.py`
-  rewrites them for the MkDocs path (see `docs/crossplane_globalapp.md`).
+- **Symlinked nav pages**: keep paths correct for the real file; `hack/docs_build.py`
+  rewrites them for the site path (see `docs/crossplane_globalapp.md`).
 
-`mkdocs build --strict` fails the build if a markdown link does not resolve
+`make docs-build-strict` fails the build if a markdown link does not resolve
 inside the docs tree.
 
-Markdown under `docs/` is published via MkDocs (see `mkdocs.yml`). Before opening a docs PR, run the same checks CI runs:
+Before opening a docs PR, run the same checks CI runs:
 
 ```sh
 # Install once: https://lychee.cli.rs (or `brew install lychee`)
 make docs-linkcheck
 
-# Requires MkDocs + plugins used by .github/workflows/gh-pages.yaml
-make docs-build-strict
+# Install once (Python 3.11+): pip install -r hack/docs-requirements.txt
+make docs-test docs-build-strict
 ```
 
-`docs-linkcheck` uses [lychee](https://github.com/lycheeverse/lychee) with `lychee.toml`. `docs-build-strict` runs `mkdocs build --strict` so nav orphans and missing relative links fail locally.
+`docs-linkcheck` uses [lychee](https://github.com/lycheeverse/lychee) with `lychee.toml`. `docs-test` runs the unit tests for `hack/docs_build.py`. `docs-build-strict` runs `zensical build --strict`, so nav orphans and missing relative links fail locally.
+
+To preview the site while you edit, run `make docs-serve` and open http://localhost:8000.
+While it runs, `README.md`, `CONTRIBUTING.md` and the crossplane example README carry
+the rewritten links. Stop it with Ctrl+C before you commit: that puts the links back
+and keeps your edits, and it names any edited line whose links you should check.
+
+### Theme and layout
+
+The site uses Zensical's `classic` variant, which keeps the Material for MkDocs look.
+
+- Variant, colors, fonts and features: `theme` in `mkdocs.yml`
+- Template overrides (header, homepage star banner): `overrides/`
+- Extra styles: `docs/stylesheets/extra.css`
+
+Zensical's [customization docs](https://zensical.org/docs/customization/) list the
+template blocks and CSS variables you can override.
 
 ## k8gb.io website
 
