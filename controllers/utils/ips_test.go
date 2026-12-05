@@ -86,6 +86,36 @@ func TestParseIPAddresses(t *testing.T) {
 			[]string{"10.0.0.1"},
 			false,
 		},
+		{
+			"single IPv6 address is rejected",
+			"2001:db8::1",
+			[]string{},
+			true,
+		},
+		{
+			"multiple IP addresses containing IPv6 are rejected",
+			"10.0.0.1, 2001:db8::1",
+			[]string{},
+			true,
+		},
+		{
+			"IPv4-mapped IPv6 address is rejected",
+			"::ffff:10.0.0.1",
+			[]string{},
+			true,
+		},
+		{
+			"leading zero octet is rejected",
+			"010.0.0.1",
+			[]string{},
+			true,
+		},
+		{
+			"empty string is rejected",
+			"",
+			[]string{},
+			true,
+		},
 	}
 
 	// Run each test case
