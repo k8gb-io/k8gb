@@ -19,6 +19,16 @@
             {{ config.site_name }}
           </span>
         </div>
+        <!-- Page title: the theme swaps it in for the site name once you scroll past the page heading -->
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            {% if page.meta and page.meta.title %}
+              {{ page.meta.title }}
+            {% else %}
+              {{ page.title }}
+            {% endif %}
+          </span>
+        </div>
       </div>
     </div>
 
