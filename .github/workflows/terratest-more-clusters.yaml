@@ -93,9 +93,11 @@ jobs:
       - name: Print debug info
         if: always()
         uses: ./.github/actions/print-terratest-debug
+        with:
+          job-status: ${{ job.status }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
+        if: always()
         with:
           name: terratest-logs-${{ matrix.k8s-version }}
           path: ${{ github.workspace }}/tmp/terratest

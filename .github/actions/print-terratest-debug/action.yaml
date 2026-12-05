@@ -6,6 +6,10 @@ inputs:
     description: 'This will be passed to kubectl commands as --context argument'
     required: false
     default: 'k3d-test-gslb1'
+  job-status:
+    description: 'Status of the calling job'
+    required: false
+    default: ''
 runs:
   using: "composite"
   steps:
@@ -109,7 +113,7 @@ runs:
     - name: Collect cluster state with crust-gather
       id: crust-gather
       shell: bash
-      if: failure()
+      if: inputs.job-status == 'failure'
       continue-on-error: true
       env:
         CRUST_GATHER_VERSION: v0.18.2
