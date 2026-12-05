@@ -316,6 +316,20 @@
   box-shadow: none;
 }
 .md-nav--secondary .md-nav__link { color: var(--k8-ink-3); }
+/* Two more labels stick to the top of a sidebar while it scrolls: the table of contents label (a long
+   table scrolls on a laptop screen) and the site title that tops the left sidebar in versions without
+   tabs (v0.16.0). Both need the page background and the same solid edge, or links show through them. */
+@media screen and (min-width: 60em) {
+  .md-sidebar--secondary .md-nav__title {
+    background: var(--md-default-bg-color);
+    box-shadow: 0 0 0 .4rem var(--md-default-bg-color);
+  }
+}
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary .md-nav--primary > .md-nav__title {
+    box-shadow: 0 0 0 .4rem var(--md-default-bg-color);
+  }
+}
 
 /* ---------- 5. reading ---------- */
 
