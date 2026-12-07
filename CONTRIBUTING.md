@@ -23,10 +23,7 @@
   - [Signature](#signature)
   - [Changelog](#changelog)
 - [Documentation](#documentation)
-- [k8gb.io website](#k8gbio-website)
-  - [Local website authoring and testing](#local-website-authoring-and-testing)
-    - [Using custom SSL CA certificate](#using-custom-ssl-ca-certificate)
-    - [.env support](#env-support)
+  - [Theme and layout](#theme-and-layout)
 - [End-to-end demo helper](#end-to-end-demo-helper)
 - [Release process](#release-process)
   - [Signed releases](#signed-releases)
@@ -332,52 +329,6 @@ The site uses Zensical's `classic` variant, which keeps the Material for MkDocs 
 
 Zensical's [customization docs](https://zensical.org/docs/customization/) list the
 template blocks and CSS variables you can override.
-
-## k8gb.io website
-
-k8gb.io website is a Jekyll-based static website generated from project markdown documentation and hosted by GitHub Pages.
-`gh-pages` branch contains the website source, including configuration, website layout, and styling.
-Markdown documents are automatically populated to `gh-pages` from the main branch and should be authored there.
-Changes to the k8gb.io website layout and styling should be checked out from the `gh-pages` branch and  PRs should be created against `gh-pages`.
-
-### Local website authoring and testing
-
-These instructions will help you to set up and use local website authoring and testing environment:
-
-- Check-out the [`gh-pages`](https://github.com/k8gb-io/k8gb/tree/gh-pages) branch
-- Create dedicated [GitHub Personal Access Token](https://github.com/settings/tokens/new) with `public_repo` permission and assign it to the `JEKYLL_GITHUB_TOKEN` environment variable:
-
-  ```sh
-  export JEKYLL_GITHUB_TOKEN=<your-github-token>
-  ```
-
-- Run `make` and serve the local copy of the k8gb.io website.
-
-  *The target utilizes the `jekyll/jekyll` docker container to avoid local environment pollution from Jekyll gem dependencies.*
-
-- Open the `http://localhost:4000/` page in your browser.
-- Website will get automatically rebuilt and refreshed in the browser to accommodate the related code changes.
-
-#### Using custom SSL CA certificate
-
-When the dev environment is behind a proxy, it might be required to use a custom SSL CA certificate,
-otherwise, Jekyll is not able to update its plugins and dependencies.
-Local website authoring target automatically detects and wires the SSL certificate to its docker container from the path provided by the `CUSTOM_CERT_PATH` environment variable:
-
-```sh
-export CUSTOM_CERT_PATH=/path/to/custom/certificate.pem
-```
-
-> NOTE: Certificate should be in a PEM format
-
-#### .env support
-
-Environment variables can be stored in a local `.env` file in the project's root to retain their persistency between the authoring sessions:
-
-```.env
-JEKYLL_GITHUB_TOKEN=<your-github-token>
-CUSTOM_CERT_PATH=<your-custom-ssl-certificate>
-```
 
 ## End-to-end demo helper
 
