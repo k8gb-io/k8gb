@@ -1,6 +1,6 @@
 # K8GB Blog
 
-This directory contains the K8GB blog powered by the Material for MkDocs blog plugin.
+This directory contains the K8GB blog powered by Zensical's blog plugin.
 
 ## Structure
 
