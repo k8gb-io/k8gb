@@ -1,11 +1,64 @@
-<footer class="md-footer">
-  <div class="md-footer-meta md-typeset">
-    <div class="md-footer-meta__inner md-grid">
-      <div class="md-footer-copyright">
-        {% if config.copyright %}
-          {{ config.copyright }}
+{#- K8GB footer: the project and the CNCF line, three columns of links, then the legal lines from
+    `copyright` in mkdocs.yml. Docs links are relative, so they stay inside the version being read.
+    On the homepage Zensical's url filter turns "" into an empty string, hence the "." fallback. -#}
+{% set links = [
+  ("Docs", [
+    ("Getting started", "intro/" | url),
+    ("Installation", "tutorials/" | url),
+    ("Load balancing strategies", "strategy/" | url),
+    ("Resource reference", "resource_ref/" | url),
+    ("Metrics", "metrics/" | url),
+  ]),
+  ("Community", [
+    ("#k8gb on CNCF Slack", "https://cloud-native.slack.com/archives/C021P656HGB"),
+    ("Community meetings", ("" | url | d(".", true)) ~ "/#community-meetings"),
+    ("Contributing", "CONTRIBUTING/" | url),
+    ("Governance", "GOVERNANCE/" | url),
+    ("Code of Conduct", "CODE_OF_CONDUCT/" | url),
+    ("Adopters", "ADOPTERS/" | url),
+  ]),
+  ("Project", [
+    ("GitHub", config.repo_url),
+    ("Releases", config.repo_url ~ "/releases"),
+    ("Roadmap", "https://github.com/orgs/k8gb-io/projects/2/views/2"),
+    ("Security", "SECURITY/" | url),
+    ("Blog", "blog/" | url),
+  ]),
+] %}
+<footer class="md-footer k8-footer">
+  <div class="md-footer-meta">
+    <div class="md-grid k8-footer__inner">
+      <div class="k8-footer__project">
+        <a class="k8-footer__name" href="{{ config.site_url | d(nav.homepage.url, true) | url }}">
+          {% include "partials/logo.html" %}
+          <span>{{ config.site_name }}</span>
+        </a>
+        {% if config.site_description %}
+          <p>{{ config.site_description }}</p>
         {% endif %}
+        <a class="k8-footer__cncf" href="https://www.cncf.io/">
+          <img src="https://raw.githubusercontent.com/cncf/artwork/main/other/cncf/horizontal/color/cncf-color.svg#only-light" alt="Cloud Native Computing Foundation" width="150" height="29">
+          <img src="https://raw.githubusercontent.com/cncf/artwork/main/other/cncf/horizontal/color-whitetext/cncf-color-whitetext.svg#only-dark" alt="Cloud Native Computing Foundation" width="150" height="29">
+        </a>
+        <p>We are a Cloud Native Computing Foundation project.</p>
       </div>
+      <nav class="k8-footer__links" aria-label="Site">
+        {% for title, items in links %}
+          <div class="k8-footer__column">
+            <h2>{{ title }}</h2>
+            <ul>
+              {% for label, href in items %}
+                <li><a href="{{ href }}">{{ label }}</a></li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endfor %}
+      </nav>
     </div>
+    {% if config.copyright %}
+      <div class="md-grid k8-footer__legal">
+        {{ config.copyright }}
+      </div>
+    {% endif %}
   </div>
 </footer>

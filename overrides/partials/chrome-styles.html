@@ -1,0 +1,90 @@
+{#- Rules for the header and footer partials, inlined in every page's head (main.html, block
+    extrahead). They sit here rather than in extra.css because hack/docs-sync-blog.sh rebuilds the
+    blog of every deployed version from master's templates but copies only blog/, so those pages
+    render this header and footer next to their own version's older extra.css. Colours come from
+    the theme variables in extra.css; where those are missing, the theme's own colours show. -#}
+<style>
+  /* The one-bar header (partials/header.html): site name and version, then Documentation and Blog. The
+     name sizes to its text so the sections can follow it. Phones have no room for the name, so they show
+     the logo, which the theme otherwise hides below 76.25em. */
+  .k8-bar .md-header__title { flex: 0 1 auto; min-width: 0; }
+  [dir=ltr] .k8-bar .md-header__title { margin-right: auto; }
+  .k8-bar .md-header__topic { position: static; }
+  .k8-bar__sections { display: none; align-self: stretch; }
+  .k8-bar__sections .md-tabs__list { height: 100%; margin: 0; overflow: visible; }
+  .k8-bar__sections .md-tabs__item { display: flex; align-items: center; height: 100%; }
+  .k8-bar__sections .md-tabs__link { margin-top: 0; }
+  @media screen and (min-width: 76.25em) {
+    [dir=ltr] .k8-bar .md-header__title { margin-right: .4rem; }
+    .k8-bar__sections { display: block; margin-right: auto; }
+  }
+  @media screen and (max-width: 44.984375em) {
+    .k8-bar .md-header__topic > .md-ellipsis { display: none; }
+    .k8-bar .md-header__button.md-logo { display: block; }
+  }
+
+  /* The one-bar header's GitHub link: "Star", then the star count the theme fetches. Phones show the
+     GitHub mark only, so the link keeps one width whether or not the count has loaded. */
+  .md-header .k8-bar__star {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: .4rem;
+    height: 1.7rem;
+    margin: 0 .4rem;
+    padding: 0 .65rem;
+    border: 1px solid var(--k8-line-2);
+    border-radius: 999px;
+    color: var(--k8-ink);
+    font-size: .66rem;
+    font-weight: 600;
+    line-height: 1;
+    transition: border-color .2s var(--k8-out), background-color .2s var(--k8-out);
+  }
+  .md-header .k8-bar__star:hover { opacity: 1; border-color: var(--k8-ink-3); background-color: var(--k8-surface); }
+  .k8-bar__star .md-source__icon { display: flex; width: auto; height: auto; }
+  [dir] .k8-bar__star .md-source__icon svg { width: .8rem; height: .8rem; margin: 0; }
+  .k8-bar__star-text { display: flex; align-items: center; gap: .45rem; white-space: nowrap; }
+  .k8-bar__star .md-source__facts { width: auto; margin: 0; padding-left: .45rem; border-left: 1px solid var(--k8-line-2); font-size: .6rem; font-weight: 500; opacity: 1; color: var(--k8-ink-2); }
+  .k8-bar__star .md-source__fact:not(.md-source__fact--stars),
+  .k8-bar__star .md-source__fact::before { display: none; }
+  @media screen and (max-width: 44.984375em) {
+    .md-header .k8-bar__star { padding: 0 .5rem; }
+    .k8-bar__star-text { display: none; }
+  }
+  /* Under 390px the version chip needs the room (it takes 102px), so the link goes, as the theme's own
+     repository link does on phones; the navigation drawer still has it. Under 340px the logo goes too. */
+  @media screen and (max-width: 24.3125em) {
+    .md-header .k8-bar__star { display: none; }
+  }
+  @media screen and (max-width: 21.1875em) {
+    .k8-bar .md-header__button.md-logo { display: none; }
+  }
+
+  /* The footer (partials/footer.html): the project and the CNCF line, three link columns, then the
+     legal lines. */
+  .k8-footer .md-footer-meta { border-top: 0; }
+  .k8-footer__inner { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 3fr); gap: 1.6rem 2.4rem; padding: 2rem .8rem 1.6rem; }
+  .k8-footer__name { display: inline-flex; align-items: center; gap: .5rem; color: var(--k8-ink); font-size: .8rem; font-weight: 600; letter-spacing: -.01em; }
+  .k8-footer__name :is(img, svg) { display: block; width: auto; height: 1.2rem; }
+  .k8-footer__project p { max-width: 22rem; margin: .5rem 0 0; font-size: .68rem; line-height: 1.55; color: var(--k8-ink-2); }
+  .k8-footer__cncf { display: inline-block; margin-top: 1.1rem; }
+  .k8-footer__cncf img { display: block; width: 7.5rem; height: auto; }
+  /* Without the theme stylesheet the footer stays the theme's dark one in both schemes, so the logo
+     turns white (CNCF's white variant) unless extra.css sets --k8-cncf-filter: none. */
+  .k8-footer__cncf img { filter: var(--k8-cncf-filter, brightness(0) invert(1)); }
+  .k8-footer__links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem 1.6rem; }
+  .k8-footer__column h2 { margin: 0 0 .5rem; font-size: .56rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--k8-ink-3); }
+  .k8-footer__column ul { margin: 0; padding: 0; list-style: none; }
+  .k8-footer__column a { display: inline-block; padding: .2rem 0; font-size: .68rem; color: var(--k8-ink); }
+  .k8-footer__column a:is(:hover, :focus) { color: var(--k8-link); }
+  .k8-footer__legal { padding: 1rem .8rem 1.4rem; border-top: 1px solid var(--k8-line); font-size: .6rem; line-height: 1.6; color: var(--k8-ink-3); }
+  .k8-footer__legal a { color: var(--k8-ink-2); text-decoration: underline; text-decoration-color: var(--k8-line-2); text-underline-offset: .15em; }
+  .k8-footer__legal a:is(:hover, :focus) { color: var(--k8-link); }
+  @media screen and (max-width: 44.984375em) {
+    .k8-footer__inner { grid-template-columns: minmax(0, 1fr); padding: 1.6rem 1rem 1.2rem; }
+    .k8-footer__links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .k8-footer__column a { padding: .5rem 0; }
+    .k8-footer__legal { padding: 1rem 1rem 1.4rem; }
+  }
+</style>

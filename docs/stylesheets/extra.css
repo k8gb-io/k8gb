@@ -1,220 +1,581 @@
-/* K8GB Theme - Red color scheme for branding */
+/* k8gb site theme.
+
+   One stylesheet for the docs and the blog. Every deployed docs version (v0.16.0 onwards,
+   built with Material for MkDocs 9.7 to 9.8) already links stylesheets/extra.css, and the
+   rules also cover Zensical's markup, so the same file can later be copied into each
+   version folder. That is why it only relies on markup they all share:
+     - md-* classes and the data-md-color-scheme / data-md-color-primary attributes;
+     - k8gb's own classes (.star-*, .md-header__star*, .disable-logo). The header and footer
+       partials' .k8-bar* and .k8-footer* rules live in overrides/partials/chrome-styles.html.
+   Theme variables come first; component rules only where variables can't reach.
+   Selectors pair [data-md-color-scheme] with [data-md-color-primary] so they outrank the
+   palette stylesheet whatever primary colour a version was built with. */
+
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&display=swap");
+
+/* ---------- 1. tokens ---------- */
+
 :root {
-  --md-primary-fg-color: #7b0000 !important;
-  --md-primary-fg-color--light: #8b0000 !important;
-  --md-primary-fg-color--dark: #e07070 !important;
+  --md-text-font: "Geist";
+  --md-code-font: "Recursive";
+  --k8-sans: "Geist", system-ui, sans-serif;
+  /* Docs and blog headings share the body family; weight, size and tracking carry the hierarchy. */
+  --k8-head: var(--k8-sans);
+  --k8-mono: "Recursive", ui-monospace, monospace;
+  --k8-radius: 12px;
+  --k8-out: cubic-bezier(.16, 1, .3, 1);
+  /* The footer's CNCF logo keeps its colours here; see overrides/partials/chrome-styles.html. */
+  --k8-cncf-filter: none;
 }
 
-/* Sidebar section labels in dark mode */
-[data-md-color-scheme="slate"] .md-nav__title,
-[data-md-color-scheme="slate"] .md-nav__item--section > .md-nav__link {
-  color: #e07070 !important;
+[data-md-color-scheme="default"],
+[data-md-color-scheme="default"][data-md-color-primary] {
+  --k8-paper: #F6F3EC;
+  --k8-paper-2: #ECE7DC;
+  --k8-surface: #FCFBF8;
+  --k8-ink: #17140F;
+  --k8-ink-2: #3F3A32;
+  --k8-ink-3: #6F675B;
+  --k8-line: rgba(23, 20, 15, .12);
+  --k8-line-2: rgba(23, 20, 15, .22);
+  --k8-fg-lighter: rgba(23, 20, 15, .32);
+  --k8-fg-lightest: rgba(23, 20, 15, .07);
+  /* #DC0032 is 4.6:1 on paper but 4.2:1 on paper-2: marks and large text only. Links and small text use --k8-link. */
+  --k8-red: #DC0032;
+  --k8-link: #960528;
+  --k8-wash: rgba(220, 0, 50, .08);
+  --k8-header: rgba(246, 243, 236, .86);
+  --k8-shadow: 0 12px 32px -18px rgba(60, 40, 20, .35);
+  --k8-hl-keyword: #960528;
+  --k8-hl-string: #3D6B35;
+  --k8-hl-number: #9C5300;
+  --k8-hl-name: #17140F;
+  --k8-hl-function: #1E5E73;
+  --k8-hl-comment: #6F675B;
+  --k8-hl-punct: #6F675B;
+  --k8-adm-info: #1E5E73;
+  --k8-adm-good: #3D6B35;
+  --k8-adm-warn: #A65F00;
 }
 
-/* Header styling */
-[data-md-color-scheme="default"] .md-header,
-[data-md-color-scheme="default"] .md-header[data-md-component="header"],
-[data-md-color-scheme="default"] header.md-header {
-  background-color: #7b0000 !important;
-  background: #7b0000 !important;
-  border-bottom: 1px solid #5b0000 !important;
+/* Dark stays warm: near-black paper and the same red, never navy. */
+[data-md-color-scheme="slate"],
+[data-md-color-scheme="slate"][data-md-color-primary] {
+  --k8-paper: #13110E;
+  --k8-paper-2: #1F1C17;
+  --k8-surface: #191612;
+  --k8-ink: #F2EFE8;
+  --k8-ink-2: #D3CCC0;
+  --k8-ink-3: #A0978A;
+  --k8-line: rgba(242, 239, 232, .12);
+  --k8-line-2: rgba(242, 239, 232, .22);
+  --k8-fg-lighter: rgba(242, 239, 232, .32);
+  --k8-fg-lightest: rgba(242, 239, 232, .07);
+  --k8-red: #FF3D5E;
+  --k8-link: #FF8197;
+  --k8-wash: rgba(255, 61, 94, .12);
+  --k8-header: rgba(19, 17, 14, .86);
+  --k8-shadow: 0 14px 36px -18px rgba(0, 0, 0, .7);
+  --k8-hl-keyword: #FF8197;
+  --k8-hl-string: #A9C98F;
+  --k8-hl-number: #E3A75C;
+  --k8-hl-name: #F2EFE8;
+  --k8-hl-function: #8EC3D6;
+  --k8-hl-comment: #8C8376;
+  --k8-hl-punct: #A0978A;
+  --k8-adm-info: #8EC3D6;
+  --k8-adm-good: #A9C98F;
+  --k8-adm-warn: #E3A75C;
 }
 
-[data-md-color-scheme="slate"] .md-header,
-[data-md-color-scheme="slate"] .md-header[data-md-component="header"],
-[data-md-color-scheme="slate"] header.md-header {
-  background-color: #3d1010 !important;
-  background: #3d1010 !important;
-  border-bottom: 1px solid #2a0a0a !important;
+/* ---------- 2. theme variables (the part every version honours) ---------- */
+
+[data-md-color-scheme],
+[data-md-color-scheme][data-md-color-primary] {
+  --md-default-fg-color: var(--k8-ink);
+  --md-default-fg-color--light: var(--k8-ink-3);
+  --md-default-fg-color--lighter: var(--k8-fg-lighter);
+  --md-default-fg-color--lightest: var(--k8-fg-lightest);
+  --md-default-bg-color: var(--k8-paper);
+  --md-default-bg-color--light: var(--k8-surface);
+  --md-default-bg-color--lighter: var(--k8-surface);
+  --md-default-bg-color--lightest: var(--k8-paper-2);
+
+  /* primary = the brand colour for buttons and links; the header is styled on its own below */
+  --md-primary-fg-color: var(--k8-link);
+  --md-primary-fg-color--light: var(--k8-red);
+  --md-primary-fg-color--dark: var(--k8-link);
+  --md-primary-bg-color: #FFFFFF;
+  --md-primary-bg-color--light: rgba(255, 255, 255, .7);
+  --md-accent-fg-color: var(--k8-red);
+  --md-accent-fg-color--transparent: var(--k8-wash);
+  --md-accent-bg-color: #FFFFFF;
+  --md-accent-bg-color--light: rgba(255, 255, 255, .7);
+
+  --md-typeset-color: var(--k8-ink-2);
+  --md-typeset-a-color: var(--k8-link);
+  --md-typeset-mark-color: rgba(220, 0, 50, .16);
+  --md-typeset-table-color: var(--k8-line);
+  --md-typeset-table-color--light: var(--k8-fg-lightest);
+  --md-typeset-kbd-color: var(--k8-surface);
+  --md-typeset-kbd-accent-color: var(--k8-surface);
+  --md-typeset-kbd-border-color: var(--k8-line-2);
+
+  --md-code-fg-color: var(--k8-ink);
+  --md-code-bg-color: var(--k8-surface);
+  --md-code-hl-color: var(--k8-wash);
+  --md-code-hl-color--light: var(--k8-wash);
+  --md-code-hl-number-color: var(--k8-hl-number);
+  --md-code-hl-special-color: var(--k8-hl-keyword);
+  --md-code-hl-function-color: var(--k8-hl-function);
+  --md-code-hl-constant-color: var(--k8-hl-number);
+  --md-code-hl-keyword-color: var(--k8-hl-keyword);
+  --md-code-hl-string-color: var(--k8-hl-string);
+  --md-code-hl-name-color: var(--k8-hl-name);
+  --md-code-hl-operator-color: var(--k8-hl-punct);
+  --md-code-hl-punctuation-color: var(--k8-hl-punct);
+  --md-code-hl-comment-color: var(--k8-hl-comment);
+  --md-code-hl-generic-color: var(--k8-hl-punct);
+  --md-code-hl-variable-color: var(--k8-hl-function);
+
+  --md-admonition-fg-color: var(--k8-ink-2);
+  --md-admonition-bg-color: var(--k8-surface);
+
+  --md-footer-fg-color: var(--k8-ink);
+  --md-footer-fg-color--light: var(--k8-ink-2);
+  --md-footer-fg-color--lighter: var(--k8-ink-3);
+  --md-footer-bg-color: var(--k8-paper);
+  --md-footer-bg-color--dark: var(--k8-paper-2);
+
+  --md-shadow-z1: 0 1px 2px rgba(23, 20, 15, .06);
+  --md-shadow-z2: var(--k8-shadow);
+  --md-shadow-z3: var(--k8-shadow);
 }
 
-/* Header text color (excluding star button) */
-.md-header .md-header__title,
-.md-header .md-header__button:not(.md-header__star),
-.md-header .md-header__topic,
-.md-header .md-ellipsis,
-.md-header .md-nav__link {
-  color: white !important;
+::selection { background: rgba(220, 0, 50, .18); }
+
+/* ---------- 3. header, tabs, version, search ---------- */
+
+.md-header {
+  background-color: var(--k8-paper);
+  color: var(--k8-ink);
+  box-shadow: 0 1px 0 var(--k8-line);
+}
+/* Only from 60em up. Below that the theme opens search as a fixed, full-screen panel inside the header,
+   and a backdrop-filter would make the header its container: the panel shrinks to 48px and hides the results. */
+@media screen and (min-width: 60em) {
+  .md-header {
+    background-color: var(--k8-header);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    backdrop-filter: saturate(1.4) blur(12px);
+  }
+}
+.md-header--shadow { box-shadow: 0 1px 0 var(--k8-line), var(--k8-shadow); }
+.md-header__title { font-size: .8rem; font-weight: 600; letter-spacing: -.01em; }
+.md-header__topic:first-child { font-weight: 600; }
+/* Past the page heading the theme hides the site name and shows the page title in its place. Versions
+   up to v1.1.0 were built without the page-title slot, so their header went blank: keep a lone site name
+   in view. */
+.md-header__title--active .md-header__topic:only-child {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  z-index: 0;
+}
+.md-header__button:hover { opacity: 1; color: var(--k8-link); }
+
+.md-tabs {
+  background-color: var(--k8-header);
+  color: var(--k8-ink-3);
+  box-shadow: 0 1px 0 var(--k8-line);
+}
+.md-tabs__link { font-size: .72rem; font-weight: 500; opacity: 1; color: var(--k8-ink-3); transition: color .2s var(--k8-out); }
+.md-tabs__link:is(:hover, :focus) { color: var(--k8-ink); }
+.md-tabs__item--active { box-shadow: inset 0 -2px 0 var(--k8-red); }
+.md-tabs__item--active .md-tabs__link { color: var(--k8-ink); }
+
+/* Versions up to v1.1.0 keep the theme's tabs row under the header, and the theme hides that row once
+   you scroll. Pin it under the header instead, the way the theme's navigation.tabs.sticky does, and
+   hand the header's scroll shadow to the row. The theme's script sets each sidebar's top and height
+   inline from the header's height alone, so moving the sidebars below the row needs !important and a
+   cap on their scroll areas. */
+@media screen and (min-width: 76.25em) {
+  .md-container > .md-tabs {
+    position: sticky;
+    top: 2.4rem;
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    backdrop-filter: saturate(1.4) blur(12px);
+  }
+  .md-tabs[hidden] { pointer-events: auto; }
+  .md-tabs[hidden] .md-tabs__link { opacity: 1; transform: none; }
+  .md-container > .md-tabs ~ .md-main .md-sidebar { top: 4.8rem !important; }
+  .md-container > .md-tabs ~ .md-main .md-sidebar__scrollwrap { max-height: calc(100vh - 7.2rem); }
+  .md-container > .md-tabs ~ .md-main .md-typeset :target { --md-scroll-margin: 6rem; }
+  /* At the end of a page the lowered sidebars reach past the content by part of the row's height, so
+     the footer stacks above them. */
+  .md-container > .md-tabs ~ .md-footer { position: relative; z-index: 1; }
+  .md-header:has(~ .md-container > .md-tabs) { box-shadow: 0 1px 0 var(--k8-line); }
+  .md-header--shadow ~ .md-container > .md-tabs { box-shadow: 0 1px 0 var(--k8-line), var(--k8-shadow); }
 }
 
-/* Search input styling */
-[data-md-color-scheme="default"] .md-header .md-search__input {
-  color: #000 !important;
-  background: rgba(255, 255, 255, 0.9) !important;
-  border: 1px solid rgba(0, 0, 0, 0.2) !important;
-}
-
-[data-md-color-scheme="default"] .md-header .md-search__input::placeholder {
-  color: rgba(0, 0, 0, 0.6) !important;
-}
-
-[data-md-color-scheme="default"] .md-header .md-search__input:focus {
-  background: rgba(255, 255, 255, 1) !important;
-  border-color: rgba(0, 0, 0, 0.4) !important;
-  color: #000 !important;
-}
-
-[data-md-color-scheme="slate"] .md-header .md-search__input {
-  color: white !important;
-  background: rgba(255, 255, 255, 0.15) !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
-}
-
-[data-md-color-scheme="slate"] .md-header .md-search__input::placeholder {
-  color: rgba(255, 255, 255, 0.8) !important;
-}
-
-[data-md-color-scheme="slate"] .md-header .md-search__input:focus {
-  background: rgba(255, 255, 255, 0.2) !important;
-  border-color: rgba(255, 255, 255, 0.5) !important;
-  color: white !important;
-}
-
-/* Version selector */
 .md-version__current {
-  background: rgba(255, 255, 255, 0.15) !important;
-  border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  color: white !important;
-  border-radius: 4px !important;
-  padding: 4px 8px !important;
+  padding: .22rem .5rem;
+  border: 1px solid var(--k8-line-2);
+  border-radius: 999px;
+  font-family: var(--k8-mono);
+  font-variation-settings: "MONO" 1, "CASL" 0;
+  font-size: .64rem;
+  font-weight: 500;
+  color: var(--k8-ink-2);
 }
-
-.md-version__current:hover {
-  background: rgba(255, 255, 255, 0.25) !important;
-  border-color: rgba(255, 255, 255, 0.6) !important;
+.md-version__current:hover { border-color: var(--k8-ink-3); color: var(--k8-ink); }
+/* On phones the theme's 1.4rem gap before the version chip leaves the site title too little room
+   (at 390px wide "k8gb" got 30px of the 39px it needs), so tighten it there. The theme sets that
+   gap as [dir=ltr] .md-version__current, so this matches its specificity. */
+@media screen and (max-width: 44.984375em) {
+  [dir=ltr] .md-version__current { margin-left: .5rem; }
 }
-
-/* Navigation tabs */
-[data-md-color-scheme="default"] .md-tabs {
-  background-color: #7b0000 !important;
-  border-bottom: 1px solid #5b0000 !important;
+.md-version__list {
+  background-color: var(--k8-surface);
+  border: 1px solid var(--k8-line);
+  border-radius: var(--k8-radius);
+  box-shadow: var(--k8-shadow);
 }
+.md-version__link { font-family: var(--k8-mono); font-variation-settings: "MONO" 1; font-size: .64rem; color: var(--k8-ink-2); }
+.md-version__link:is(:hover, :focus) { color: var(--k8-link); }
 
-[data-md-color-scheme="default"] .md-tabs__link {
-  color: white !important;
+/* Zensical: search is a button that opens a dialog */
+.md-search__button {
+  background-color: var(--k8-paper-2);
+  color: var(--k8-ink-3);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--k8-line);
 }
-
-[data-md-color-scheme="default"] .md-tabs__link--active {
-  color: white !important;
-  border-bottom-color: white !important;
+.md-search__button:is(:hover, :focus) { background-color: var(--k8-surface); color: var(--k8-ink); }
+.md-search__button::after {
+  background: var(--k8-surface);
+  box-shadow: inset 0 0 0 1px var(--k8-line);
+  border-radius: 6px;
+  color: var(--k8-ink-3);
+  font-family: var(--k8-mono);
+  font-variation-settings: "MONO" 1, "CASL" 0;
 }
-
-[data-md-color-scheme="slate"] .md-tabs {
-  background-color: #3d1010 !important;
-  border-bottom: 1px solid #2a0a0a !important;
+/* Material 9.x: search is an inline form */
+.md-search__form {
+  background-color: var(--k8-paper-2);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--k8-line);
 }
+.md-search__form:hover { background-color: var(--k8-surface); }
+[data-md-toggle="search"]:checked ~ .md-header .md-search__form { border-radius: var(--k8-radius) var(--k8-radius) 0 0; background-color: var(--k8-surface); }
+.md-search__input, .md-search__icon { color: var(--k8-ink-2); }
+.md-search__input::placeholder { color: var(--k8-ink-3); }
 
-[data-md-color-scheme="slate"] .md-tabs__link {
-  color: white !important;
-}
+/* the repository link (version, stars, forks) */
+.md-source { color: var(--k8-ink-2); }
+/* its row in the mobile drawer has the primary colour behind it; keep it on paper too */
+.md-nav__source { background-color: var(--k8-paper-2); color: var(--k8-ink-2); }
+.md-source__facts { font-family: var(--k8-mono); font-variation-settings: "MONO" 1; font-size: .56rem; }
 
-[data-md-color-scheme="slate"] .md-tabs__link--active {
-  color: white !important;
-  border-bottom-color: white !important;
-}
-
-/* Homepage star banner */
-.star-banner {
-  background: linear-gradient(135deg, #7b0000 0%, #c62828 100%);
-  color: white;
-  padding: 2rem 1rem;
-  margin: 2rem 0;
-  border-radius: 12px;
-  text-align: center;
-  box-shadow: 0 4px 20px rgba(123, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.star-content h3 {
-  margin: 0 0 0.5rem 0;
-  font-size: 1.5rem;
-  font-weight: 600;
-}
-
-.star-content p {
-  margin: 0.5rem 0;
-  opacity: 0.9;
-}
-
-.star-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: rgba(255, 255, 255, 0.15);
-  color: white !important;
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  text-decoration: none !important;
-  font-weight: 600;
-  margin: 1rem 0;
-  transition: all 0.3s ease;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-}
-
-.star-button:hover {
-  background: rgba(255, 255, 255, 0.25);
-  border-color: rgba(255, 255, 255, 0.5);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-}
-
-.star-icon {
-  fill: currentColor;
-}
-
-.star-subtext {
-  font-size: 0.9rem;
-  opacity: 0.8;
-  margin-top: 0.5rem !important;
-}
-
-[data-md-color-scheme="slate"] .star-banner {
-  background: linear-gradient(135deg, #3d1010 0%, #6b1a1a 100%);
-  box-shadow: 0 4px 20px rgba(61, 16, 16, 0.5);
-}
-
-/* Header star button */
+/* k8gb's own header star link */
 .md-header .md-header__star,
 .md-header .md-header__star:link,
 .md-header .md-header__star:visited {
-  color: #ffd700 !important;
-  opacity: 0.9;
-  transition: all 0.2s ease;
-  display: flex !important;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 8px;
-  border-radius: 4px;
-  text-decoration: none !important;
-}
-
-.md-header .md-header__star:hover {
+  gap: .3rem;
+  height: 1.7rem;
+  margin: .35rem .4rem;
+  padding: 0 .65rem;
+  border: 1px solid var(--k8-line-2);
+  border-radius: 999px;
+  color: var(--k8-ink);
+  text-decoration: none;
   opacity: 1;
-  background: rgba(255, 215, 0, 0.1);
-  transform: scale(1.05);
-  color: #ffd700 !important;
+  transition: border-color .2s var(--k8-out), background-color .2s var(--k8-out);
+}
+.md-header .md-header__star:hover { border-color: var(--k8-ink-3); background-color: var(--k8-surface); color: var(--k8-ink); }
+.md-header .md-header__star svg, .md-header .md-header__star .md-icon { fill: var(--k8-red); width: .8rem; height: .8rem; }
+.md-header .md-header__star-text { font-size: .66rem; font-weight: 600; color: inherit; white-space: nowrap; }
+@media (max-width: 60em) {
+  .md-header .md-header__star-text { display: none; }
+  .md-header .md-header__star { padding: 0 .45rem; border-color: transparent; }
 }
 
-.md-header .md-header__star .md-icon {
-  fill: #ffd700 !important;
-  width: 20px;
-  height: 20px;
+/* v0.16.0 only: its header wraps the repository link and its own "Star project" link in one
+   inline-styled div inside .md-header__source, which Material fixes at 11.7rem wide. Let that
+   box grow to fit both links, and restyle the star link for the light header. Inline styles can
+   only be overridden with !important, so those rules are kept to that one element. */
+@media screen and (min-width: 60em) {
+  .md-header__source:has(a:not(.md-source)) { width: auto; max-width: none; }
+}
+.md-header__source a:not(.md-source) {
+  min-height: 0 !important;
+  padding: .3rem .7rem !important;
+  border: 1px solid var(--k8-line-2) !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--k8-ink) !important;
+  font-size: .66rem !important;
+  font-weight: 600 !important;
+}
+.md-header__source a:not(.md-source) svg { fill: var(--k8-red); width: .8rem; height: .8rem; }
+
+/* the mobile drawer header uses the primary colour; keep it on paper. On wide screens the same
+   element is the sidebar's site title (v0.16.0 shows it), so leave it untinted there. */
+@media screen and (max-width: 76.234375em) {
+  .md-nav--primary .md-nav__title[for="__drawer"] { background-color: var(--k8-paper-2); color: var(--k8-ink); }
 }
 
-.md-header .md-header__star-text {
-  font-size: 0.8rem;
-  font-weight: 500;
-  white-space: nowrap;
-  color: #ffd700 !important;
-}
+/* ---------- 4. navigation ---------- */
 
-/* Mobile responsive */
-@media (max-width: 960px) {
-  .md-header__star-text {
-    display: none;
+.md-nav { font-size: .72rem; }
+.md-nav__link { color: var(--k8-ink-2); transition: color .15s var(--k8-out); }
+.md-nav__item .md-nav__link:is(:hover, :focus) { color: var(--k8-ink); }
+.md-nav__item .md-nav__link--active,
+.md-nav__item .md-nav__link--active:is(:hover, :focus) { color: var(--k8-link); font-weight: 600; }
+
+/* section labels in the left sidebar read as small caps */
+.md-nav--primary .md-nav__item--section > .md-nav__link {
+  margin-top: 1.4em;
+  font-size: .6rem;
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--k8-ink-3);
+}
+/* The section label that sticks to the top of the left sidebar. The theme fades its edge with a blurred
+   shadow, and the nav row scrolling under that half-transparent band shows through, cut in half. A solid
+   edge of the same size hides rows cleanly. */
+.md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link {
+  box-shadow: 0 0 0 .4rem var(--md-default-bg-color);
+}
+.md-nav--secondary > .md-nav__title,
+.md-sidebar--secondary .md-nav__title {
+  font-size: .6rem;
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--k8-ink-3);
+  background: transparent;
+  box-shadow: none;
+}
+.md-nav--secondary .md-nav__link { color: var(--k8-ink-3); }
+/* Two more labels stick to the top of a sidebar while it scrolls: the table of contents label (a long
+   table scrolls on a laptop screen) and the site title that tops the left sidebar in versions without
+   tabs (v0.16.0). Both need the page background and the same solid edge, or links show through them. */
+@media screen and (min-width: 60em) {
+  .md-sidebar--secondary .md-nav__title {
+    background: var(--md-default-bg-color);
+    box-shadow: 0 0 0 .4rem var(--md-default-bg-color);
   }
-  
-  .md-header__star {
-    padding: 0 4px;
+}
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary .md-nav--primary > .md-nav__title {
+    box-shadow: 0 0 0 .4rem var(--md-default-bg-color);
   }
+}
+
+/* ---------- 5. reading ---------- */
+
+.md-typeset { font-size: .84rem; line-height: 1.72; color: var(--k8-ink-2); }
+/* keep lines readable when the left sidebar folds away on laptop widths */
+.md-content__inner { max-width: 44rem; }
+
+.md-typeset :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--k8-head);
+  font-weight: 600;
+  color: var(--k8-ink);
+  text-wrap: balance;
+}
+.md-typeset h1 { font-size: 2.1em; line-height: 1.12; letter-spacing: -.03em; margin: 0 0 .8em; }
+.md-typeset h2 { font-size: 1.45em; line-height: 1.25; letter-spacing: -.02em; margin: 2.2em 0 .6em; }
+.md-typeset h3 { font-size: 1.12em; line-height: 1.35; letter-spacing: -.01em; margin: 1.8em 0 .5em; }
+.md-typeset h4, .md-typeset h5, .md-typeset h6 { font-size: 1em; letter-spacing: 0; }
+.md-typeset h5, .md-typeset h6 { text-transform: none; color: var(--k8-ink-2); }
+.md-typeset .headerlink { color: var(--k8-fg-lighter); }
+.md-typeset .headerlink:is(:hover, :focus) { color: var(--k8-red); }
+
+.md-typeset a {
+  color: var(--k8-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .22em;
+  text-decoration-color: color-mix(in srgb, var(--k8-link) 35%, transparent);
+  transition: color .2s var(--k8-out), text-decoration-color .2s var(--k8-out);
+}
+.md-typeset a:is(:hover, :focus) { color: var(--k8-red); text-decoration-color: currentColor; }
+.md-typeset a:has(> img),
+.md-typeset a.headerlink,
+.md-typeset a.md-button,
+.md-typeset a.star-button { text-decoration: none; }
+
+.md-typeset ul li::marker, .md-typeset ol li::marker { color: var(--k8-ink-3); }
+.md-typeset hr { border-bottom-color: var(--k8-line); }
+.md-typeset blockquote { border-left: 2px solid var(--k8-red); color: var(--k8-ink-2); }
+.md-typeset strong { color: var(--k8-ink); font-weight: 600; }
+
+/* code */
+.md-typeset code, .md-typeset kbd, .md-typeset pre {
+  font-variation-settings: "MONO" 1, "CASL" 0;
+  font-variant-ligatures: none;
+}
+.md-typeset :not(pre) > code {
+  padding: .12em .38em;
+  border-radius: 6px;
+  background-color: var(--k8-paper-2);
+  box-shadow: inset 0 0 0 1px var(--k8-line);
+  color: var(--k8-ink);
+  font-size: .84em;
+  word-break: break-word;
+}
+.md-typeset pre > code {
+  border: 1px solid var(--k8-line);
+  border-radius: var(--k8-radius);
+  padding: 1em 1.2em;
+  line-height: 1.6;
+}
+.md-typeset .highlight .filename,
+.md-typeset .highlight span.filename {
+  border-radius: var(--k8-radius) var(--k8-radius) 0 0;
+  background-color: var(--k8-paper-2);
+  font-family: var(--k8-mono);
+  font-size: .72em;
+}
+.md-clipboard { color: var(--k8-fg-lighter); }
+.md-clipboard:is(:hover, :focus), .md-code__button:is(:hover, :focus) { color: var(--k8-red); }
+
+/* admonitions: a quiet card with an even hairline border; the kind's colour lives on the icon,
+   and the icon shape and title name the kind as well, so colour never carries it alone */
+.md-typeset .admonition[class],
+.md-typeset details[class] {
+  border: 1px solid var(--k8-line);
+  border-radius: 10px;
+  background-color: var(--k8-surface);
+  box-shadow: none;
+  font-size: .8rem;
+}
+.md-typeset .admonition[class] > .admonition-title,
+.md-typeset details[class] > summary {
+  background-color: transparent;
+  color: var(--k8-ink);
+  font-weight: 600;
+}
+.md-typeset .admonition[class] > .admonition-title::before,
+.md-typeset details[class] > summary::before { background-color: var(--k8-adm, var(--k8-ink-3)); }
+.md-typeset details[class] > summary::after { color: var(--k8-ink-3); }
+.md-typeset :is(.admonition, details):is(.note, .abstract, .summary, .tldr, .info, .todo, .question, .help, .faq) { --k8-adm: var(--k8-adm-info); }
+.md-typeset :is(.admonition, details):is(.tip, .hint, .important, .success, .check, .done, .example) { --k8-adm: var(--k8-adm-good); }
+.md-typeset :is(.admonition, details):is(.warning, .caution, .attention) { --k8-adm: var(--k8-adm-warn); }
+.md-typeset :is(.admonition, details):is(.danger, .error, .failure, .fail, .missing, .bug) { --k8-adm: var(--k8-red); }
+
+/* tables */
+.md-typeset table:not([class]) {
+  border: 1px solid var(--k8-line);
+  border-radius: var(--k8-radius);
+  background-color: var(--k8-surface);
+  box-shadow: none;
+  font-size: .76rem;
+}
+.md-typeset table:not([class]) th {
+  background-color: var(--k8-paper-2);
+  color: var(--k8-ink);
+  font-weight: 600;
+  border-bottom: 1px solid var(--k8-line);
+}
+.md-typeset table:not([class]) td { border-top: 1px solid var(--k8-line); }
+
+/* ---------- 6. blog ---------- */
+
+.md-post--excerpt {
+  padding-bottom: 1.8rem;
+  margin-bottom: 2.2rem;
+  border-bottom: 1px solid var(--k8-line);
+}
+.md-post__meta, .md-post .md-meta {
+  font-family: var(--k8-mono);
+  font-variation-settings: "MONO" 1, "CASL" 0;
+  font-size: .62rem;
+  letter-spacing: .02em;
+  color: var(--k8-ink-3);
+}
+.md-post__authors img, .md-author img { border-radius: 50%; }
+.md-post--excerpt .md-post__content > h2 { margin-top: .35em; font-size: 1.6em; letter-spacing: -.025em; }
+.md-post--excerpt .md-post__content > h2 a { color: var(--k8-ink); text-decoration: none; }
+.md-post--excerpt .md-post__content > h2 a:is(:hover, :focus) { color: var(--k8-link); }
+.md-post__action a {
+  font-weight: 600;
+  font-size: .74rem;
+  color: var(--k8-link);
+  text-decoration: none;
+}
+.md-post__action a::after { content: " \2192"; }
+.md-post__action a:is(:hover, :focus) { color: var(--k8-red); }
+
+/* ---------- 7. footer ---------- */
+
+.md-footer { border-top: 1px solid var(--k8-line); }
+.md-footer-meta { border-top: 1px solid var(--k8-line); }
+.md-footer-copyright, .md-footer-meta { color: var(--k8-ink-3); }
+.md-footer-meta.md-typeset a, .md-footer-copyright a { color: var(--k8-ink-2); }
+.md-footer-meta.md-typeset a:is(:hover, :focus) { color: var(--k8-link); }
+
+/* ---------- 8. homepage star banner (injected by overrides/main.html) ---------- */
+
+.star-banner {
+  margin: 2.2rem 0;
+  padding: 1.6rem 1.5rem;
+  border: 1px solid var(--k8-line);
+  border-radius: 16px;
+  background: var(--k8-surface);
+  color: var(--k8-ink);
+  box-shadow: none;
+  text-align: left;
+}
+.md-typeset .star-content h3 {
+  margin: 0 0 .35rem;
+  font-family: var(--k8-head);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  color: var(--k8-ink);
+}
+.star-content p { margin: .3rem 0; color: var(--k8-ink-2); opacity: 1; }
+.md-typeset .star-button,
+.md-typeset .star-button:link,
+.md-typeset .star-button:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  margin: .9rem 0 .2rem;
+  padding: .55rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: #DC0032; /* in dark mode too: white on the lighter --k8-red is only 3.5:1 */
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: .74rem;
+  box-shadow: none;
+  transform: none;
+  transition: background-color .2s var(--k8-out);
+}
+.md-typeset .star-button:is(:hover, :focus) { background: #B0002A; color: #FFFFFF; transform: none; box-shadow: none; }
+.star-icon { fill: currentColor; }
+.star-subtext { font-size: .7rem; color: var(--k8-ink-3); opacity: 1; }
+
+/* ---------- 9. focus ---------- */
+
+.md-header :focus-visible,
+.md-tabs :focus-visible,
+.md-nav :focus-visible,
+.md-typeset :focus-visible,
+.md-footer :focus-visible {
+  outline: 2px solid var(--k8-link);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-header, .md-tabs, .md-nav__link, .md-typeset a { transition: none; }
 }
