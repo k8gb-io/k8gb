@@ -28,6 +28,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BACKUP_DIR = '.docs-build-backup'
+# The backup is written here first and then renamed, so BACKUP_DIR is always complete.
+PARTIAL_BACKUP_DIR = BACKUP_DIR + '.partial'
 
 ROOT_DOCS_LINK = re.compile(r'\(docs/([a-zA-Z0-9_.-]+\.md(?:#[^)]*)?)\)')
 # Zensical writes llms.txt links as [name](<url>). Some llms.txt readers (afdocs)
@@ -67,20 +69,28 @@ def prepare(root=ROOT):
     if missing:
         raise DocsBuildError(f'docs page not found: {", ".join(missing)}')
 
-    for page in REWRITES:
-        original = backup_dir / 'original' / page
-        original.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(root / page, original)
-
+    originals = {page: (root / page).read_bytes() for page in REWRITES}
+    prepared = {}
     for page, rewrite in REWRITES.items():
+        try:
+            prepared[page] = rewrite(originals[page].decode('utf-8')).encode('utf-8')
+        except UnicodeDecodeError as error:
+            raise DocsBuildError(f'{page} is not valid UTF-8: {error}') from error
+
+    # No real file changes until the whole backup is in place. The prepared copies
+    # let restore tell whether someone edited a file in the meantime.
+    partial_dir = root / PARTIAL_BACKUP_DIR
+    shutil.rmtree(partial_dir, ignore_errors=True)
+    for kind, pages in (('original', originals), ('prepared', prepared)):
+        for page, content in pages.items():
+            copy = partial_dir / kind / page
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            copy.write_bytes(content)
+    partial_dir.rename(backup_dir)
+
+    for page, content in prepared.items():
         # Write through the symlink so the docs/ page stays a link to the real file.
-        target = (root / page).resolve()
-        prepared = rewrite(target.read_bytes().decode('utf-8')).encode('utf-8')
-        target.write_bytes(prepared)
-        # Kept so restore can tell whether someone edited the file in the meantime.
-        prepared_copy = backup_dir / 'prepared' / page
-        prepared_copy.parent.mkdir(parents=True, exist_ok=True)
-        prepared_copy.write_bytes(prepared)
+        (root / page).resolve().write_bytes(content)
 
 
 def merge_edits(original, prepared, edited):
@@ -120,18 +130,15 @@ def restore(root=ROOT):
         return []
     restored, warnings = {}, []
     for page in REWRITES:
-        original = backup_dir / 'original' / page
-        prepared = backup_dir / 'prepared' / page
-        if not original.exists():
-            continue
+        original = (backup_dir / 'original' / page).read_bytes()
+        prepared = (backup_dir / 'prepared' / page).read_bytes()
         target = (root / page).resolve()
         current = target.read_bytes()
-        if not prepared.exists() or current == prepared.read_bytes():
-            restored[target] = original.read_bytes()
+        if current in (original, prepared):  # still the original if prepare was interrupted
+            restored[target] = original
             continue
         # Edited after prepare, for example while `make docs-serve` was running.
-        merged, to_check = merge_edits(original.read_bytes().decode('utf-8'),
-                                       prepared.read_bytes().decode('utf-8'),
+        merged, to_check = merge_edits(original.decode('utf-8'), prepared.decode('utf-8'),
                                        current.decode('utf-8'))
         restored[target] = merged.encode('utf-8')
         if to_check:
