@@ -113,6 +113,40 @@ class PrepareAndRestoreTest(unittest.TestCase):
                          '[intro](docs/intro.md)\n')
         self.assertFalse((self.root / docs_build.BACKUP_DIR).exists())
 
+    def test_prepare_fails_on_a_page_it_cannot_read_and_changes_nothing(self):
+        make_docs_tree(self.root, readme='[intro](docs/intro.md)\n')
+        (self.root / 'CONTRIBUTING.md').write_bytes(b'caf\xe9 [local](docs/local.md)\n')
+
+        with self.assertRaisesRegex(docs_build.DocsBuildError, 'CONTRIBUTING.md'):
+            docs_build.prepare(self.root)
+
+        self.assertEqual((self.root / 'README.md').read_text(encoding='utf-8'),
+                         '[intro](docs/intro.md)\n')
+        self.assertFalse((self.root / docs_build.BACKUP_DIR).exists())
+
+    def test_restore_after_a_failed_prepare_keeps_newer_edits(self):
+        make_docs_tree(self.root)
+        (self.root / 'README.md').write_bytes(b'caf\xe9\n')
+        with self.assertRaises(docs_build.DocsBuildError):
+            docs_build.prepare(self.root)
+        (self.root / 'README.md').write_text('Fixed, and a new paragraph.\n', encoding='utf-8')
+
+        docs_build.restore(self.root)
+
+        self.assertEqual((self.root / 'README.md').read_text(encoding='utf-8'),
+                         'Fixed, and a new paragraph.\n')
+
+    def test_restore_leaves_a_file_alone_when_prepare_stopped_before_rewriting_it(self):
+        make_docs_tree(self.root, readme='[intro](docs/intro.md)\n')
+        docs_build.prepare(self.root)
+        (self.root / 'README.md').write_text('[intro](docs/intro.md)\n', encoding='utf-8')
+
+        warnings = docs_build.restore(self.root)
+
+        self.assertEqual((self.root / 'README.md').read_text(encoding='utf-8'),
+                         '[intro](docs/intro.md)\n')
+        self.assertEqual(warnings, [])
+
     def test_restore_keeps_edits_made_after_prepare_and_puts_the_links_back(self):
         make_docs_tree(self.root, readme='# k8gb\n[intro](docs/intro.md)\nOld paragraph.\n')
         docs_build.prepare(self.root)

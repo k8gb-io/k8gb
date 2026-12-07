@@ -76,10 +76,11 @@ for version in "${versions[@]}"; do
   copy_missing_files "$site_dir/assets" "$ghpages_dir/$version/assets"
 
   # Their search loads search.json from the version root. Versions built with
-  # Material only have search/search_index.json, so give them this build's
-  # index. Its results come from master, so a page added after that release
-  # can show up there and 404.
-  if [[ ! -e "$ghpages_dir/$version/search.json" ]]; then
+  # Material have search/search_index.json instead, so give them this build's
+  # index, and replace it on every sync so new posts can be found. Its results
+  # come from master, so a page added after that release can show up there and
+  # 404. Versions built with Zensical keep their own index.
+  if [[ -e "$ghpages_dir/$version/search/search_index.json" ]]; then
     cp "$site_dir/search.json" "$ghpages_dir/$version/search.json"
   fi
   cleanup

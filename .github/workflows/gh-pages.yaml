@@ -11,6 +11,7 @@ on:
       - 'docs/**'
       - 'mkdocs.yml'
       - 'hack/docs*'
+      - 'hack/llmstxt*'
       - 'overrides/**'
       - '.github/workflows/gh-pages.yaml'
   workflow_dispatch:
