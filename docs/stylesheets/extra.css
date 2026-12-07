@@ -40,7 +40,7 @@
   --k8-line-2: rgba(23, 20, 15, .22);
   --k8-fg-lighter: rgba(23, 20, 15, .32);
   --k8-fg-lightest: rgba(23, 20, 15, .07);
-  /* #DC0032 is 4.4:1 on paper: marks and large text only. Links and small text use --k8-link. */
+  /* #DC0032 is 4.6:1 on paper but 4.2:1 on paper-2: marks and large text only. Links and small text use --k8-link. */
   --k8-red: #DC0032;
   --k8-link: #960528;
   --k8-wash: rgba(220, 0, 50, .08);
@@ -51,7 +51,7 @@
   --k8-hl-number: #9C5300;
   --k8-hl-name: #17140F;
   --k8-hl-function: #1E5E73;
-  --k8-hl-comment: #857C6F;
+  --k8-hl-comment: #6F675B;
   --k8-hl-punct: #6F675B;
   --k8-adm-info: #1E5E73;
   --k8-adm-good: #3D6B35;
@@ -157,11 +157,18 @@
 /* ---------- 3. header, tabs, version, search ---------- */
 
 .md-header {
-  background-color: var(--k8-header);
+  background-color: var(--k8-paper);
   color: var(--k8-ink);
   box-shadow: 0 1px 0 var(--k8-line);
-  -webkit-backdrop-filter: saturate(1.4) blur(12px);
-  backdrop-filter: saturate(1.4) blur(12px);
+}
+/* Only from 60em up. Below that the theme opens search as a fixed, full-screen panel inside the header,
+   and a backdrop-filter would make the header its container: the panel shrinks to 48px and hides the results. */
+@media screen and (min-width: 60em) {
+  .md-header {
+    background-color: var(--k8-header);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    backdrop-filter: saturate(1.4) blur(12px);
+  }
 }
 .md-header--shadow { box-shadow: 0 1px 0 var(--k8-line), var(--k8-shadow); }
 .md-header__title { font-size: .8rem; font-weight: 600; letter-spacing: -.01em; }
@@ -266,6 +273,8 @@
 
 /* the repository link (version, stars, forks) */
 .md-source { color: var(--k8-ink-2); }
+/* its row in the mobile drawer has the primary colour behind it; keep it on paper too */
+.md-nav__source { background-color: var(--k8-paper-2); color: var(--k8-ink-2); }
 .md-source__facts { font-family: var(--k8-mono); font-variation-settings: "MONO" 1; font-size: .56rem; }
 
 /* k8gb's own header star link */
@@ -506,17 +515,6 @@
 /* ---------- 7. footer ---------- */
 
 .md-footer { border-top: 1px solid var(--k8-line); }
-.md-footer__title { font-family: var(--k8-head); font-size: .9rem; font-weight: 600; letter-spacing: -.01em; }
-.md-footer__direction {
-  font-family: var(--k8-sans);
-  font-size: .58rem;
-  font-weight: 600;
-  letter-spacing: .09em;
-  text-transform: uppercase;
-  opacity: 1;
-  color: var(--k8-ink-3);
-}
-.md-footer__link:is(:hover, :focus) { opacity: 1; color: var(--k8-link); }
 .md-footer-meta { border-top: 1px solid var(--k8-line); }
 .md-footer-copyright, .md-footer-meta { color: var(--k8-ink-3); }
 .md-footer-meta.md-typeset a, .md-footer-copyright a { color: var(--k8-ink-2); }
@@ -554,7 +552,7 @@
   padding: .55rem 1rem;
   border: 0;
   border-radius: 999px;
-  background: var(--k8-red);
+  background: #DC0032; /* in dark mode too: white on the lighter --k8-red is only 3.5:1 */
   color: #FFFFFF;
   font-weight: 600;
   font-size: .74rem;

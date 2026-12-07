@@ -1,5 +1,6 @@
 {#- K8GB footer: the project and the CNCF line, three columns of links, then the legal lines from
-    `copyright` in mkdocs.yml. Docs links are relative, so they stay inside the version being read. -#}
+    `copyright` in mkdocs.yml. Docs links are relative, so they stay inside the version being read.
+    On the homepage Zensical's url filter turns "" into an empty string, hence the "." fallback. -#}
 {% set links = [
   ("Docs", [
     ("Getting started", "intro/" | url),
@@ -10,7 +11,7 @@
   ]),
   ("Community", [
     ("#k8gb on CNCF Slack", "https://cloud-native.slack.com/archives/C021P656HGB"),
-    ("Community meetings", ("" | url) ~ "/#community-meetings"),
+    ("Community meetings", ("" | url | d(".", true)) ~ "/#community-meetings"),
     ("Contributing", "CONTRIBUTING/" | url),
     ("Governance", "GOVERNANCE/" | url),
     ("Code of Conduct", "CODE_OF_CONDUCT/" | url),
