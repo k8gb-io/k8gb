@@ -23,10 +23,7 @@
   - [Signature](#signature)
   - [Changelog](#changelog)
 - [Documentation](#documentation)
-- [k8gb.io website](#k8gbio-website)
-  - [Local website authoring and testing](#local-website-authoring-and-testing)
-    - [Using custom SSL CA certificate](#using-custom-ssl-ca-certificate)
-    - [.env support](#env-support)
+  - [Theme and layout](#theme-and-layout)
 - [End-to-end demo helper](#end-to-end-demo-helper)
 - [Release process](#release-process)
   - [Signed releases](#signed-releases)
@@ -290,77 +287,48 @@ Pull requests should also use the appropriate project labels ("bug", "enhancemen
 
 If a contribution changes existing APIs or the user interface, include enough documentation to explain the new or updated feature.
 
-k8gb.io is built from this repository with MkDocs (`mkdocs.yml`). The same
-markdown is also read on GitHub, so link style depends on where the file lives:
+k8gb.io is built from this repository with [Zensical](https://zensical.org), which
+reads `mkdocs.yml`. The same markdown is also read on GitHub, so link style depends
+on where the file lives:
 
 - **Repository-root files** (`README.md`, `CONTRIBUTING.md`): use `docs/<page>.md`
-  so GitHub resolves the path. `docs/link_fixer.py` rewrites those hrefs when
-  MkDocs builds the site.
+  so GitHub resolves the path. `hack/docs_build.py prepare` rewrites those links
+  before each build, and `hack/docs_build.py restore` puts the files back.
 - **Files under `docs/`**: use same-tree relative links (`local.md`, `../metrics.md`).
 - **Targets outside `docs/`** (for example `adr/`): use a GitHub blob or tree URL.
-- **Symlinked nav pages**: keep paths correct for the real file; `link_fixer.py`
-  rewrites them for the MkDocs path (see `docs/crossplane_globalapp.md`).
+- **Symlinked nav pages**: keep paths correct for the real file; `hack/docs_build.py`
+  rewrites them for the site path (see `docs/crossplane_globalapp.md`).
 
-`mkdocs build --strict` fails the build if a markdown link does not resolve
+`make docs-build-strict` fails the build if a markdown link does not resolve
 inside the docs tree.
 
-Markdown under `docs/` is published via MkDocs (see `mkdocs.yml`). Before opening a docs PR, run the same checks CI runs:
+Before opening a docs PR, run the same checks CI runs:
 
 ```sh
 # Install once: https://lychee.cli.rs (or `brew install lychee`)
 make docs-linkcheck
 
-# Requires MkDocs + plugins used by .github/workflows/gh-pages.yaml
-make docs-build-strict
+# Install once (Python 3.11+): pip install -r hack/docs-requirements.txt
+make docs-test docs-build-strict
 ```
 
-`docs-linkcheck` uses [lychee](https://github.com/lycheeverse/lychee) with `lychee.toml`. `docs-build-strict` runs `mkdocs build --strict` so nav orphans and missing relative links fail locally.
+`docs-linkcheck` uses [lychee](https://github.com/lycheeverse/lychee) with `lychee.toml`. `docs-test` runs the unit tests for `hack/docs_build.py`. `docs-build-strict` runs `zensical build --strict`, so nav orphans and missing relative links fail locally.
 
-## k8gb.io website
+To preview the site while you edit, run `make docs-serve` and open http://localhost:8000.
+While it runs, `README.md`, `CONTRIBUTING.md` and the crossplane example README carry
+the rewritten links. Stop it with Ctrl+C before you commit: that puts the links back
+and keeps your edits, and it names any edited line whose links you should check.
 
-k8gb.io website is a Jekyll-based static website generated from project markdown documentation and hosted by GitHub Pages.
-`gh-pages` branch contains the website source, including configuration, website layout, and styling.
-Markdown documents are automatically populated to `gh-pages` from the main branch and should be authored there.
-Changes to the k8gb.io website layout and styling should be checked out from the `gh-pages` branch and  PRs should be created against `gh-pages`.
+### Theme and layout
 
-### Local website authoring and testing
+The site uses Zensical's `classic` variant, which keeps the Material for MkDocs look.
 
-These instructions will help you to set up and use local website authoring and testing environment:
+- Variant, colors, fonts and features: `theme` in `mkdocs.yml`
+- Template overrides (header, homepage star banner): `overrides/`
+- Extra styles: `docs/stylesheets/extra.css`
 
-- Check-out the [`gh-pages`](https://github.com/k8gb-io/k8gb/tree/gh-pages) branch
-- Create dedicated [GitHub Personal Access Token](https://github.com/settings/tokens/new) with `public_repo` permission and assign it to the `JEKYLL_GITHUB_TOKEN` environment variable:
-
-  ```sh
-  export JEKYLL_GITHUB_TOKEN=<your-github-token>
-  ```
-
-- Run `make` and serve the local copy of the k8gb.io website.
-
-  *The target utilizes the `jekyll/jekyll` docker container to avoid local environment pollution from Jekyll gem dependencies.*
-
-- Open the `http://localhost:4000/` page in your browser.
-- Website will get automatically rebuilt and refreshed in the browser to accommodate the related code changes.
-
-#### Using custom SSL CA certificate
-
-When the dev environment is behind a proxy, it might be required to use a custom SSL CA certificate,
-otherwise, Jekyll is not able to update its plugins and dependencies.
-Local website authoring target automatically detects and wires the SSL certificate to its docker container from the path provided by the `CUSTOM_CERT_PATH` environment variable:
-
-```sh
-export CUSTOM_CERT_PATH=/path/to/custom/certificate.pem
-```
-
-> NOTE: Certificate should be in a PEM format
-
-#### .env support
-
-Environment variables can be stored in a local `.env` file in the project's root to retain their persistency between the authoring sessions:
-
-```.env
-JEKYLL_GITHUB_TOKEN=<your-github-token>
-CUSTOM_CERT_PATH=<your-custom-ssl-certificate>
-```
+Zensical's [customization docs](https://zensical.org/docs/customization/) list the
+template blocks and CSS variables you can override.
 
 ## End-to-end demo helper
 

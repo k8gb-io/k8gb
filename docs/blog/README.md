@@ -1,6 +1,6 @@
 # K8GB Blog
 
-This directory contains the K8GB blog powered by the Material for MkDocs blog plugin.
+This directory contains the K8GB blog powered by Zensical's blog plugin.
 
 ## Structure
 
@@ -127,11 +127,11 @@ Always open in new tabs for external links:
 To preview your blog posts locally:
 
 ```bash
-# Install dependencies
-pip install mkdocs mkdocs-material mkdocs-git-revision-date-localized-plugin mkdocs-simple-hooks
+# Install dependencies once (Python 3.11+), from the repository root
+pip install -r hack/docs-requirements.txt
 
 # Serve locally
-mkdocs serve
+make docs-serve
 
 # View at http://localhost:8000/blog/
 ```
@@ -164,4 +164,4 @@ See existing posts in the `posts/` directory for examples of:
 
 - Join [#k8gb on CNCF Slack](https://cloud-native.slack.com/archives/C021P656HGB)
 - Open an issue on [GitHub](https://github.com/k8gb-io/k8gb/issues)
-- Check the [Material for MkDocs blog documentation](https://squidfunk.github.io/mkdocs-material/plugins/blog/)
+- Check the [Zensical blog documentation](https://zensical.org/docs/setup/blog/)

@@ -45,7 +45,7 @@ All AI-assisted contributions are governed by [`AI_POLICY.md`](AI_POLICY.md). Ag
 - `api/` — Kubernetes CRD Go type definitions (`api/v1beta1/`, `api/v1beta1io/`) and generated deepcopy code.
 - `controllers/` — Operator reconciliation loops (`Gslb` and `ZoneDelegation`), DNS providers (`controllers/providers/`), Prometheus metrics (`controllers/providers/metrics/`), logging (`controllers/logging/`), OpenTelemetry tracing, and generated mocks (mostly `controllers/mocks/`).
 - `chart/k8gb/` — Helm chart templates, `values.yaml`, and auto-generated CRD manifests (`chart/k8gb/crd/`).
-- `docs/` — Project documentation built with MkDocs (`mkdocs.yml`) and link rewriting (`docs/link_fixer.py`).
+- `docs/` — Project documentation built with Zensical (`mkdocs.yml`); `hack/docs_build.py` rewrites links in the symlinked pages before each build.
 - `terratest/` — Go-based Terratest integration and end-to-end test suite.
 - `chainsaw/` — Kyverno Chainsaw declarative end-to-end test scenarios.
 - `deploy/` — Helm value profiles (`helm/stable.yaml`, `helm/next.yaml`), sample `Gslb` resources, edge DNS, ingress, monitoring and test-app manifests.
@@ -85,4 +85,4 @@ Never modify the following files without explicit human permission. Generated CR
 - **`make test` regenerates API code and CRD YAMLs:** Running `make test` automatically runs `controller-gen` to regenerate deepcopy code and the CRD YAML files in `chart/k8gb/crd/`. Whenever you change API types under `api/`, run `make test`, commit the regenerated files, and **never** hand-edit `chart/k8gb/crd/*.yaml`.
 - **Regenerating mocks after interface changes:** If you modify an interface that has a generated mock, run `make mocks` rather than editing mock files manually.
 - **End-to-end testing requires `terratest` or `chainsaw`:** Standard `go test ./...` runs unit tests (`make test`). Multi-cluster end-to-end flows are tested using `terratest/` (`make terratest`) or Kyverno `chainsaw/` (`chainsaw/`) against local `k3d` clusters (`make deploy-full-local-setup`).
-- **Adding new documentation pages (`mkdocs.yml`):** When adding a new documentation page under `docs/`, you must add it to **both** the `nav` section and the `llmstxt` plugin's `sections` in `mkdocs.yml`. Follow the link conventions in `CONTRIBUTING.md` (root files use `docs/<page>.md`; files inside `docs/` use relative links) so `mkdocs build --strict` passes.
+- **Adding new documentation pages (`mkdocs.yml`):** When adding a new documentation page under `docs/`, you must add it to **both** the `nav` section and the `llmstxt` plugin's `sections` in `mkdocs.yml`. Follow the link conventions in `CONTRIBUTING.md` (root files use `docs/<page>.md`; files inside `docs/` use relative links) so `make docs-build-strict` passes.

@@ -9,6 +9,9 @@ on:
       - '**.md'
       - 'adr/**'
       - 'mkdocs.yml'
+      - 'hack/*docs*'
+      - 'hack/llmstxt*'
+      - 'overrides/**'
       - 'lychee.toml'
       - '.github/workflows/docs-linkcheck.yml'
   push:
@@ -19,6 +22,9 @@ on:
       - '**.md'
       - 'adr/**'
       - 'mkdocs.yml'
+      - 'hack/*docs*'
+      - 'hack/llmstxt*'
+      - 'overrides/**'
       - 'lychee.toml'
       - '.github/workflows/docs-linkcheck.yml'
   schedule:
@@ -77,7 +83,7 @@ jobs:
             'adr/**/*.md'
 
   mkdocs-strict:
-    name: mkdocs build --strict
+    name: zensical build --strict
     runs-on: ubuntu-24.04
     steps:
       - name: Harden Runner
@@ -92,17 +98,13 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
-          python-version: '3.x'
+          python-version: '3.12'
 
-      - name: Install MkDocs
-        run: |
-          pip3 install \
-            mkdocs \
-            mkdocs-material \
-            mkdocs-git-revision-date-localized-plugin \
-            mkdocs-simple-hooks \
-            mike \
-            mkdocs-llmstxt==0.5.1
+      - name: Install Zensical
+        run: pip3 install -r hack/docs-requirements.txt
+
+      - name: Test the docs build helpers
+        run: make docs-test
 
       - name: Build docs (strict)
-        run: mkdocs build --strict
+        run: make docs-build-strict

@@ -1,9 +1,10 @@
-<!-- K8GB Material for MkDocs base template -->
+<!-- K8GB base template (Zensical, classic variant) -->
 {% extends "base.html" %}
 
 {% block scripts %}
   {{ super() }}
-  {% if page and page.file and page.file.src_path == "index.md" %}
+  {#- page.url is "" only on the homepage. -#}
+  {% if page and page.url == "" %}
     <script>
       document.addEventListener("DOMContentLoaded", function() {
         var placeholder = document.getElementById('star-banner-placeholder');
