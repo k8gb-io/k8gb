@@ -9,15 +9,3 @@ variable "aws_region" {
   description = "AWS region for the provider"
   default     = "eu-central-1"
 }
-
-variable "create_iam_user" {
-  type        = bool
-  description = "Whether to create the IAM user and Route 53 policy for ExternalDNS"
-  default     = true
-}
-
-variable "iam_user_name" {
-  type        = string
-  description = "Name of the IAM user for ExternalDNS"
-  default     = "externaldns"
-}

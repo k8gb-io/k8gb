@@ -13,8 +13,6 @@ extdns:
     name: aws
   domainFilters:
   - k8gb.io
-  zoneIdFilters:
-  - ZONE_ID_TODO
   extraArgs:
   - --zone-id-filter=ZONE_ID_TODO
   env:
