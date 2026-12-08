@@ -1,5 +1,7 @@
 # Automatic CoreDNS exposed IP discovery
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 k8gb automatically discovers the correct IP addresses for DNS delegation during bootstrap.
 
 ## How Address Discovery Works

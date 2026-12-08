@@ -1,3 +1,5 @@
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 # K8GB - Kubernetes Global Balancer
 
 [CNCF Incubating Project](https://landscape.cncf.io/?item=orchestration-management--coordination-service-discovery--k8gb) | [Roadmap](https://github.com/orgs/k8gb-io/projects/2/views/2) | [Join #k8gb on CNCF Slack](https://cloud-native.slack.com/archives/C021P656HGB) | [Join our Community Meetings](#community-meetings)

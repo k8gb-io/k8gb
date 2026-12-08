@@ -1,5 +1,7 @@
 # Metrics
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 K8GB exposes [Prometheus](https://prometheus.io/)-compatible metrics from the operator process on `k8gb.metricsAddress` (default `0.0.0.0:8080`, path `/metrics`).
 
 When `k8gb.exposeMetrics` or `k8gb.serviceMonitor.enabled` is set, the chart creates a ClusterIP Service named `k8gb-metrics` with a single port `metrics` derived from `k8gb.metricsAddress` (port `8080` by default):

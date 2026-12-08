@@ -1,5 +1,7 @@
 # Legacy GSLB Migration Manual Acceptance Tests
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 This document defines **manual** acceptance tests for the legacy API migration:
 
 - from `k8gb.absa.oss/v1beta1` to `k8gb.io/v1beta1`

@@ -1,5 +1,7 @@
 # Multizone Support
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 Starting with v0.15.0, k8gb supports managing more than one DNS zone in a single deployment.
 
 ## Why multizone?

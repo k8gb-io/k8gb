@@ -1,5 +1,7 @@
 # Integration with Liqo
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 You can provide powerful global multi-cluster capabilities by combining k8gb and [liqo.io](https://docs.liqo.io).
 
 In this tutorial, you will learn how to leverage Liqo and K8GB to deploy and expose a multi-cluster application through a *global ingress*. More in detail, this enables improved load balancing and distribution of the external traffic towards the application replicated across multiple clusters.

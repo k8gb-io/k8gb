@@ -6,6 +6,8 @@ k8gb is a cloud native Global Server Load Balancing (GSLB) solution for Kubernet
 
 # Documentation
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 # K8GB - Kubernetes Global Balancer
 
 [CNCF Incubating Project](https://landscape.cncf.io/?item=orchestration-management--coordination-service-discovery--k8gb) | [Roadmap](https://github.com/orgs/k8gb-io/projects/2/views/2) | [Join #k8gb on CNCF Slack](https://cloud-native.slack.com/archives/C021P656HGB) | [Join our Community Meetings](#community-meetings)
@@ -163,6 +165,8 @@ You can also find recordings from our community meetings at [k8gb youtube channe
 See [CONTRIBUTING](https://www.k8gb.io/latest/CONTRIBUTING/index.md)
 
 # K8GB
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 A Global Server Load Balancing solution with a focus on having cloud native qualities and work natively in a Kubernetes context. The term GSLB, as used in this context, obeys the same principles as defined in the following sources:
 
@@ -335,6 +339,8 @@ The following projects represent examples of other GSLB implementations that cou
 
 # Installation and Configuration Tutorials
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 This section provides comprehensive tutorials for deploying and configuring K8GB with various DNS providers and environments.
 
 > For new deployments, prefer [Gateway API](https://www.k8gb.io/latest/resource_ref/index.md), supported since k8gb v0.17. Examples that specifically use ingress-nginx are legacy: that controller was [retired in March 2026](https://www.kubernetes.dev/blog/2025/11/12/ingress-nginx-retirement/). Kubernetes Ingress and k8gb's Ingress integration remain supported with maintained controllers.
@@ -391,6 +397,8 @@ This section provides comprehensive tutorials for deploying and configuring K8GB
 
 # K8GB Internal Components
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 k8gb is a Kubernetes operator that reconciles `Gslb` (and related) resources, updates DNS via ExternalDNS / provider integrations, and serves authoritative answers through an embedded CoreDNS instance. The diagrams below show the main control-plane and multi-cluster data flows.
 
 *Internal component flow, including a Route53 integration scenario: the operator watches application ingress objects, maintains DNSEndpoint / zone delegation state, and CoreDNS serves the delegated zone.*
@@ -398,6 +406,8 @@ k8gb is a Kubernetes operator that reconciles `Gslb` (and related) resources, up
 *Multi-cluster interoperability: paired k8gb instances exchange health via DNS and publish a consistent global view to clients.*
 
 # k8gb strategy options
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 ## RoundRobin
 
@@ -419,6 +429,8 @@ Similar to `failover` mode, but returns "closest" cluster to the client initiati
 # DNS Providers
 
 # AWS based deployment with Route53 integration
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 Here we provide an example of k8gb deployment in AWS context with Route53 as edgeDNS provider.
 
@@ -557,6 +569,8 @@ In addition, you can test `roundRobin` load balancing strategy, which is spreadi
 
 # Using Azure Public DNS provider
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 This document outlines how to configure k8gb to use the Azure Public DNS provider. Azure Private DNS is not supported as it does not support NS records at this time. For private DNS scenarios in Azure, please refer to the [Windows DNS](https://www.k8gb.io/latest/deploy_windowsdns/index.md) documentation and consider implementing it using VM-based DNS services such as Windows DNS or BIND.
 
 ## Sample solution
@@ -627,6 +641,8 @@ make destroy-infra
 ```
 
 # Google Cloud DNS Provider
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 This document describes how to configure K8GB with Google Cloud DNS as the DNS provider.
 
@@ -1125,6 +1141,8 @@ See the [README](https://www.k8gb.io/latest/examples/gcp/index.md) in the exampl
 
 # General deployment with Infoblox integration
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 ## Prologue
 
 For simplicity let's assume that you operate two geographically distributed clusters you want to enable global load-balancing for. In this example, two local clusters will represent those two distributed clusters.
@@ -1436,6 +1454,8 @@ For more advanced technical documentation and fully automated local installation
 
 # AWS based deployment with NS1 integration
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 Here we provide an example of k8gb deployment in AWS context with NS1 as edgeDNS provider
 
 ## Reference setup
@@ -1478,6 +1498,8 @@ make ns1-secret
 ```
 
 # Using K8GB with a GSS-TSIG compatible DNS provider
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 ## Sample solution: Azure based private deployment with Windows DNS integration
 
@@ -1585,6 +1607,8 @@ make destroy-infra
 ```
 
 # General deployment with Cloudflare integration
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 In this guide, we will demonstrate how to configure k8gb to integrate with Cloudflare for automated zone delegation configuration.
 
@@ -1732,6 +1756,8 @@ kubectl -n k8gb logs -f deploy/external-dns
 
 # Enabling RFC2136 for ExternalDNS
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 RFC2136 is configured through the embedded ExternalDNS subchart (`extdns`), not through top-level `rfc2136.*` chart values. Set `extdns.provider.name: rfc2136` and pass provider flags under `extdns.extraArgs` (and secrets via `extdns.env` when needed). See the chart [values reference](https://github.com/k8gb-io/k8gb/blob/master/chart/k8gb/README.md#values) for `extdns.*` and the upstream [external-dns RFC2136 tutorial](https://github.com/kubernetes-sigs/external-dns/blob/master/docs/tutorials/rfc2136.md).
 
 - One authentication method should be enabled via `extdns.extraArgs`:
@@ -1793,6 +1819,8 @@ extdns:
 # Configuration
 
 # GSLB ResourceRef Support
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 Starting from v0.15.0, k8gb introduces a much simpler way to link a GSLB resource to an Ingress object in Kubernetes. You no longer need to duplicate the Ingress configuration in your GSLB definition—instead, you can simply reference an existing Ingress. This makes your Ingress the single source of truth for application routing.
 
@@ -2049,6 +2077,8 @@ spec:
 
 # Automatic CoreDNS exposed IP discovery
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 k8gb automatically discovers the correct IP addresses for DNS delegation during bootstrap.
 
 ## How Address Discovery Works
@@ -2080,6 +2110,8 @@ spec:
 ```
 
 # Exposed Hostnames Annotation
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 The `k8gb.io/exposed-hostnames` annotation allows GSLB resources to dynamically resolve IP addresses from hostnames instead of using static IPs.
 
@@ -2147,6 +2179,8 @@ k8gb.io/exposed-hostnames: "node1.example.com,node2.example.com"
 ```
 
 # Dynamic GeoTags
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 ***Note:** Dynamic GeoTags discovery currently works only with Infoblox. ExternalDNS based providers are not supported because their TXT ownership model prevents reliable GeoTag discovery across clusters.*
 
@@ -2258,6 +2292,8 @@ If you experience high DNS query load or see signs of DNS server saturation, you
 - For ExternalDNS-based edge DNS, Dynamic GeoTags are not supported; set `extGslbClustersGeoTags` explicitly.
 
 # Dynamic Zones
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 ## High-Level Summary
 
@@ -2374,6 +2410,8 @@ Static zones configured through `k8gb.dnsZones` remain supported. Dynamic Zones 
 
 # Multizone Support
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 Starting with v0.15.0, k8gb supports managing more than one DNS zone in a single deployment.
 
 ## Why multizone?
@@ -2408,6 +2446,8 @@ k8gb:
 > The current chart requires `k8gb.dnsZones`. The legacy `k8gb.dnsZone` and `k8gb.edgeDNSZone` keys are no longer supported; migrate them to `loadBalancedZone` and `parentZone` entries in the array.
 
 # Exposing DNS UDP traffic for k8gb
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 In order for k8gb to function properly, associated CoreDNS service deployed with k8gb needs to be exposed for external DNS UDP traffic on cluster worker nodes.
 
@@ -2516,6 +2556,8 @@ This maps to the `CLUSTER_EXPOSED_IPS` environment variable (comma-separated) on
 # Development and Testing
 
 # Local playground for testing and development
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 - [Environment prerequisites](#environment-prerequisites)
 - [Running project locally](#running-project-locally)
@@ -2843,6 +2885,8 @@ make init-round-robin
 
 # Local playground with Kuar web app
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 Kuar is a web based (SPA) application that contains a couple of handy features that can verify the k8gb functionality. It can resolve DNS names, simulate probe failures, can simulate a CPU-intensive workload by generating RSA key pairs, and also contains a simple API for the queue (push & pop strings).
 
 Make sure you have all the tools mentioned in [this section](https://www.k8gb.io/latest/local/#environment-prerequisites) installed.
@@ -2878,6 +2922,8 @@ Now we can open a new tab with Kuar on cluster one and simulate the readiness pr
 Once we do that, the web API on cluster 1 will become unavailable. So we can switch to cluster 2 and run the web-based dig again. This time it should respond with IPs from cluster two. However, once the readiness probe will start succeeding again, it will switch back to cluster 1.
 
 # AI Inference Resilience Demo
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 This demo shows k8gb as a global resilience layer for AI inference endpoints.
 
@@ -3020,6 +3066,8 @@ For production, keep the k8gb `Gslb` and `resourceRef` pattern and replace the d
 This is an availability and resilience demo, not an LLM performance benchmark.
 
 # K8GB Rollback Procedures
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 > NOTE: by rollback, we mean downgrading to a previous chart/app version (typically `helm upgrade --version …`), not specifically `helm rollback`, unless noted.
 
@@ -3194,6 +3242,8 @@ helm upgrade k8gb k8gb/k8gb --version v0.14.0 -n k8gb -f new-values.yaml --force
 
 # Metrics
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 K8GB exposes [Prometheus](https://prometheus.io/)-compatible metrics from the operator process on `k8gb.metricsAddress` (default `0.0.0.0:8080`, path `/metrics`).
 
 When `k8gb.exposeMetrics` or `k8gb.serviceMonitor.enabled` is set, the chart creates a ClusterIP Service named `k8gb-metrics` with a single port `metrics` derived from `k8gb.metricsAddress` (port `8080` by default):
@@ -3238,6 +3288,8 @@ In addition to [controller-runtime](https://book.kubebuilder.io/reference/metric
 Optionally k8gb operator can expose traces in OpenTelemetry format to any available OTEL compliant tracing solution. Consult the [following page](https://www.k8gb.io/latest/traces/index.md) for more details.
 
 # Traces
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 K8GB can create and send spans/traces to either Jaeger which is supported also on the Helm chart level or to any other OTEL compliant solution. We don't recommend sending the tracing data directly to the tracer, because of the possible vendor lock-in. OTEL collector can be deployed as a side-car container for k8gb pod and forward all the traces to a configurable sink or event multiple sinks for redundancy.
 
@@ -3296,6 +3348,8 @@ As for the propagation of context down for the calls that k8gb does, this may ma
 # Platform Integrations
 
 # Integration with Admiralty
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 Combination of k8gb and admiralty.io provides powerful global multi-cluster capabilities.
 
@@ -3413,6 +3467,8 @@ Please refer to https://www.k8gb.io/ documentation to create fully working real-
 
 # Integration with Liqo
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 You can provide powerful global multi-cluster capabilities by combining k8gb and [liqo.io](https://docs.liqo.io).
 
 In this tutorial, you will learn how to leverage Liqo and K8GB to deploy and expose a multi-cluster application through a *global ingress*. More in detail, this enables improved load balancing and distribution of the external traffic towards the application replicated across multiple clusters.
@@ -3504,6 +3560,8 @@ kubectl run -it --rm curl --restart=Never --image=curlimages/curl:8.21.0 --comma
 
 # Integration with Rancher Fleet
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 The K8gb has been modified to be easily deployed using [Rancher Fleet](https://fleet.rancher.io/). All you need to supply is a [fleet.yaml](https://fleet.rancher.io/ref-fleet-yaml) file and possibly expose the labels on your cluster.
 
 ## Deploy k8gb to Target clusters
@@ -3545,6 +3603,8 @@ helm:
 ```
 
 # Resilient Multiregion Global Control Planes With Crossplane and K8gb
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 This example demonstrates how to build resilient, scalable multicluster environments using Crossplane's declarative infrastructure provisioning integrated with k8gb for DNS-based failover.
 
@@ -3703,6 +3763,8 @@ The composition uses `managementPolicies: ["Observe"]` for read-only health moni
 - Auto-apply policy mode enables intelligent management policy switching based on GSLB health
 
 # LoadBalancer Service Integration
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 This document describes how to use k8gb GSLB with Kubernetes Services of type `LoadBalancer`.
 
@@ -3899,6 +3961,8 @@ Hostnames from every integration type must still fall under a configured `loadBa
 
 # Split-Brain Scenarios and System Behavior
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 ## Overview
 
 k8gb operates as a **decentralized, peer-to-peer** global load balancer. There is no central control plane — each k8gb instance runs independently in its own cluster and discovers the state of other clusters via **DNS queries** to the edge (parent) DNS server. This architecture eliminates single points of failure but introduces the possibility of **split-brain scenarios** when network connectivity between clusters, or to the shared edge DNS, is disrupted.
@@ -4052,6 +4116,8 @@ k8gb is an **AP system** (Availability + Partition tolerance) in CAP theorem ter
 
 # Partial Deployment Troubleshooting
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 ## What happens when a Gslb resource is missing from a cluster
 
 When `ZoneDelegation` is present in cluster **Y** but a `Gslb` resource for `app.cloud.example.com` is absent:
@@ -4086,6 +4152,8 @@ dig A localtargets-app.cloud.example.com @<authoritative-server>
 ```
 
 The `localtargets-*` answers normally contain different IP addresses in each cluster because they represent that cluster's local healthy targets. Do not compare these answers for equality. Instead, use the resource check above to confirm that the `Gslb` exists, then investigate an absent application record or an unexpectedly empty `localtargets-*` answer. An empty `localtargets-*` answer can also mean that the local workload is unhealthy.
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 ## Changing CoreDNS service type
 
@@ -4126,6 +4194,8 @@ For canonical `k8gb.io/v1beta1` GSLBs, `spec.serviceHealthPolicy` controls how a
 Upgrade note: omitted values are treated as `Any`. For existing multi-Service hosts, this can change mixed-health behavior from the historical order-dependent status calculation, where the last processed Service could make the host unhealthy. If a host should publish local targets only when all backing Services are ready, migrate the GSLB to canonical `k8gb.io/v1beta1` if needed and set `spec.serviceHealthPolicy: All`.
 
 # Legacy GSLB Migration Manual Acceptance Tests
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 This document defines **manual** acceptance tests for the legacy API migration:
 
@@ -4806,6 +4876,8 @@ kubectl delete ns migration-e2e
 
 # Weighted Round Robin caveats
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 k8gb successfully implements **weighted round robin (WRR)** at the level of authoritative CoreDNS servers. The correct weighted records are published by each cluster’s CoreDNS instance as the authoritative DNS server.
 
 However, in most production setups, DNS queries are first answered by a parent DNS (sometimes referred to as a delegation DNS), which acts as an upper-level authoritative server delegating queries to cluster CoreDNS servers. The actual order and frequency in which DNS answers are returned to clients depends on this delegation DNS (e.g., BIND, Infoblox, Unbound, etc.), which may also act as a caching or forwarding layer.
@@ -4823,6 +4895,8 @@ For more information and real-world examples, see the following k8gb GitHub issu
 - [Further discussion on WRR behavior #1943](https://github.com/k8gb-io/k8gb/issues/1943)
 
 # External DNS behind a proxy
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 External DNS needs to communicate with a DNS server outside of the Kubernetes cluster to update records. If a proxy is used for egress from the Kubernetes cluster, configure the embedded ExternalDNS subchart under the `extdns` key (the chart alias for `external-dns`):
 
@@ -4847,6 +4921,8 @@ The `HTTPS_PROXY` environment variable should contain the address of the proxy. 
 # Community
 
 # Contributing to k8gb
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 - [Getting started](#getting-started)
 - [Getting help](#getting-help)
@@ -5443,6 +5519,8 @@ Thanks for contributing!
 
 # k8gb Contributor Ladder
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 ## Purpose and authority
 
 This document describes a lightweight path for growing contribution and review responsibility in the [`k8gb-io/k8gb`](https://github.com/k8gb-io/k8gb) repository. It recognizes code, documentation, testing, issue investigation, review, release, and community work as valuable contributions.
@@ -5531,6 +5609,8 @@ Sections of this document were adapted from the [CNCF Contributor Ladder templat
 
 # k8gb AI Contribution Policy
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 ## Scope and relationship to existing rules
 
 This policy applies to contributions to the [`k8gb-io/k8gb`](https://github.com/k8gb-io/k8gb) repository. It covers AI-assisted code, documentation, tests, issues, pull requests, commit messages, and review comments submitted by Contributors, Reviewers, or Maintainers.
@@ -5597,6 +5677,8 @@ Sections of this document were adapted from the [Linux Foundation guidance on ge
 
 # k8gb Governance
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 This document defines governance policies for the k8gb project.
 
 ## Principles
@@ -5661,11 +5743,15 @@ Project Governance is a living document. All key project changes including chang
 
 Sections of this document have been borrowed from [CoreDNS](https://github.com/coredns/coredns/blob/master/GOVERNANCE.md), [fluentd](https://github.com/fluent/fluentd/blob/master/GOVERNANCE.md) and [Crossplane](https://github.com/crossplane/crossplane/blob/master/GOVERNANCE.md) projects.
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 ## Contributor Code of Conduct
 
 This project follows the [CNCF Code of Conduct](https://github.com/cncf/foundation/blob/master/code-of-conduct.md).
 
 # Security Policy
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 We're always looking for ways to improve our security posture and taking security vulnerabilities seriously.
 
@@ -5729,6 +5815,8 @@ The [self-assessment](https://github.com/k8gb-io/k8gb/blob/master/self-assessmen
 The public disclosure destination is the [GitHub security advisories page](https://github.com/k8gb-io/k8gb/security/advisories), as specified in [Published Advisories](#published-advisories). The 2026-10-31 scan found no published advisories, so it could not infer this practice from advisory history. Private reporting and coordinated disclosure follow the process above.
 
 # Adopters
+
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
 
 This list captures the set of organizations that are using K8GB within their environments. If you are an adopter of K8GB and not yet on this list, we encourage you to add your organization here as well!
 

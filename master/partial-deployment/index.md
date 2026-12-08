@@ -1,5 +1,7 @@
 # Partial Deployment Troubleshooting
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 ## What happens when a Gslb resource is missing from a cluster
 
 When `ZoneDelegation` is present in cluster **Y** but a `Gslb` resource for `app.cloud.example.com` is absent:

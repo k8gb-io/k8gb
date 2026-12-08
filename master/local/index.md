@@ -1,5 +1,7 @@
 # Local playground for testing and development
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 - [Environment prerequisites](#environment-prerequisites)
 - [Running project locally](#running-project-locally)
 - [Verify installation](#verify-installation)

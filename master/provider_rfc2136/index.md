@@ -1,5 +1,7 @@
 # Enabling RFC2136 for ExternalDNS
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 RFC2136 is configured through the embedded ExternalDNS subchart (`extdns`), not through top-level `rfc2136.*` chart values. Set `extdns.provider.name: rfc2136` and pass provider flags under `extdns.extraArgs` (and secrets via `extdns.env` when needed). See the chart [values reference](https://github.com/k8gb-io/k8gb/blob/master/chart/k8gb/README.md#values) for `extdns.*` and the upstream [external-dns RFC2136 tutorial](https://github.com/kubernetes-sigs/external-dns/blob/master/docs/tutorials/rfc2136.md).
 
 - One authentication method should be enabled via `extdns.extraArgs`:

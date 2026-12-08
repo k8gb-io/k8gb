@@ -1,5 +1,7 @@
 # Contributing to k8gb
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 - [Getting started](#getting-started)
 - [Getting help](#getting-help)
 - [Reporting issues](#reporting-issues)

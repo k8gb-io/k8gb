@@ -1,5 +1,7 @@
 # K8GB Rollback Procedures
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 > NOTE: by rollback, we mean downgrading to a previous chart/app version (typically `helm upgrade --version …`), not specifically `helm rollback`, unless noted.
 
 ## Rollback Compatibility

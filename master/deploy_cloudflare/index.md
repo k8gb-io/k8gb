@@ -1,5 +1,7 @@
 # General deployment with Cloudflare integration
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 In this guide, we will demonstrate how to configure k8gb to integrate with Cloudflare for automated zone delegation configuration.
 
 ## Initial setup

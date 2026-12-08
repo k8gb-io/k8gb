@@ -1,5 +1,7 @@
 # Integration with Admiralty
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 Combination of k8gb and admiralty.io provides powerful global multi-cluster capabilities.
 
 Admiralty will globally schedule. And k8gb will globally balance.

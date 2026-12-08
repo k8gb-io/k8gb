@@ -1,5 +1,7 @@
 # k8gb strategy options
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 ## RoundRobin
 
 Returns both cluster endpoints in round-robin manner.

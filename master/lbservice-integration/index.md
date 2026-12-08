@@ -1,5 +1,7 @@
 # LoadBalancer Service Integration
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 This document describes how to use k8gb GSLB with Kubernetes Services of type `LoadBalancer`.
 
 ## Overview

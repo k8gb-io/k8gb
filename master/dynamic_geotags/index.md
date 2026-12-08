@@ -1,5 +1,7 @@
 # Dynamic GeoTags
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 ***Note:** Dynamic GeoTags discovery currently works only with Infoblox. ExternalDNS based providers are not supported because their TXT ownership model prevents reliable GeoTag discovery across clusters.*
 
 ### What is a GeoTag?

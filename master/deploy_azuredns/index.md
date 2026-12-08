@@ -1,5 +1,7 @@
 # Using Azure Public DNS provider
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 This document outlines how to configure k8gb to use the Azure Public DNS provider. Azure Private DNS is not supported as it does not support NS records at this time. For private DNS scenarios in Azure, please refer to the [Windows DNS](https://www.k8gb.io/latest/deploy_windowsdns/index.md) documentation and consider implementing it using VM-based DNS services such as Windows DNS or BIND.
 
 ## Sample solution

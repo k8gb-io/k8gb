@@ -1,5 +1,7 @@
 # AWS based deployment with Route53 integration
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 Here we provide an example of k8gb deployment in AWS context with Route53 as edgeDNS provider.
 
 ## Reference Setup

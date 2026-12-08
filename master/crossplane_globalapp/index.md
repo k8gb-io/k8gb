@@ -1,5 +1,7 @@
 # Resilient Multiregion Global Control Planes With Crossplane and K8gb
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 This example demonstrates how to build resilient, scalable multicluster environments using Crossplane's declarative infrastructure provisioning integrated with k8gb for DNS-based failover.
 
 ## Overview

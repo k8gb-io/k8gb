@@ -1,5 +1,7 @@
 # Exposed Hostnames Annotation
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 The `k8gb.io/exposed-hostnames` annotation allows GSLB resources to dynamically resolve IP addresses from hostnames instead of using static IPs.
 
 ## Problem

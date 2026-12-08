@@ -1,5 +1,7 @@
 # k8gb Governance
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 This document defines governance policies for the k8gb project.
 
 ## Principles

@@ -1,5 +1,7 @@
 # k8gb Contributor Ladder
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 ## Purpose and authority
 
 This document describes a lightweight path for growing contribution and review responsibility in the [`k8gb-io/k8gb`](https://github.com/k8gb-io/k8gb) repository. It recognizes code, documentation, testing, issue investigation, review, release, and community work as valuable contributions.

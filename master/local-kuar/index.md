@@ -1,5 +1,7 @@
 # Local playground with Kuar web app
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 Kuar is a web based (SPA) application that contains a couple of handy features that can verify the k8gb functionality. It can resolve DNS names, simulate probe failures, can simulate a CPU-intensive workload by generating RSA key pairs, and also contains a simple API for the queue (push & pop strings).
 
 Make sure you have all the tools mentioned in [this section](https://www.k8gb.io/latest/local/#environment-prerequisites) installed.

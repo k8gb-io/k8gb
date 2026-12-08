@@ -1,5 +1,7 @@
 # Google Cloud DNS Provider
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 This document describes how to configure K8GB with Google Cloud DNS as the DNS provider.
 
 ## Overview

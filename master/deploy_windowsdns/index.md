@@ -1,5 +1,7 @@
 # Using K8GB with a GSS-TSIG compatible DNS provider
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 ## Sample solution: Azure based private deployment with Windows DNS integration
 
 In this sample solution we will create a common hub and spoke architecture with two private AKS clusters in different regions. The same pattern can be used with any other Kubernetes distribution and any other DNS provider that supports GSS-TSIG.

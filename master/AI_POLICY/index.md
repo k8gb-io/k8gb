@@ -1,5 +1,7 @@
 # k8gb AI Contribution Policy
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 ## Scope and relationship to existing rules
 
 This policy applies to contributions to the [`k8gb-io/k8gb`](https://github.com/k8gb-io/k8gb) repository. It covers AI-assisted code, documentation, tests, issues, pull requests, commit messages, and review comments submitted by Contributors, Reviewers, or Maintainers.

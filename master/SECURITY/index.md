@@ -1,5 +1,7 @@
 # Security Policy
 
+> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+
 We're always looking for ways to improve our security posture and taking security vulnerabilities seriously.
 
 ## Reporting a Vulnerability
