@@ -113,10 +113,11 @@ runs:
     - name: Collect cluster state with crust-gather
       id: crust-gather
       shell: bash
-      if: inputs.job-status == 'failure'
+      if: always() && inputs.job-status == 'failure'
       continue-on-error: true
       env:
         CRUST_GATHER_VERSION: v0.18.2
+        CRUST_GATHER_SHA256: e1368356c802d70d849b30843672a0b68f92df8c40ed4f2c7530004c7aab86b9
         KUBECTL_CONTEXT: ${{ inputs.kubectl-context }}
       run: |
         set -uo pipefail
@@ -131,11 +132,9 @@ runs:
 
         version_num="${CRUST_GATHER_VERSION#v}"
         archive_name="kubectl-crust-gather_${version_num}_linux_amd64.tar.gz"
-        checksum_name="crust-gather_${version_num}_checksums.txt"
         release_url="https://github.com/crust-gather/crust-gather/releases/download/${CRUST_GATHER_VERSION}"
 
         archive="$cg_tmp/$archive_name"
-        checksum_file="$cg_tmp/$checksum_name"
 
         if ! curl --location --fail --silent --show-error \
           --retry 3 --retry-delay 2 \
@@ -146,30 +145,13 @@ runs:
           exit 0
         fi
 
-        if ! curl --location --fail --silent --show-error \
-          --retry 3 --retry-delay 2 \
-          --connect-timeout 10 --max-time 30 \
-          "$release_url/$checksum_name" -o "$checksum_file"; then
-          echo "::warning::Failed to download crust-gather checksums"
-          echo "::endgroup::"
-          exit 0
-        fi
-
-        checksum_line=$(grep -E \
-          "^[[:xdigit:]]{64}  ${archive_name}$" \
-          "$checksum_file" || true)
-
-        if [[ -z "$checksum_line" ]]; then
-          echo "::error::Checksum not found for $archive_name"
-          echo "::endgroup::"
-          exit 0
-        fi
-
-        if ! (cd "$cg_tmp" && printf '%s\n' "$checksum_line" | sha256sum --check --status); then
+        if ! echo "${CRUST_GATHER_SHA256}  ${archive}" | sha256sum --check --status; then
           echo "::error::crust-gather SHA-256 verification failed"
           echo "::endgroup::"
           exit 0
         fi
+
+        echo "SHA-256 verification successful"
 
         if ! tar -xzf "$archive" -C "$cg_tmp"; then
           echo "::warning::Failed to extract crust-gather"
