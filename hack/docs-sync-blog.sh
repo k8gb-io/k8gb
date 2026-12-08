@@ -11,6 +11,17 @@ require_cmd() {
   command -v "$1" >/dev/null 2>&1 || die "$1 is required"
 }
 
+# Copy the files under $1 that $2 doesn't have yet, keeping the ones it has.
+copy_missing_files() {
+  local src="$1" dest="$2" path
+  [[ -d "$src" ]] || die "nothing to copy, $src does not exist"
+  while IFS= read -r path; do
+    [[ -e "$dest/$path" ]] && continue
+    mkdir -p "$(dirname "$dest/$path")"
+    cp "$src/$path" "$dest/$path"
+  done < <(cd "$src" && find . -type f)
+}
+
 ghpages_dir="${1:-${GHPAGES_DIR:-}}"
 site_url_base="${SITE_URL_BASE:-https://k8gb.io}"
 site_url_base="${site_url_base%/}"
@@ -50,6 +61,11 @@ for version in "${versions[@]}"; do
   rm -rf "$ghpages_dir/$version/blog"
   mkdir -p "$ghpages_dir/$version"
   cp -R "$site_dir/blog" "$ghpages_dir/$version/blog"
+
+  # The synced blog pages load this build's theme bundles. Versions built
+  # with an older theme release don't have those files, so add them. Bundle
+  # names carry a content hash, so nothing the version already has is replaced.
+  copy_missing_files "$site_dir/assets" "$ghpages_dir/$version/assets"
 done
 
 echo "Successfully synced blog to ${#versions[@]} version(s)"
