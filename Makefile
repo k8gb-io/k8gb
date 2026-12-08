@@ -740,7 +740,7 @@ chainsaw:
 AWS_REGION ?= eu-central-1
 
 .PHONY: route53-infra-up
-route53-infra-up: ## Provision AWS Route53 test zone and IAM user with OpenTofu
+route53-infra-up: ## Provision AWS Route53 test zone with OpenTofu
 	@region="$(AWS_REGION)"; \
 	if [ -t 0 ] && [ "$(origin AWS_REGION)" = "file" ]; then \
 		read -r -p "AWS region [$$region]: " input_region; \
@@ -749,7 +749,7 @@ route53-infra-up: ## Provision AWS Route53 test zone and IAM user with OpenTofu
 	cd dns-provider-test/route53/opentofu && tofu init -upgrade && tofu apply -auto-approve -var="aws_region=$$region"
 
 .PHONY: route53-infra-down
-route53-infra-down: ## Destroy AWS Route53 test zone and IAM user with OpenTofu
+route53-infra-down: ## Destroy AWS Route53 test zone with OpenTofu
 	@region="$(AWS_REGION)"; \
 	if [ -t 0 ] && [ "$(origin AWS_REGION)" = "file" ]; then \
 		read -r -p "AWS region [$$region]: " input_region; \
