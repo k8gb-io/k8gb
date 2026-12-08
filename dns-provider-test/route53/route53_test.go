@@ -172,6 +172,12 @@ func cleanupRoute53Records(t *testing.T, zoneID string) {
 func cleanupTest(t *testing.T, workDir, opentoFuDir, statePath, awsRegion string, zoneID string, tofuApplied, clustersCreated bool) {
 	t.Helper()
 	t.Log("---- Starting Teardown & Cleanup ----")
+	if clustersCreated {
+		t.Log("Destroying local k3d clusters...")
+		if _, err := runCmdOutput(workDir, "make", "destroy-full-local-setup"); err != nil {
+			t.Errorf("Failed to destroy local k3d clusters: %v", err)
+		}
+	}
 	if zoneID != "" {
 		cleanupRoute53Records(t, zoneID)
 	}
@@ -184,12 +190,6 @@ func cleanupTest(t *testing.T, workDir, opentoFuDir, statePath, awsRegion string
 			fmt.Sprintf("-var=aws_region=%s", awsRegion),
 		); err != nil {
 			t.Errorf("Failed to destroy OpenTofu infrastructure: %v", err)
-		}
-	}
-	if clustersCreated {
-		t.Log("Destroying local k3d clusters...")
-		if _, err := runCmdOutput(workDir, "make", "destroy-full-local-setup"); err != nil {
-			t.Errorf("Failed to destroy local k3d clusters: %v", err)
 		}
 	}
 	t.Log("---- Teardown Finished ----")
@@ -320,12 +320,40 @@ func waitForNSRecords(t *testing.T, workDir, zoneID string) {
 	}, 1*time.Minute, 5*time.Second, "Timed out waiting for delegation NS records to be published")
 }
 
+func ensureNoExistingClusters(t *testing.T) {
+	t.Helper()
+	out := runCmd(t, "", nil, "k3d", "cluster", "list", "-o", "json")
+	var clusters []struct {
+		Name string `json:"name"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(out), &clusters))
+
+	reserved := map[string]bool{
+		"edgedns":    true,
+		"test-gslb1": true,
+		"test-gslb2": true,
+	}
+	var existing []string
+	for _, c := range clusters {
+		if reserved[c.Name] {
+			existing = append(existing, c.Name)
+		}
+	}
+	if len(existing) > 0 {
+		t.Fatalf(
+			"Existing k3d clusters found (%s); destroy them first with 'make destroy-full-local-setup'",
+			strings.Join(existing, ", "),
+		)
+	}
+}
+
 func TestRoute53Integration(t *testing.T) {
 	if os.Getenv("RUN_ROUTE53_E2E") != "1" {
 		t.Skip("Run make test-route53 to opt in to the Route 53 integration test")
 	}
 
 	creds := resolveAWSCredentials(t)
+	ensureNoExistingClusters(t)
 
 	workDir, err := filepath.Abs("../../")
 	require.NoError(t, err)
@@ -350,13 +378,13 @@ func TestRoute53Integration(t *testing.T) {
 
 	t.Logf("---- Step 1: Provisioning Route53 Zone via OpenTofu (region: %s) ----", awsRegion)
 	runCmd(t, opentoFuDir, nil, "tofu", "init", "-upgrade")
+	tofuApplied = true
 	runCmd(
 		t, opentoFuDir, nil, "tofu", "apply", "-auto-approve",
 		fmt.Sprintf("-state=%s", statePath),
 		"-var=dns_zone_name=k8gb.io",
 		fmt.Sprintf("-var=aws_region=%s", awsRegion),
 	)
-	tofuApplied = true
 
 	t.Log("---- Step 2: Extracting Canonical Route53 Hosted Zone ID ----")
 	zoneID = runCmd(t, opentoFuDir, nil, "tofu", "output", fmt.Sprintf("-state=%s", statePath), "-raw", "zone_id")
