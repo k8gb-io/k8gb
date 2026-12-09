@@ -27,7 +27,83 @@ Join the [Zoom Meeting](https://zoom-lfx.platform.linuxfoundation.org/meeting/92
 - Medium: [https://medium.com/@kubernetesglobalbalancer](https://medium.com/@kubernetesglobalbalancer) 
 - YouTube: [https://youtube.com/@k8gb823](https://youtube.com/@k8gb823)
 
-<details open><summary><strong>November 25, 2026 #105</strong></summary>
+### Backlog
+
+- [Issue Review](https://github.com/k8gb-io/k8gb/issues)
+- [PR Reviews](https://github.com/k8gb-io/k8gb/pulls)
+
+<details open><summary><strong>December 9, 2026 #106</strong></summary>
+
+## December 9, 2026 #106
+
+**Attendees**
+
+[**Zoom Recording**]() | [**On YouTube**]()
+
+🎉 <u>[Release v1.1.0](https://github.com/k8gb-io/k8gb/releases/tag/v1.1.0)</u> 🎉 
+
+<u>PR crunching / cleanup</u>
+
+some selected ones ... thanks to our community contributors [@itsfarhan](https://github.com/itsfarhan) [@nXtCyberNet](https://github.com/nXtCyberNet) [@gavinsf](https://github.com/gavinsf) [@ankushkhakale](https://github.com/ankushkhakale) [@BahaaMattar](https://github.com/BahaaMattar) [@amalsaidov](https://github.com/amalsaidov) [@ricky9408](https://github.com/ricky9408) [@irajatpandey](https://github.com/irajatpandey) [@higgsboson1710](https://github.com/higgsboson1710) [@aryasoni98](https://github.com/aryasoni98)!
+
+<details><summary>36 PRs were merged since last meeting</summary>
+
+| PR | Title | Author | Outcome | Closed |
+|---|---|---|---|---|
+| #2680 | docs: point AI agents to llms.txt from every page | itsfarhan | merged | 2026-12-08 |
+| #2676 | docs(blog): add Security Slam Fall 2026 post | itsfarhan | merged | 2026-12-05 |
+| #2658 | chainsaw: retry the DNS assertion until a timeout | itsfarhan | merged | 2026-12-02 |
+| #2664 | updated gcp docs and example | nXtCyberNet | merged | 2026-12-04 |
+| #2662 | Migrate Route53 example IRSA to IAM module v6 | gavinsf | merged | 2026-12-04 |
+| #2649 | utils: fix data race in DNSMock lifecycle | gavinsf | merged | 2026-11-28 |
+| #2655 | fix(ipresolver): filter IPv6 addresses from CoreDNS exposed IPs | ankushkhakale | merged | 2026-12-02 |
+| #2654 | fix(chart): remove deprecated OTel logging exporter | ankushkhakale | merged | 2026-12-01 |
+| #2637 | fix(infoblox): recognise "not found" errors from the Infoblox client | BahaaMattar | merged | 2026-12-01 |
+| #2634 | fix(istio): resolve VirtualService gateways without a namespace | BahaaMattar | merged | 2026-11-28 |
+| #2632 | fix: match delegated zones on DNS label boundaries | BahaaMattar | merged | 2026-12-01 |
+| #2623 | fix: avoid duplicate nameserver probe for custom edge DNS ports | amalsaidov | merged | 2026-12-01 |
+| #2615 | docs: add 2026 conference talks to the README | ricky9408 | merged | 2026-11-30 |
+| #2589 | fix(rbac): replace wildcard ClusterRole rules with explicit permissions | irajatpandey | merged | 2026-11-27 |
+| #2620 | fix(admission,utils): support comma-separated exposed-ip-addresses and trim whitespace | irajatpandey | merged | 2026-11-28 |
+| #2575 | fix(chart): restore extraServerBlocks as global setting | irajatpandey | merged | 2026-11-27 |
+| #2564 | docs: add AGENTS.md with project guidelines for AI agents | higgsboson1710 | merged | 2026-11-30 |
+| #2488 | ci: add docs link checker and mkdocs --strict | aryasoni98 | merged | 2026-12-04 |
+| #2670 | RELEASE: v1.1.0 | ytsarev | merged | 2026-12-04 |
+| #2601 | ci: fix Chainsaw migration deletion timeouts and retain diagnostics | ytsarev | merged | 2026-11-26 |
+| #2648 | add post kubecon slc community blog | elohmrow | merged | 2026-12-02 |
+</details>
+
+<u>Socials</u>
+- blog posts
+  - [Six Badges and a Scanner Bug: What k8gb Learned in the Security Slam](https://www.k8gb.io/latest/blog/2026/12/04/k8gb-security-slam-fall-2026/)
+  - [k8gb Is Growing Up: Beyond Incubation](https://www.k8gb.io/latest/blog/2026/12/02/k8gb-is-growing-up-beyond-incubation/)
+- linkedin posts
+  - [Nathan Wheat](https://www.linkedin.com/in/nwheat/) from [Nutanix](https://www.linkedin.com/company/nutanix/home/) gave a [talk about k8gb](https://www.linkedin.com/posts/yongkanghe_ksugai-kubernetes-k8gb-ugcPost-7533797721984520193-z6Xl/) at KSUG.AI Australia #73
+  - [Yury's post](https://www.linkedin.com/posts/yurytsarev_last-week-i-took-a-few-days-off-with-my-wife-ugcPost-7531500070781788160-Bf1N/) about KCD Porto 
+
+<u>KubeCon Barcelona</u>
+
+<u>WIP Reference Architectures / Demos</u>
+  - [NeoNephos](https://github.com/k8gb-io/k8gb/issues/2535)
+  - [KEDA](https://github.com/k8gb-io/k8gb/issues/2536)
+  - [Add opt-in NVIDIA Dynamo routing and failover demo](https://github.com/k8gb-io/k8gb/pull/2579)
+  - [Zero-Traffic Region Upgrades with GitOps](https://github.com/k8gb-io/k8gb/issues/2618)
+
+<u>Website refresh</u>
+
+<details><summary>Actions</summary>
+
+- [docs PRs](https://github.com/k8gb-io/k8gb/pulls?q=is%3Apr+state%3Aopen+docs%3A)
+- some [old, forgotten actions](#old-actions) 😭 
+- figure out FOSSA failure (looks good in workflows, but badge on site shows failure)... need access / ping LF - FOSSA looks green now
+- https://github.com/k8gb-io/k8gb/actions/runs/38555953119/job/115825003921 - scorecard workflow/job to fix in master
+- figure out how to run the same scanner as artifact hub before the release https://artifacthub.io/packages/helm/k8gb/k8gb?modal=security-report to catch issues early
+
+</details>
+
+</details>
+
+<details><summary><strong>November 25, 2026 #105</strong></summary>
 
 ## November 25, 2026 #105
 
