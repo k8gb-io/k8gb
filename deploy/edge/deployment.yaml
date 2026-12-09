@@ -13,6 +13,8 @@ spec:
       labels:
         app: edge
     spec:
+      securityContext:
+        fsGroup: 584792
       initContainers:
       - name: copy-zone
         image: docker.io/library/busybox:1.38.0
@@ -24,7 +26,7 @@ spec:
             name: zone-volume
       containers:
       - name: bind
-        image: internetsystemsconsortium/bind9:9.21
+        image: ubuntu/bind9:9.20-26.04_stable
         ports:
         - containerPort: 1053
           protocol: TCP
@@ -33,8 +35,16 @@ spec:
             name: config
           - mountPath: /var/lib/bind/zones
             name: zone-volume
+          - mountPath: /var/cache/bind
+            name: cache-volume
+          - mountPath: /run/named
+            name: run-volume
       volumes:
       - name: zone-volume
+        emptyDir: {}
+      - name: cache-volume
+        emptyDir: {}
+      - name: run-volume
         emptyDir: {}
       - name: config
         projected:
