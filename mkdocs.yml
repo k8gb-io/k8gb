@@ -51,6 +51,7 @@ nav:
       - Rancher: rancher.md
       - Crossplane Global Control Plane: crossplane_globalapp.md
       - Load Balancer: lbservice-integration.md
+      - KEDA: keda.md
     - Advanced:
       - Split-Brain Scenarios: splitbrain.md
       - Partial Deployment Troubleshooting: partial-deployment.md
@@ -190,6 +191,7 @@ plugins:
           - rancher.md
           - crossplane_globalapp.md
           - lbservice-integration.md
+          - keda.md
         Advanced:
           - splitbrain.md
           - partial-deployment.md
