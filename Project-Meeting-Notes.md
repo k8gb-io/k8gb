@@ -38,7 +38,13 @@ Join the [Zoom Meeting](https://zoom-lfx.platform.linuxfoundation.org/meeting/92
 
 **Attendees**
 
-[**Zoom Recording**]() | [**On YouTube**]()
+- [@itsfarhan](https://github.com/itsfarhan)
+- [@ytsarev](https://github.com/ytsarev)
+- [@elohmrow](https://github.com/elohmrow)
+
+[**Zoom Recording**](https://zoom.us/rec/share/yTJ67vWPHRvfZ4QfTzE-y72EH4WwfONT2fK9wg754ZpNWBpWZqaYHmH4QAcxI0rm.FH7yWAb6e_YEIXzZ) | [**On YouTube**](https://youtu.be/ciHWlvc4GlM)
+
+[k8gb wrapped (2026 in review)](https://insights.linuxfoundation.org/wrapped/k8gb)
 
 🎉 <u>[Release v1.1.0](https://github.com/k8gb-io/k8gb/releases/tag/v1.1.0)</u> 🎉 
 
@@ -82,6 +88,13 @@ some selected ones ... thanks to our community contributors [@itsfarhan](https:/
   - [Yury's post](https://www.linkedin.com/posts/yurytsarev_last-week-i-took-a-few-days-off-with-my-wife-ugcPost-7531500070781788160-Bf1N/) about KCD Porto 
 
 <u>KubeCon Barcelona</u>
+
+Lots going on!
+
+- **Lightning Talk** [What’s New in k8gb: Global Resilience for Kubernetes and AI Inference]() Monday, 15 March 12.31-12.36 Level 0 | Hall 8.0 | F3
+- **Contribfest** [Extending k8gb: Custom Health Checks]() Tuesday, 16 March 15.20-16.40 Upper Floor | CC8 | 8.31 
+- **Maintainer Track** [k8gb: Global Load Balancing and Failover Across Kubernetes Clusters]() Thursday, 18 March 14.20-14.50 Level 0 | Hall 8.0 | D4 
+- Sovereign DR: Stateful Kubernetes Failover Without the Public Cloud
 
 <u>WIP Reference Architectures / Demos</u>
   - [NeoNephos](https://github.com/k8gb-io/k8gb/issues/2535)
