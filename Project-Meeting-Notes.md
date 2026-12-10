@@ -94,12 +94,13 @@ Lots going on!
 - **Lightning Talk** [What’s New in k8gb: Global Resilience for Kubernetes and AI Inference]() Monday, 15 March 12.31-12.36 Level 0 | Hall 8.0 | F3
 - **Contribfest** [Extending k8gb: Custom Health Checks]() Tuesday, 16 March 15.20-16.40 Upper Floor | CC8 | 8.31 
 - **Maintainer Track** [k8gb: Global Load Balancing and Failover Across Kubernetes Clusters]() Thursday, 18 March 14.20-14.50 Level 0 | Hall 8.0 | D4 
-- Sovereign DR: Stateful Kubernetes Failover Without the Public Cloud
+- Sovereign DR: Stateful Kubernetes Failover Without the Public Cloud - Nutanix joint talk: k8gb + Crossplane+ velero - stateful multiregion failover with zero public cloud dependencies.
 
 <u>WIP Reference Architectures / Demos</u>
   - [NeoNephos](https://github.com/k8gb-io/k8gb/issues/2535)
   - [KEDA](https://github.com/k8gb-io/k8gb/issues/2536)
   - [Add opt-in NVIDIA Dynamo routing and failover demo](https://github.com/k8gb-io/k8gb/pull/2579)
+    - Related FOSDEM talk accepted https://fosdem.org/2027/schedule/event/fosdem-2027-11952-when-inference-becomes-mission-critical-cut-the-fibre-keep-serving/  
   - [Zero-Traffic Region Upgrades with GitOps](https://github.com/k8gb-io/k8gb/issues/2618)
 
 <u>Website refresh</u>
