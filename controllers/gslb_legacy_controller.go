@@ -131,15 +131,14 @@ func (r *LegacyGslbReconciler) Reconcile(ctx context.Context, req ctrl.Request) 
 	}
 	gslb.Status.Servers = filteredServers
 
-	loadBalancerExposedIPs, err := refresolver.ResolveGslbExposedIPs(
-		refResolver, legacy.Annotations, r.Config.ClusterExposedIPs, r.Config.ParentZoneDNSServers)
+	lbIPv4Addresses, err := refresolver.ResolveGslbExposedIPv4s(
+		r.Logger, refResolver, legacy.Annotations, r.Config.ClusterExposedIPs, r.Config.ParentZoneDNSServers)
 	if err != nil {
 		m.IncrementError(gslb)
 		errorMsg := fmt.Sprintf("getting load balancer exposed IPs (%s)", err)
 		r.Recorder.Event(legacy, corev1.EventTypeWarning, "ExposedIPResolutionError", errorMsg)
 		return result.RequeueError(errors.New(errorMsg))
 	}
-	lbIPv4Addresses, _ := utils.SplitIPsByVersion(r.Logger, loadBalancerExposedIPs)
 	gslb.Status.LoadBalancer.ExposedIPs = lbIPv4Addresses
 
 	serviceHealth, err := calculateServiceHealth(ctx, r.Client, gslb)
