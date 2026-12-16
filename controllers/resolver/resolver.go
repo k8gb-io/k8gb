@@ -56,6 +56,7 @@ func getValidators() (specValidator *validator.Validate, configValidator *valida
 	_ = configValidator.RegisterValidation("geotag", onlyLettersDigitsDash)
 	_ = configValidator.RegisterValidation("unique", uniqueStrings)
 	_ = configValidator.RegisterValidation("iphostport", isIPOrHostnameOrHostPort)
+	_ = configValidator.RegisterValidation("namespacedname", isNamespacedName)
 	configValidator.RegisterStructValidation(parentZoneOrFallbackRequired, Config{})
 	configValidator.RegisterStructValidation(noMultipleProviders, Config{})
 	configValidator.RegisterStructValidation(ValidateInfobloxStruct, Config{})

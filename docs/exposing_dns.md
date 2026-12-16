@@ -84,6 +84,33 @@ spec:
   type: LoadBalancer # <== set service type to LoadBalancer
 ```
 
+## Gateway API
+
+To expose CoreDNS through a Gateway API `Gateway`, set `k8gb.coreDNSGateway.gatewayClassName` and enable Gateway API RBAC:
+
+```yaml
+k8gb:
+  coreDNSGateway:
+    gatewayClassName: "my-gateway-class"
+    # Optional fields passed to the Gateway resource:
+    labels: {}
+    annotations: {}
+    addresses: [] # e.g. [{type: IPAddress, value: "203.0.113.10"}]
+    infrastructure: {}
+
+gatewayapi:
+  enabled: true
+```
+
+When `gatewayClassName` is set (requires `coredns.deployment.enabled: true` and the Gateway API CRDs), the chart creates:
+
+- A `Gateway` (`<coredns-service-name>-gateway`) with UDP and TCP listeners on port 53.
+- A `UDPRoute` and `TCPRoute` forwarding traffic to the CoreDNS `ClusterIP` service (using `gateway.networking.k8s.io/v1`, or `v1alpha2` if the cluster serves only `v1alpha2`).
+
+The chosen Gateway implementation must support `UDPRoute` and `TCPRoute` and expose IPv4 addresses reachable by external DNS resolvers.
+
+Gateway addresses apply only to CoreDNS NS glue records; application records (`localtargets-*`) still come from each `Gslb`'s own target resource or [`k8gb.io/exposed-ip-addresses`](./exposed-hostnames.md) annotation. For source precedence, address resolution, partial hostname failures, and refresh behavior, see [Automatic CoreDNS exposed IP discovery](./address_discovery.md).
+
 ## Bare-metal clusters behind static NAT
 
 On bare-metal / colo clusters, the in-cluster LoadBalancer controller (klipper-lb, MetalLB in L2 mode, kube-vip, ...) usually assigns **private node IPs** to the CoreDNS `Service` / `Ingress` status. When the cluster is reachable from the outside only through 1:1 static NAT performed at the network perimeter, the cluster has no awareness of its public IPs. k8gb would then publish the private IPs both as the zone-delegation NS glue records (`gslb-ns-<geoTag>-<loadBalancedZone>`) in EdgeDNS and as the per-Gslb `localtargets-*` / final A records, and external resolvers following the delegation would time out.

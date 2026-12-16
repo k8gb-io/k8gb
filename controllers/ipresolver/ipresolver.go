@@ -30,6 +30,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	netv1 "k8s.io/api/networking/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	gatewayapiv1 "sigs.k8s.io/gateway-api/apis/v1"
 )
 
 var log = logging.Logger()
@@ -38,6 +39,7 @@ type Resolved struct {
 	source corev1.ServiceType
 	svc    *corev1.Service
 	ing    *netv1.Ingress
+	gw     *gatewayapiv1.Gateway
 	IPs    []string
 	Name   string
 	// overridden is true when IPs come from the operator-provided
@@ -135,12 +137,15 @@ func (b *ResolverImpl) GetClusterGlueAResults(
 }
 
 func (b *Resolved) HasIngress() bool {
-	return b.source != corev1.ServiceTypeLoadBalancer
+	return b.gw == nil && b.source != corev1.ServiceTypeLoadBalancer
 }
 
 func (b *Resolved) String() string {
 	if b.overridden {
 		return fmt.Sprintf("Operator override (CLUSTER_EXPOSED_IPS) %s", b.IPs)
+	}
+	if b.gw != nil {
+		return fmt.Sprintf("Gateway %s/%s %s", b.gw.Namespace, b.gw.Name, b.IPs)
 	}
 	if b.HasIngress() {
 		return fmt.Sprintf("Ingress %s/%s %s", b.ing.Namespace, b.ing.Name, b.IPs)
@@ -163,10 +168,13 @@ func readIPs(ctx context.Context, cl client.Client, config *resolver.Config) (*R
 	}
 	var err error
 	boot := &Resolved{source: config.CoreDNSServiceType}
-	if boot.HasIngress() {
+	switch {
+	case config.CoreDNSGateway != "":
+		boot.IPs, boot.gw, err = assistant.GetGatewayExposedIPs(ctx, cl, config.CoreDNSGatewayRef(), config.ParentZoneDNSServers)
+	case boot.HasIngress():
 		ingresAssistant := assistant.NewIngressAssistant(ctx, cl)
 		boot.IPs, boot.ing, err = ingresAssistant.GetExposedIPs()
-	} else {
+	default:
 		coreDNSAssistant := assistant.NewCoreDNSServiceAssistant(ctx, cl, *config)
 		boot.IPs, boot.svc, err = coreDNSAssistant.GetExposedIPs()
 	}

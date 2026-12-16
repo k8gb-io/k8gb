@@ -38,3 +38,14 @@
 
  {{- end }}
 {{- end -}}
+
+{{- define "validateCoreDNSGateway" -}}
+{{- if .Values.k8gb.coreDNSGateway.gatewayClassName -}}
+{{- if not .Values.gatewayapi.enabled -}}
+{{- fail (printf "Validation failed: k8gb.coreDNSGateway.gatewayClassName (%s) requires gatewayapi.enabled=true" .Values.k8gb.coreDNSGateway.gatewayClassName) -}}
+{{- end -}}
+{{- if not .Values.coredns.deployment.enabled -}}
+{{- fail (printf "Validation failed: k8gb.coreDNSGateway.gatewayClassName (%s) requires coredns.deployment.enabled=true" .Values.k8gb.coreDNSGateway.gatewayClassName) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}

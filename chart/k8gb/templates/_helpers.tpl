@@ -83,3 +83,24 @@ Create the name of the service account to use
 {{- define "k8gb.metrics_port" -}}
 {{ print (split ":" .Values.k8gb.metricsAddress)._1 }}
 {{- end -}}
+
+{{- define "k8gb.coreDNSServiceName" -}}
+{{- default (include "coredns.fullname" .Subcharts.coredns) .Values.coredns.service.name -}}
+{{- end -}}
+
+{{/* Gateway controllers may create a Service and Deployment with the Gateway's name. */}}
+{{- define "k8gb.coreDNSGatewayName" -}}
+{{- printf "%s-gateway" (include "k8gb.coreDNSServiceName" . | trunc 55 | trimSuffix "-") -}}
+{{- end -}}
+
+{{/* Offline rendering defaults to v1; older clusters may serve only v1alpha2. */}}
+{{- define "k8gb.gatewayRouteAPIVersion" -}}
+{{- $apis := .context.Capabilities.APIVersions -}}
+{{- if $apis.Has (printf "gateway.networking.k8s.io/v1/%s" .kind) -}}
+gateway.networking.k8s.io/v1
+{{- else if $apis.Has (printf "gateway.networking.k8s.io/v1alpha2/%s" .kind) -}}
+gateway.networking.k8s.io/v1alpha2
+{{- else -}}
+gateway.networking.k8s.io/v1
+{{- end -}}
+{{- end -}}
