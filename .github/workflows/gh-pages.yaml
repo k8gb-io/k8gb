@@ -10,6 +10,7 @@ on:
       - '**.md'
       - 'docs/**'
       - 'mkdocs.yml'
+      - 'hack/docs-sync-blog.sh'
       - '.github/workflows/gh-pages.yaml'
   workflow_dispatch:
 permissions:
