@@ -15,11 +15,11 @@ require_cmd() {
 copy_missing_files() {
   local src="$1" dest="$2" path
   [[ -d "$src" ]] || die "nothing to copy, $src does not exist"
-  while IFS= read -r path; do
+  (cd "$src" && find . -type f -print0) | while IFS= read -r -d '' path; do
     [[ -e "$dest/$path" ]] && continue
     mkdir -p "$(dirname "$dest/$path")"
     cp "$src/$path" "$dest/$path"
-  done < <(cd "$src" && find . -type f)
+  done
 }
 
 ghpages_dir="${1:-${GHPAGES_DIR:-}}"
