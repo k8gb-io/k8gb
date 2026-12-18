@@ -31,6 +31,7 @@ site_url_base="${site_url_base%/}"
 [[ -d docs/blog ]] || die "docs/blog not found; run from the source checkout"
 
 require_cmd find
+require_cmd python3
 require_cmd zensical
 require_cmd yq
 
@@ -75,14 +76,9 @@ for version in "${versions[@]}"; do
   # names carry a content hash, so nothing the version already has is replaced.
   copy_missing_files "$site_dir/assets" "$ghpages_dir/$version/assets"
 
-  # Their search loads search.json from the version root. Versions built with
-  # Material have search/search_index.json instead, so give them this build's
-  # index, and replace it on every sync so new posts can be found. Its results
-  # come from master, so a page added after that release can show up there and
-  # 404. Versions built with Zensical keep their own index.
-  if [[ -e "$ghpages_dir/$version/search/search_index.json" ]]; then
-    cp "$site_dir/search.json" "$ghpages_dir/$version/search.json"
-  fi
+  # Synced pages load search.json from the version root. Only the blog
+  # entries come from master so each version keeps its own documentation.
+  python3 hack/docs_build.py sync-search "$site_dir" "$ghpages_dir/$version"
   cleanup
 done
 

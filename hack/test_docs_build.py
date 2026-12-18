@@ -1,6 +1,7 @@
 """
 Tests for hack/docs_build.py. Run with: make docs-test
 """
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -234,6 +235,56 @@ class PrepareAndRestoreTest(unittest.TestCase):
 
         self.assertEqual((self.root / 'README.md').read_text(encoding='utf-8'),
                          '[intro](docs/intro.md)\n')
+
+
+class SyncSearchTest(unittest.TestCase):
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.build = Path(tmp.name)
+        self.release = self.build / 'v1.0.0'
+        self.release.mkdir()
+        self.target = self.release / 'search.json'
+        self.blog = {'location': 'blog/new/', 'title': 'New post', 'level': 1}
+        fresh = {'config': {'lang': ['en']}, 'items': [{'location': 'master-only/'}, self.blog]}
+        (self.build / 'search.json').write_text(json.dumps(fresh), encoding='utf-8')
+
+    def test_material_uses_release_docs_and_leaves_the_original_index_intact(self):
+        material = self.release / 'search' / 'search_index.json'
+        material.parent.mkdir()
+        original = json.dumps({'docs': [
+            {'location': '', 'title': 'Home', 'text': 'Old release'},
+            {'location': '#intro', 'title': 'Intro', 'text': 'Welcome', 'tags': ['guide']},
+            {'location': 'blog/old/', 'title': 'Old post', 'text': ''},
+        ]}).encode()
+        material.write_bytes(original)
+        docs_build.sync_search(self.build, self.release)
+        first = self.target.read_bytes()
+        docs_build.sync_search(self.build, self.release)
+
+        self.assertEqual(self.target.read_bytes(), first)
+        self.assertEqual(material.read_bytes(), original)
+        index = json.loads(first)
+        self.assertEqual(index['config'], {'lang': ['en']})
+        self.assertEqual(index['items'], [
+            {'location': '', 'title': 'Home', 'text': 'Old release', 'level': 1,
+             'path': ['Home'], 'tags': []},
+            {'location': '#intro', 'title': 'Intro', 'text': 'Welcome', 'level': 2,
+             'path': ['Home'], 'tags': ['guide']},
+            self.blog,
+        ])
+
+    def test_zensical_keeps_release_entries_and_replaces_stale_blog_results(self):
+        doc = {'location': 'release-only/', 'title': 'Release guide', 'path': ['Guide']}
+        index = {'config': {'lang': ['fr']}, 'items': [doc, {'location': 'blog/old/#section'}]}
+        self.target.write_text(json.dumps(index), encoding='utf-8')
+
+        docs_build.sync_search(self.build, self.release)
+        docs_build.sync_search(self.build, self.release)
+
+        self.assertEqual(json.loads(self.target.read_bytes()),
+                         {'config': index['config'], 'items': [doc, self.blog]})
 
 
 class FixLlmsTxtTest(unittest.TestCase):
