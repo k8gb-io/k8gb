@@ -1,6 +1,6 @@
 # Exposing DNS UDP traffic for k8gb
 
-> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
 
 In order for k8gb to function properly, associated CoreDNS service deployed with k8gb needs to be exposed for external DNS UDP traffic on cluster worker nodes.
 
@@ -8,9 +8,9 @@ Actual ways to achieve this depend on many factors, such as underlying infrastru
 
 ## Ingress Controller with UDP support (NGINX) — legacy
 
-> **Prefer exposing CoreDNS via `LoadBalancer` / NLB** (see [External load balancer](#external-load-balancer) below) or your platform's Gateway / UDP path. Ingress NGINX was [retired in March 2026](https://www.kubernetes.dev/blog/2025/11/12/ingress-nginx-retirement/); keep this section only if you already run it.
+> **Prefer exposing CoreDNS via `LoadBalancer` / NLB** (see [External load balancer](<#external-load-balancer>) below) or your platform's Gateway / UDP path. Ingress NGINX was [retired in March 2026](<https://www.kubernetes.dev/blog/2025/11/12/ingress-nginx-retirement/>); keep this section only if you already run it.
 >
-> *Check [NGINX Ingress controller official documentation](https://kubernetes.github.io/ingress-nginx/user-guide/exposing-tcp-udp-services/) for additional information*
+> *Check [NGINX Ingress controller official documentation](<https://kubernetes.github.io/ingress-nginx/user-guide/exposing-tcp-udp-services/>) for additional information*
 
 In general, an Ingress resource doesn't support TCP or UDP services. In order to let NGINX Ingress controller know that we want to expose UDP port for k8gb CoreDNS service (`k8gb-coredns`), we need to create or patch `udp-services` ConfigMap in a namespace where NGINX ingress controller is installed (`ingress-nginx` by default). Its `data` section would contain UDP 53 port mapping for CoreDNS service deployed with k8gb chart release.
 
@@ -40,7 +40,7 @@ kubectl patch -n ingress-nginx -p '{"data":{"53":"k8gb/k8gb-coredns:53"}}' --typ
 kubectl create -n ingress-nginx cm udp-services --from-literal="53"="k8gb/k8gb-coredns:53"
 ```
 
-[Local project setup](https://www.k8gb.io/latest/local/index.md) does this patching automatically.
+[Local project setup](<https://www.k8gb.io/latest/local/index.md>) does this patching automatically.
 
 ## CoreDNS service lookup
 
@@ -48,9 +48,9 @@ k8gb is trying to find a service labeled with `app.kubernetes.io/name=coredns` w
 
 ## External load balancer
 
-CoreDNS can be also exposed for DNS UDP traffic via external load balancer, if underlying infrastructure supports that.\
-[AWS EKS](https://aws.amazon.com/eks) with [NLB](https://docs.aws.amazon.com/eks/latest/userguide/load-balancing.html) and [k3d](https://www.k3d.io) with [ServiceLB](https://docs.k3s.io/networking/basic-network-options) are good examples of such an infrastructure proven to work for k8gb deployments.\
-We're using this approach in our [AWS+Route53](https://www.k8gb.io/latest/deploy_route53/index.md) reference setup with [k8gb helm chart](https://artifacthub.io/packages/helm/k8gb/k8gb) providing out-of-the-box support for external load balancer scenario. CoreDNS service is configured by setting `coredns.serviceType` helm chart value to `LoadBalancer`:
+CoreDNS can be also exposed for DNS UDP traffic via external load balancer, if underlying infrastructure supports that.  
+[AWS EKS](<https://aws.amazon.com/eks>) with [NLB](<https://docs.aws.amazon.com/eks/latest/userguide/load-balancing.html>) and [k3d](<https://www.k3d.io>) with [ServiceLB](<https://docs.k3s.io/networking/basic-network-options>) are good examples of such an infrastructure proven to work for k8gb deployments.  
+We're using this approach in our [AWS+Route53](<https://www.k8gb.io/latest/deploy_route53/index.md>) reference setup with [k8gb helm chart](<https://artifacthub.io/packages/helm/k8gb/k8gb>) providing out-of-the-box support for external load balancer scenario. CoreDNS service is configured by setting `coredns.serviceType` helm chart value to `LoadBalancer`:
 
 ```
 # k8gb helm chart values.yaml example:
@@ -105,4 +105,4 @@ k8gb:
     - "203.0.113.11"
 ```
 
-This maps to the `CLUSTER_EXPOSED_IPS` environment variable (comma-separated) on the k8gb controller. The override is cluster-wide and applies to every delegated zone served by the cluster. The per-Gslb [`k8gb.io/exposed-ip-addresses`](https://www.k8gb.io/latest/exposed-hostnames/index.md) annotation (and `k8gb.io/exposed-hostnames`) still takes precedence over this cluster-level override for the application records of the annotated Gslb, allowing an application to use public endpoints that differ from the cluster's DNS endpoints.
+This maps to the `CLUSTER_EXPOSED_IPS` environment variable (comma-separated) on the k8gb controller. The override is cluster-wide and applies to every delegated zone served by the cluster. The per-Gslb [`k8gb.io/exposed-ip-addresses`](<https://www.k8gb.io/latest/exposed-hostnames/index.md>) annotation (and `k8gb.io/exposed-hostnames`) still takes precedence over this cluster-level override for the application records of the annotated Gslb, allowing an application to use public endpoints that differ from the cluster's DNS endpoints.

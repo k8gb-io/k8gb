@@ -1,6 +1,6 @@
 # Weighted Round Robin caveats
 
-> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
 
 k8gb successfully implements **weighted round robin (WRR)** at the level of authoritative CoreDNS servers. The correct weighted records are published by each cluster’s CoreDNS instance as the authoritative DNS server.
 
@@ -15,5 +15,5 @@ If you need strict control over record ordering or weight distribution, you have
 
 For more information and real-world examples, see the following k8gb GitHub issues:
 
-- [Weighted round robin DNS limitations #1950](https://github.com/k8gb-io/k8gb/issues/1950)
-- [Further discussion on WRR behavior #1943](https://github.com/k8gb-io/k8gb/issues/1943)
+- [Weighted round robin DNS limitations \#1950](<https://github.com/k8gb-io/k8gb/issues/1950>)
+- [Further discussion on WRR behavior \#1943](<https://github.com/k8gb-io/k8gb/issues/1943>)

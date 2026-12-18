@@ -1,4 +1,6 @@
-<!-- K8GB Material for MkDocs base template -->
+<!-- K8GB base template (Zensical, classic variant) -->
+
+
 
 <!doctype html>
 <html lang="en" class="no-js">
@@ -14,6 +16,13 @@
         <link rel="canonical" href="https://k8gb.io/master/CONTRIBUTING/">
       
       
+      
+        <link rel="describedby" href="../llms.txt">
+        
+          <link rel="alternate" type="text/markdown" href="./index.md">
+        
+      
+      
         <link rel="prev" href="../proxy_externaldns/">
       
       
@@ -24,7 +33,7 @@
       
       
       <link rel="icon" href="../images/k8gb-icon-color.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+      <meta name="generator" content="zensical-0.1.5">
     
     
       
@@ -32,10 +41,16 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      <link rel="stylesheet" href="../assets/stylesheets/classic/main.0006804e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/classic/palette.813d4b3f.min.css">
+      
       
       
 
@@ -49,14 +64,14 @@
         
         
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,500,500i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -80,14 +95,11 @@
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
     <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
-    <label class="md-overlay" for="__drawer"></label>
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
     <div data-md-component="skip">
-      
-        
-        <a href="#contributing-to-k8gb" class="md-skip">
-          Skip to content
-        </a>
-      
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
     </div>
     <div data-md-component="announce">
       
@@ -113,7 +125,7 @@
     <!-- Logo -->
     <a href="https://k8gb.io/master" title="K8GB - Kubernetes Global Balancer" class="md-header__button md-logo" aria-label="K8GB - Kubernetes Global Balancer" data-md-component="logo">
       
-  <img src="../images/k8gb-icon-color.svg" alt="logo">
+  <img src="../images/k8gb-icon-color.svg" alt="K8GB - Kubernetes Global Balancer">
 
     </a>
     
@@ -134,7 +146,7 @@
         <form class="md-header__option" data-md-component="palette">
           
             
-            <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-red" data-md-color-accent="red"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+            <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="deep-red" data-md-color-accent="red"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
             
               <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
@@ -142,7 +154,7 @@
             
           
             
-            <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-red" data-md-color-accent="red"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_2">
+            <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="deep-red" data-md-color-accent="red"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_2">
             
               <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
@@ -158,44 +170,10 @@
       <label class="md-header__button md-icon" for="__search">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
       </label>
-      <div class="md-search" data-md-component="search" role="dialog">
-  <label class="md-search__overlay" for="__search"></label>
-  <div class="md-search__inner" role="search">
-    <form class="md-search__form" name="search">
-      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
-      <label class="md-search__icon md-icon" for="__search">
-        
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
-        
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
-      </label>
-      <nav class="md-search__options" aria-label="Search">
-        
-          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
-            
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
-          </a>
-        
-        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
-          
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-        </button>
-      </nav>
-      
-        <div class="md-search__suggest" data-md-component="search-suggest"></div>
-      
-    </form>
-    <div class="md-search__output">
-      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
-        <div class="md-search-result" data-md-component="search-result">
-          <div class="md-search-result__meta">
-            Initializing search
-          </div>
-          <ol class="md-search-result__list" role="presentation"></ol>
-        </div>
-      </div>
-    </div>
-  </div>
+      <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
 </div>
     
 
@@ -207,7 +185,7 @@
   <a href="https://github.com/k8gb-io/k8gb" title="k8gb-io/k8gb" class="md-source" data-md-component="source">
     <div class="md-source__icon md-icon">
       
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
     </div>
     <div class="md-source__repository">
       k8gb-io/k8gb
@@ -245,13 +223,41 @@
   
   
     
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href=".." class="md-tabs__link">
+        <a href="./.." class="md-tabs__link">
           
-  
-  
-    
   
   Documentation
 
@@ -267,13 +273,25 @@
   
   
     
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
     
       <li class="md-tabs__item">
         <a href="../blog/" class="md-tabs__link">
           
-  
-  
-    
   
   Blog
 
@@ -305,9 +323,9 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href=".." title="K8GB - Kubernetes Global Balancer" class="md-nav__button md-logo" aria-label="K8GB - Kubernetes Global Balancer" data-md-component="logo">
+    <a href="./.." title="K8GB - Kubernetes Global Balancer" class="md-nav__button md-logo" aria-label="K8GB - Kubernetes Global Balancer" data-md-component="logo">
       
-  <img src="../images/k8gb-icon-color.svg" alt="logo">
+  <img src="../images/k8gb-icon-color.svg" alt="K8GB - Kubernetes Global Balancer">
 
     </a>
     K8GB - Kubernetes Global Balancer
@@ -319,7 +337,7 @@
   <a href="https://github.com/k8gb-io/k8gb" title="k8gb-io/k8gb" class="md-source" data-md-component="source">
     <div class="md-source__icon md-icon">
       
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
     </div>
     <div class="md-source__repository">
       k8gb-io/k8gb
@@ -387,15 +405,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href=".." class="md-nav__link ">
+            <a href="./.." class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-    Documentation
-  
+  Documentation
 
     
   </span>
@@ -411,21 +428,21 @@
             
           </div>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_1">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Documentation
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_1">
+              <span class="md-nav__icon md-icon"></span>
               
-            
+  
+  Documentation
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
               
                 
+              
+                
+                  
   
   
   
@@ -438,8 +455,7 @@
   <span class="md-ellipsis">
     
   
-    Getting Started
-  
+  Getting Started
 
     
   </span>
@@ -450,10 +466,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -466,8 +482,7 @@
   <span class="md-ellipsis">
     
   
-    Installation & Configuration
-  
+  Installation & Configuration
 
     
   </span>
@@ -478,10 +493,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -494,8 +509,7 @@
   <span class="md-ellipsis">
     
   
-    Components
-  
+  Components
 
     
   </span>
@@ -506,10 +520,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -522,8 +536,7 @@
   <span class="md-ellipsis">
     
   
-    Load Balancing Strategy
-  
+  Load Balancing Strategy
 
     
   </span>
@@ -534,10 +547,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -589,8 +602,7 @@
   <span class="md-ellipsis">
     
   
-    DNS Providers
-  
+  DNS Providers
 
     
   </span>
@@ -600,19 +612,19 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_1_6">
-            <span class="md-nav__icon md-icon"></span>
-            
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_1_6">
+              <span class="md-nav__icon md-icon"></span>
+              
   
-    DNS Providers
-  
+  DNS Providers
 
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
               
                 
+                  
   
   
   
@@ -625,8 +637,7 @@
   <span class="md-ellipsis">
     
   
-    AWS Route53
-  
+  AWS Route53
 
     
   </span>
@@ -637,10 +648,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -653,8 +664,7 @@
   <span class="md-ellipsis">
     
   
-    Azure DNS
-  
+  Azure DNS
 
     
   </span>
@@ -665,10 +675,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -681,8 +691,7 @@
   <span class="md-ellipsis">
     
   
-    Google Cloud DNS
-  
+  Google Cloud DNS
 
     
   </span>
@@ -693,10 +702,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -709,8 +718,7 @@
   <span class="md-ellipsis">
     
   
-    Infoblox
-  
+  Infoblox
 
     
   </span>
@@ -721,10 +729,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -737,8 +745,7 @@
   <span class="md-ellipsis">
     
   
-    NS1
-  
+  NS1
 
     
   </span>
@@ -749,10 +756,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -765,8 +772,7 @@
   <span class="md-ellipsis">
     
   
-    Windows DNS
-  
+  Windows DNS
 
     
   </span>
@@ -777,10 +783,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -793,8 +799,7 @@
   <span class="md-ellipsis">
     
   
-    Cloudflare
-  
+  Cloudflare
 
     
   </span>
@@ -805,10 +810,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -821,8 +826,7 @@
   <span class="md-ellipsis">
     
   
-    RFC2136/Bind9
-  
+  RFC2136/Bind9
 
     
   </span>
@@ -833,18 +837,19 @@
     </li>
   
 
+                
               
-            
-          </ul>
-        </nav>
+            </ul>
+          </nav>
+        
       
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -894,8 +899,7 @@
   <span class="md-ellipsis">
     
   
-    Configuration
-  
+  Configuration
 
     
   </span>
@@ -905,19 +909,19 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_7_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_1_7">
-            <span class="md-nav__icon md-icon"></span>
-            
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_1_7">
+              <span class="md-nav__icon md-icon"></span>
+              
   
-    Configuration
-  
+  Configuration
 
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
               
                 
+                  
   
   
   
@@ -930,8 +934,7 @@
   <span class="md-ellipsis">
     
   
-    Resource References
-  
+  Resource References
 
     
   </span>
@@ -942,10 +945,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -958,8 +961,7 @@
   <span class="md-ellipsis">
     
   
-    Address Discovery
-  
+  Address Discovery
 
     
   </span>
@@ -970,10 +972,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -986,8 +988,7 @@
   <span class="md-ellipsis">
     
   
-    Exposed Hostnames
-  
+  Exposed Hostnames
 
     
   </span>
@@ -998,10 +999,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1014,8 +1015,7 @@
   <span class="md-ellipsis">
     
   
-    Dynamic Geotags
-  
+  Dynamic Geotags
 
     
   </span>
@@ -1026,10 +1026,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1042,8 +1042,7 @@
   <span class="md-ellipsis">
     
   
-    Dynamic Zones
-  
+  Dynamic Zones
 
     
   </span>
@@ -1054,10 +1053,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1070,8 +1069,7 @@
   <span class="md-ellipsis">
     
   
-    Multi-zone Setup
-  
+  Multi-zone Setup
 
     
   </span>
@@ -1082,10 +1080,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1098,8 +1096,7 @@
   <span class="md-ellipsis">
     
   
-    Exposing DNS
-  
+  Exposing DNS
 
     
   </span>
@@ -1110,18 +1107,19 @@
     </li>
   
 
+                
               
-            
-          </ul>
-        </nav>
+            </ul>
+          </nav>
+        
       
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1165,8 +1163,7 @@
   <span class="md-ellipsis">
     
   
-    Development & Testing
-  
+  Development & Testing
 
     
   </span>
@@ -1176,19 +1173,19 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_1_8">
-            <span class="md-nav__icon md-icon"></span>
-            
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_1_8">
+              <span class="md-nav__icon md-icon"></span>
+              
   
-    Development & Testing
-  
+  Development & Testing
 
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
               
                 
+                  
   
   
   
@@ -1201,8 +1198,7 @@
   <span class="md-ellipsis">
     
   
-    Local Setup
-  
+  Local Setup
 
     
   </span>
@@ -1213,10 +1209,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1229,8 +1225,7 @@
   <span class="md-ellipsis">
     
   
-    Local with Kuar
-  
+  Local with Kuar
 
     
   </span>
@@ -1241,10 +1236,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1257,8 +1252,7 @@
   <span class="md-ellipsis">
     
   
-    AI Inference Resilience Demo
-  
+  AI Inference Resilience Demo
 
     
   </span>
@@ -1269,10 +1263,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1285,8 +1279,7 @@
   <span class="md-ellipsis">
     
   
-    Rollback Process
-  
+  Rollback Process
 
     
   </span>
@@ -1297,18 +1290,19 @@
     </li>
   
 
+                
               
-            
-          </ul>
-        </nav>
+            </ul>
+          </nav>
+        
       
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1348,8 +1342,7 @@
   <span class="md-ellipsis">
     
   
-    Monitoring and Observability
-  
+  Monitoring and Observability
 
     
   </span>
@@ -1359,19 +1352,19 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_9_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_1_9">
-            <span class="md-nav__icon md-icon"></span>
-            
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_1_9">
+              <span class="md-nav__icon md-icon"></span>
+              
   
-    Monitoring and Observability
-  
+  Monitoring and Observability
 
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
               
                 
+                  
   
   
   
@@ -1384,8 +1377,7 @@
   <span class="md-ellipsis">
     
   
-    Metrics
-  
+  Metrics
 
     
   </span>
@@ -1396,10 +1388,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1412,8 +1404,7 @@
   <span class="md-ellipsis">
     
   
-    Traces
-  
+  Traces
 
     
   </span>
@@ -1424,18 +1415,19 @@
     </li>
   
 
+                
               
-            
-          </ul>
-        </nav>
+            </ul>
+          </nav>
+        
       
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1481,8 +1473,7 @@
   <span class="md-ellipsis">
     
   
-    Platform Integrations
-  
+  Platform Integrations
 
     
   </span>
@@ -1492,19 +1483,19 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_1_10">
-            <span class="md-nav__icon md-icon"></span>
-            
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_10_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_1_10">
+              <span class="md-nav__icon md-icon"></span>
+              
   
-    Platform Integrations
-  
+  Platform Integrations
 
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
               
                 
+                  
   
   
   
@@ -1517,8 +1508,7 @@
   <span class="md-ellipsis">
     
   
-    Admiralty
-  
+  Admiralty
 
     
   </span>
@@ -1529,10 +1519,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1545,8 +1535,7 @@
   <span class="md-ellipsis">
     
   
-    Liqo
-  
+  Liqo
 
     
   </span>
@@ -1557,10 +1546,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1573,8 +1562,7 @@
   <span class="md-ellipsis">
     
   
-    Rancher
-  
+  Rancher
 
     
   </span>
@@ -1585,10 +1573,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1601,8 +1589,7 @@
   <span class="md-ellipsis">
     
   
-    Crossplane Global Control Plane
-  
+  Crossplane Global Control Plane
 
     
   </span>
@@ -1613,10 +1600,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1629,8 +1616,7 @@
   <span class="md-ellipsis">
     
   
-    Load Balancer
-  
+  Load Balancer
 
     
   </span>
@@ -1641,18 +1627,19 @@
     </li>
   
 
+                
               
-            
-          </ul>
-        </nav>
+            </ul>
+          </nav>
+        
       
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1700,8 +1687,7 @@
   <span class="md-ellipsis">
     
   
-    Advanced
-  
+  Advanced
 
     
   </span>
@@ -1711,19 +1697,19 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_11_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_1_11">
-            <span class="md-nav__icon md-icon"></span>
-            
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_11_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_1_11">
+              <span class="md-nav__icon md-icon"></span>
+              
   
-    Advanced
-  
+  Advanced
 
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
               
                 
+                  
   
   
   
@@ -1736,8 +1722,7 @@
   <span class="md-ellipsis">
     
   
-    Split-Brain Scenarios
-  
+  Split-Brain Scenarios
 
     
   </span>
@@ -1748,10 +1733,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1764,8 +1749,7 @@
   <span class="md-ellipsis">
     
   
-    Partial Deployment Troubleshooting
-  
+  Partial Deployment Troubleshooting
 
     
   </span>
@@ -1776,10 +1760,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1792,8 +1776,7 @@
   <span class="md-ellipsis">
     
   
-    Service Upgrade
-  
+  Service Upgrade
 
     
   </span>
@@ -1804,10 +1787,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1820,8 +1803,7 @@
   <span class="md-ellipsis">
     
   
-    Migration Acceptance Tests
-  
+  Migration Acceptance Tests
 
     
   </span>
@@ -1832,10 +1814,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1848,8 +1830,7 @@
   <span class="md-ellipsis">
     
   
-    WRR Caveats
-  
+  WRR Caveats
 
     
   </span>
@@ -1860,10 +1841,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -1876,8 +1857,7 @@
   <span class="md-ellipsis">
     
   
-    External DNS Proxy
-  
+  External DNS Proxy
 
     
   </span>
@@ -1888,18 +1868,19 @@
     </li>
   
 
+                
               
-            
-          </ul>
-        </nav>
+            </ul>
+          </nav>
+        
       
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
     
@@ -1951,8 +1932,7 @@
   <span class="md-ellipsis">
     
   
-    Community
-  
+  Community
 
     
   </span>
@@ -1962,19 +1942,19 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_12_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_1_12">
-            <span class="md-nav__icon md-icon"></span>
-            
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_12_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_1_12">
+              <span class="md-nav__icon md-icon"></span>
+              
   
-    Community
-  
+  Community
 
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
               
                 
+                  
   
   
     
@@ -1983,7 +1963,9 @@
   
     <li class="md-nav__item md-nav__item--active">
       
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+        <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
       
       
         
@@ -1996,8 +1978,7 @@
   <span class="md-ellipsis">
     
   
-    Contributing
-  
+  Contributing
 
     
   </span>
@@ -2007,15 +1988,14 @@
           <span class="md-nav__icon md-icon"></span>
         </label>
       
-      <a href="./" class="md-nav__link md-nav__link--active">
+      <a href="././" class="md-nav__link md-nav__link--active">
         
   
   
   <span class="md-ellipsis">
     
   
-    Contributing
-  
+  Contributing
 
     
   </span>
@@ -2026,7 +2006,8 @@
       
         
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
   
   
   
@@ -2035,16 +2016,16 @@
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
-      Table of contents
+      On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
   <a href="#getting-started" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Getting started
-      
+      </span>
     </span>
   </a>
   
@@ -2053,9 +2034,9 @@
         <li class="md-nav__item">
   <a href="#getting-help" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Getting help
-      
+      </span>
     </span>
   </a>
   
@@ -2064,9 +2045,9 @@
         <li class="md-nav__item">
   <a href="#reporting-issues" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Reporting issues
-      
+      </span>
     </span>
   </a>
   
@@ -2075,9 +2056,9 @@
         <li class="md-nav__item">
   <a href="#escalating-to-the-cra-steward" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Escalating to the CRA steward
-      
+      </span>
     </span>
   </a>
   
@@ -2086,9 +2067,9 @@
         <li class="md-nav__item">
   <a href="#contribution-flow" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Contribution flow
-      
+      </span>
     </span>
   </a>
   
@@ -2097,9 +2078,9 @@
         <li class="md-nav__item">
   <a href="#building-from-source" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Building from source
-      
+      </span>
     </span>
   </a>
   
@@ -2108,9 +2089,9 @@
         <li class="md-nav__item">
   <a href="#local-setup" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Local setup
-      
+      </span>
     </span>
   </a>
   
@@ -2120,9 +2101,9 @@
           <li class="md-nav__item">
   <a href="#deploy-k8gb-locally" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Deploy k8gb locally
-      
+      </span>
     </span>
   </a>
   
@@ -2131,9 +2112,9 @@
           <li class="md-nav__item">
   <a href="#upgrade-k8gb-to-local-candidate" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Upgrade k8gb to local candidate
-      
+      </span>
     </span>
   </a>
   
@@ -2147,9 +2128,9 @@
         <li class="md-nav__item">
   <a href="#overriding-dev-environment-settings" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Overriding dev environment settings
-      
+      </span>
     </span>
   </a>
   
@@ -2158,9 +2139,9 @@
         <li class="md-nav__item">
   <a href="#testing" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Testing
-      
+      </span>
     </span>
   </a>
   
@@ -2170,9 +2151,9 @@
           <li class="md-nav__item">
   <a href="#unit-testing" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Unit testing
-      
+      </span>
     </span>
   </a>
   
@@ -2181,9 +2162,9 @@
           <li class="md-nav__item">
   <a href="#testing-against-real-k8s-clusters" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Testing against real k8s clusters
-      
+      </span>
     </span>
   </a>
   
@@ -2197,9 +2178,9 @@
         <li class="md-nav__item">
   <a href="#debugging" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Debugging
-      
+      </span>
     </span>
   </a>
   
@@ -2208,9 +2189,9 @@
         <li class="md-nav__item">
   <a href="#metrics" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Metrics
-      
+      </span>
     </span>
   </a>
   
@@ -2219,9 +2200,9 @@
         <li class="md-nav__item">
   <a href="#code-style" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Code style
-      
+      </span>
     </span>
   </a>
   
@@ -2231,9 +2212,9 @@
           <li class="md-nav__item">
   <a href="#logging" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Logging
-      
+      </span>
     </span>
   </a>
   
@@ -2242,9 +2223,9 @@
           <li class="md-nav__item">
   <a href="#error-handling" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Error handling
-      
+      </span>
     </span>
   </a>
   
@@ -2258,9 +2239,9 @@
         <li class="md-nav__item">
   <a href="#commit-and-pull-request-message" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Commit and Pull Request message
-      
+      </span>
     </span>
   </a>
   
@@ -2270,9 +2251,9 @@
           <li class="md-nav__item">
   <a href="#signature" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Signature
-      
+      </span>
     </span>
   </a>
   
@@ -2281,9 +2262,9 @@
           <li class="md-nav__item">
   <a href="#changelog" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Changelog
-      
+      </span>
     </span>
   </a>
   
@@ -2297,62 +2278,23 @@
         <li class="md-nav__item">
   <a href="#documentation" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Documentation
-      
+      </span>
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#k8gbio-website" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        k8gb.io website
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="k8gb.io website">
+    <nav class="md-nav" aria-label="Documentation">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#local-website-authoring-and-testing" class="md-nav__link">
+  <a href="#theme-and-layout" class="md-nav__link">
     <span class="md-ellipsis">
-      
-        Local website authoring and testing
-      
+      <span class="md-typeset">
+        Theme and layout
+      </span>
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Local website authoring and testing">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#using-custom-ssl-ca-certificate" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Using custom SSL CA certificate
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#env-support" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        .env support
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -2364,9 +2306,9 @@
         <li class="md-nav__item">
   <a href="#end-to-end-demo-helper" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         End-to-end demo helper
-      
+      </span>
     </span>
   </a>
   
@@ -2375,9 +2317,9 @@
         <li class="md-nav__item">
   <a href="#release-process" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Release process
-      
+      </span>
     </span>
   </a>
   
@@ -2387,9 +2329,9 @@
           <li class="md-nav__item">
   <a href="#signed-releases" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Signed releases
-      
+      </span>
     </span>
   </a>
   
@@ -2399,9 +2341,9 @@
           <li class="md-nav__item">
   <a href="#slsa-provenance" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         SLSA Provenance
-      
+      </span>
     </span>
   </a>
   
@@ -2410,9 +2352,9 @@
           <li class="md-nav__item">
   <a href="#artifact-signing" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Artifact Signing
-      
+      </span>
     </span>
   </a>
   
@@ -2421,9 +2363,9 @@
           <li class="md-nav__item">
   <a href="#container-image-signatures" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Container Image Signatures
-      
+      </span>
     </span>
   </a>
   
@@ -2432,9 +2374,9 @@
           <li class="md-nav__item">
   <a href="#verification-instructions" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Verification Instructions
-      
+      </span>
     </span>
   </a>
   
@@ -2448,9 +2390,9 @@
           <li class="md-nav__item">
   <a href="#helm-chart-verification" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Helm Chart Verification
-      
+      </span>
     </span>
   </a>
   
@@ -2460,9 +2402,9 @@
           <li class="md-nav__item">
   <a href="#prerequisites" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Prerequisites
-      
+      </span>
     </span>
   </a>
   
@@ -2471,9 +2413,9 @@
           <li class="md-nav__item">
   <a href="#verifying-helm-charts" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Verifying Helm Charts
-      
+      </span>
     </span>
   </a>
   
@@ -2482,9 +2424,9 @@
           <li class="md-nav__item">
   <a href="#understanding-the-verification" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Understanding the Verification
-      
+      </span>
     </span>
   </a>
   
@@ -2493,9 +2435,9 @@
           <li class="md-nav__item">
   <a href="#troubleshooting-verification" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Troubleshooting Verification
-      
+      </span>
     </span>
   </a>
   
@@ -2509,9 +2451,9 @@
           <li class="md-nav__item">
   <a href="#software-bill-of-materials" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Software bill of materials
-      
+      </span>
     </span>
   </a>
   
@@ -2529,10 +2471,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -2545,8 +2487,7 @@
   <span class="md-ellipsis">
     
   
-    Contributor Ladder
-  
+  Contributor Ladder
 
     
   </span>
@@ -2557,10 +2498,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -2573,8 +2514,7 @@
   <span class="md-ellipsis">
     
   
-    Members
-  
+  Members
 
     
   </span>
@@ -2585,10 +2525,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -2601,8 +2541,7 @@
   <span class="md-ellipsis">
     
   
-    AI Contribution Policy
-  
+  AI Contribution Policy
 
     
   </span>
@@ -2613,10 +2552,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -2629,8 +2568,7 @@
   <span class="md-ellipsis">
     
   
-    Governance
-  
+  Governance
 
     
   </span>
@@ -2641,10 +2579,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -2657,8 +2595,7 @@
   <span class="md-ellipsis">
     
   
-    Code of Conduct
-  
+  Code of Conduct
 
     
   </span>
@@ -2669,10 +2606,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -2685,8 +2622,7 @@
   <span class="md-ellipsis">
     
   
-    Security
-  
+  Security
 
     
   </span>
@@ -2697,10 +2633,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -2713,8 +2649,7 @@
   <span class="md-ellipsis">
     
   
-    Adopters
-  
+  Adopters
 
     
   </span>
@@ -2725,18 +2660,20 @@
     </li>
   
 
+                
               
-            
-          </ul>
-        </nav>
+            </ul>
+          </nav>
+        
       
     </li>
   
 
+                
               
-            
-          </ul>
-        </nav>
+            </ul>
+          </nav>
+        
       
     </li>
   
@@ -2787,8 +2724,7 @@
   <span class="md-ellipsis">
     
   
-    Blog
-  
+  Blog
 
     
   </span>
@@ -2804,21 +2740,21 @@
             
           </div>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Blog
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
               
-            
+  
+  Blog
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
               
                 
+              
+                
+                  
   
   
   
@@ -2859,8 +2795,7 @@
   <span class="md-ellipsis">
     
   
-    Archive
-  
+  Archive
 
     
   </span>
@@ -2870,23 +2805,21 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_2">
-            <span class="md-nav__icon md-icon"></span>
-            
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_2">
+              <span class="md-nav__icon md-icon"></span>
+              
   
-    Archive
-  
+  Archive
 
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
               
                 
+                  
   
   
-  
-    
   
   
     <li class="md-nav__item">
@@ -2897,8 +2830,7 @@
   <span class="md-ellipsis">
     
   
-    December 2026
-  
+  December 2026
 
     
   </span>
@@ -2909,14 +2841,12 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
-  
-    
   
   
     <li class="md-nav__item">
@@ -2927,8 +2857,7 @@
   <span class="md-ellipsis">
     
   
-    May 2026
-  
+  May 2026
 
     
   </span>
@@ -2939,14 +2868,12 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
-  
-    
   
   
     <li class="md-nav__item">
@@ -2957,8 +2884,7 @@
   <span class="md-ellipsis">
     
   
-    March 2026
-  
+  March 2026
 
     
   </span>
@@ -2969,14 +2895,12 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
-  
-    
   
   
     <li class="md-nav__item">
@@ -2987,8 +2911,7 @@
   <span class="md-ellipsis">
     
   
-    December 2025
-  
+  December 2025
 
     
   </span>
@@ -2999,18 +2922,19 @@
     </li>
   
 
+                
               
-            
-          </ul>
-        </nav>
+            </ul>
+          </nav>
+        
       
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -3053,8 +2977,7 @@
   <span class="md-ellipsis">
     
   
-    Categories
-  
+  Categories
 
     
   </span>
@@ -3064,23 +2987,21 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_3">
-            <span class="md-nav__icon md-icon"></span>
-            
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_3">
+              <span class="md-nav__icon md-icon"></span>
+              
   
-    Categories
-  
+  Categories
 
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
               
                 
+                  
   
   
-  
-    
   
   
     <li class="md-nav__item">
@@ -3091,8 +3012,7 @@
   <span class="md-ellipsis">
     
   
-    Community
-  
+  Community
 
     
   </span>
@@ -3103,14 +3023,12 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
-  
-    
   
   
     <li class="md-nav__item">
@@ -3121,8 +3039,7 @@
   <span class="md-ellipsis">
     
   
-    Integrations
-  
+  Integrations
 
     
   </span>
@@ -3133,14 +3050,12 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
-  
-    
   
   
     <li class="md-nav__item">
@@ -3151,8 +3066,7 @@
   <span class="md-ellipsis">
     
   
-    Releases
-  
+  Releases
 
     
   </span>
@@ -3163,14 +3077,12 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
-  
-    
   
   
     <li class="md-nav__item">
@@ -3181,8 +3093,7 @@
   <span class="md-ellipsis">
     
   
-    Technical Deep Dive
-  
+  Technical Deep Dive
 
     
   </span>
@@ -3193,14 +3104,12 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
-  
-    
   
   
     <li class="md-nav__item">
@@ -3211,8 +3120,7 @@
   <span class="md-ellipsis">
     
   
-    Tutorials
-  
+  Tutorials
 
     
   </span>
@@ -3223,18 +3131,19 @@
     </li>
   
 
+                
               
-            
-          </ul>
-        </nav>
+            </ul>
+          </nav>
+        
       
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -3273,8 +3182,7 @@
   <span class="md-ellipsis">
     
   
-    Authors
-  
+  Authors
 
     
   </span>
@@ -3284,23 +3192,21 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4">
-            <span class="md-nav__icon md-icon"></span>
-            
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_4">
+              <span class="md-nav__icon md-icon"></span>
+              
   
-    Authors
-  
+  Authors
 
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
               
                 
+                  
   
   
-  
-    
   
   
     <li class="md-nav__item">
@@ -3311,8 +3217,7 @@
   <span class="md-ellipsis">
     
   
-    Bradley Andersen
-  
+  Bradley Andersen
 
     
   </span>
@@ -3323,14 +3228,12 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
-  
-    
   
   
     <li class="md-nav__item">
@@ -3341,8 +3244,7 @@
   <span class="md-ellipsis">
     
   
-    Farhan Ahmed
-  
+  Farhan Ahmed
 
     
   </span>
@@ -3353,14 +3255,12 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
-  
-    
   
   
     <li class="md-nav__item">
@@ -3371,8 +3271,7 @@
   <span class="md-ellipsis">
     
   
-    Yury Tsarev
-  
+  Yury Tsarev
 
     
   </span>
@@ -3383,18 +3282,20 @@
     </li>
   
 
+                
               
-            
-          </ul>
-        </nav>
+            </ul>
+          </nav>
+        
       
     </li>
   
 
+                
               
-            
-          </ul>
-        </nav>
+            </ul>
+          </nav>
+        
       
     </li>
   
@@ -3410,10 +3311,12 @@
               
               <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
                 <div class="md-sidebar__scrollwrap">
+                  
                   <div class="md-sidebar__inner">
                     
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
   
   
   
@@ -3422,16 +3325,16 @@
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
-      Table of contents
+      On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
   <a href="#getting-started" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Getting started
-      
+      </span>
     </span>
   </a>
   
@@ -3440,9 +3343,9 @@
         <li class="md-nav__item">
   <a href="#getting-help" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Getting help
-      
+      </span>
     </span>
   </a>
   
@@ -3451,9 +3354,9 @@
         <li class="md-nav__item">
   <a href="#reporting-issues" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Reporting issues
-      
+      </span>
     </span>
   </a>
   
@@ -3462,9 +3365,9 @@
         <li class="md-nav__item">
   <a href="#escalating-to-the-cra-steward" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Escalating to the CRA steward
-      
+      </span>
     </span>
   </a>
   
@@ -3473,9 +3376,9 @@
         <li class="md-nav__item">
   <a href="#contribution-flow" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Contribution flow
-      
+      </span>
     </span>
   </a>
   
@@ -3484,9 +3387,9 @@
         <li class="md-nav__item">
   <a href="#building-from-source" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Building from source
-      
+      </span>
     </span>
   </a>
   
@@ -3495,9 +3398,9 @@
         <li class="md-nav__item">
   <a href="#local-setup" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Local setup
-      
+      </span>
     </span>
   </a>
   
@@ -3507,9 +3410,9 @@
           <li class="md-nav__item">
   <a href="#deploy-k8gb-locally" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Deploy k8gb locally
-      
+      </span>
     </span>
   </a>
   
@@ -3518,9 +3421,9 @@
           <li class="md-nav__item">
   <a href="#upgrade-k8gb-to-local-candidate" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Upgrade k8gb to local candidate
-      
+      </span>
     </span>
   </a>
   
@@ -3534,9 +3437,9 @@
         <li class="md-nav__item">
   <a href="#overriding-dev-environment-settings" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Overriding dev environment settings
-      
+      </span>
     </span>
   </a>
   
@@ -3545,9 +3448,9 @@
         <li class="md-nav__item">
   <a href="#testing" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Testing
-      
+      </span>
     </span>
   </a>
   
@@ -3557,9 +3460,9 @@
           <li class="md-nav__item">
   <a href="#unit-testing" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Unit testing
-      
+      </span>
     </span>
   </a>
   
@@ -3568,9 +3471,9 @@
           <li class="md-nav__item">
   <a href="#testing-against-real-k8s-clusters" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Testing against real k8s clusters
-      
+      </span>
     </span>
   </a>
   
@@ -3584,9 +3487,9 @@
         <li class="md-nav__item">
   <a href="#debugging" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Debugging
-      
+      </span>
     </span>
   </a>
   
@@ -3595,9 +3498,9 @@
         <li class="md-nav__item">
   <a href="#metrics" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Metrics
-      
+      </span>
     </span>
   </a>
   
@@ -3606,9 +3509,9 @@
         <li class="md-nav__item">
   <a href="#code-style" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Code style
-      
+      </span>
     </span>
   </a>
   
@@ -3618,9 +3521,9 @@
           <li class="md-nav__item">
   <a href="#logging" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Logging
-      
+      </span>
     </span>
   </a>
   
@@ -3629,9 +3532,9 @@
           <li class="md-nav__item">
   <a href="#error-handling" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Error handling
-      
+      </span>
     </span>
   </a>
   
@@ -3645,9 +3548,9 @@
         <li class="md-nav__item">
   <a href="#commit-and-pull-request-message" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Commit and Pull Request message
-      
+      </span>
     </span>
   </a>
   
@@ -3657,9 +3560,9 @@
           <li class="md-nav__item">
   <a href="#signature" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Signature
-      
+      </span>
     </span>
   </a>
   
@@ -3668,9 +3571,9 @@
           <li class="md-nav__item">
   <a href="#changelog" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Changelog
-      
+      </span>
     </span>
   </a>
   
@@ -3684,62 +3587,23 @@
         <li class="md-nav__item">
   <a href="#documentation" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Documentation
-      
+      </span>
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#k8gbio-website" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        k8gb.io website
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="k8gb.io website">
+    <nav class="md-nav" aria-label="Documentation">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#local-website-authoring-and-testing" class="md-nav__link">
+  <a href="#theme-and-layout" class="md-nav__link">
     <span class="md-ellipsis">
-      
-        Local website authoring and testing
-      
+      <span class="md-typeset">
+        Theme and layout
+      </span>
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Local website authoring and testing">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#using-custom-ssl-ca-certificate" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Using custom SSL CA certificate
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#env-support" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        .env support
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -3751,9 +3615,9 @@
         <li class="md-nav__item">
   <a href="#end-to-end-demo-helper" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         End-to-end demo helper
-      
+      </span>
     </span>
   </a>
   
@@ -3762,9 +3626,9 @@
         <li class="md-nav__item">
   <a href="#release-process" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Release process
-      
+      </span>
     </span>
   </a>
   
@@ -3774,9 +3638,9 @@
           <li class="md-nav__item">
   <a href="#signed-releases" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Signed releases
-      
+      </span>
     </span>
   </a>
   
@@ -3786,9 +3650,9 @@
           <li class="md-nav__item">
   <a href="#slsa-provenance" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         SLSA Provenance
-      
+      </span>
     </span>
   </a>
   
@@ -3797,9 +3661,9 @@
           <li class="md-nav__item">
   <a href="#artifact-signing" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Artifact Signing
-      
+      </span>
     </span>
   </a>
   
@@ -3808,9 +3672,9 @@
           <li class="md-nav__item">
   <a href="#container-image-signatures" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Container Image Signatures
-      
+      </span>
     </span>
   </a>
   
@@ -3819,9 +3683,9 @@
           <li class="md-nav__item">
   <a href="#verification-instructions" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Verification Instructions
-      
+      </span>
     </span>
   </a>
   
@@ -3835,9 +3699,9 @@
           <li class="md-nav__item">
   <a href="#helm-chart-verification" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Helm Chart Verification
-      
+      </span>
     </span>
   </a>
   
@@ -3847,9 +3711,9 @@
           <li class="md-nav__item">
   <a href="#prerequisites" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Prerequisites
-      
+      </span>
     </span>
   </a>
   
@@ -3858,9 +3722,9 @@
           <li class="md-nav__item">
   <a href="#verifying-helm-charts" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Verifying Helm Charts
-      
+      </span>
     </span>
   </a>
   
@@ -3869,9 +3733,9 @@
           <li class="md-nav__item">
   <a href="#understanding-the-verification" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Understanding the Verification
-      
+      </span>
     </span>
   </a>
   
@@ -3880,9 +3744,9 @@
           <li class="md-nav__item">
   <a href="#troubleshooting-verification" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Troubleshooting Verification
-      
+      </span>
     </span>
   </a>
   
@@ -3896,9 +3760,9 @@
           <li class="md-nav__item">
   <a href="#software-bill-of-materials" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Software bill of materials
-      
+      </span>
     </span>
   </a>
   
@@ -3921,14 +3785,17 @@
             <div class="md-content" data-md-component="content">
               
               <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
                 
                   
-
 
   
     <a href="https://github.com/k8gb-io/k8gb/edit/master/docs/CONTRIBUTING.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
     </a>
   
   
@@ -3959,12 +3826,7 @@
 <li><a href="#signature">Signature</a></li>
 <li><a href="#changelog">Changelog</a></li>
 <li><a href="#documentation">Documentation</a></li>
-<li><a href="#k8gbio-website">k8gb.io website</a></li>
-<li><a href="#local-website-authoring-and-testing">Local website authoring and testing</a><ul>
-<li><a href="#using-custom-ssl-ca-certificate">Using custom SSL CA certificate</a></li>
-<li><a href="#env-support">.env support</a></li>
-</ul>
-</li>
+<li><a href="#theme-and-layout">Theme and layout</a></li>
 <li><a href="#end-to-end-demo-helper">End-to-end demo helper</a></li>
 <li><a href="#release-process">Release process</a></li>
 <li><a href="#signed-releases">Signed releases</a></li>
@@ -4180,84 +4042,66 @@ Use dedicated <a href="https://docs.github.com/en/github/managing-your-work-on-g
 Pull requests should also use the appropriate project labels ("bug", "enhancement", "wontfix", etc.) so generated release notes are categorized correctly.</p>
 <h2 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">&para;</a></h2>
 <p>If a contribution changes existing APIs or the user interface, include enough documentation to explain the new or updated feature.</p>
-<p>k8gb.io is built from this repository with MkDocs (<code>mkdocs.yml</code>). The same
-markdown is also read on GitHub, so link style depends on where the file lives:</p>
+<p>k8gb.io is built from this repository with <a href="https://zensical.org">Zensical</a>, which
+reads <code>mkdocs.yml</code>. The same markdown is also read on GitHub, so link style depends
+on where the file lives:</p>
 <ul>
 <li><strong>Repository-root files</strong> (<code>README.md</code>, <code>CONTRIBUTING.md</code>): use <code>docs/&lt;page&gt;.md</code>
-  so GitHub resolves the path. <code>docs/link_fixer.py</code> rewrites those hrefs when
-  MkDocs builds the site.</li>
+  so GitHub resolves the path. <code>hack/docs_build.py prepare</code> rewrites those links
+  before each build, and <code>hack/docs_build.py restore</code> puts the files back.</li>
 <li><strong>Files under <code>docs/</code></strong>: use same-tree relative links (<code>local.md</code>, <code>../metrics.md</code>).</li>
 <li><strong>Targets outside <code>docs/</code></strong> (for example <code>adr/</code>): use a GitHub blob or tree URL.</li>
-<li><strong>Symlinked nav pages</strong>: keep paths correct for the real file; <code>link_fixer.py</code>
-  rewrites them for the MkDocs path (see <code>docs/crossplane_globalapp.md</code>).</li>
+<li><strong>Symlinked nav pages</strong>: keep paths correct for the real file; <code>hack/docs_build.py</code>
+  rewrites them for the site path (see <code>docs/crossplane_globalapp.md</code>).</li>
 </ul>
-<p><code>mkdocs build --strict</code> fails the build if a markdown link does not resolve
-inside the docs tree.</p>
-<p>Markdown under <code>docs/</code> is published via MkDocs (see <code>mkdocs.yml</code>). Before opening a docs PR, run the same checks CI runs:</p>
+<p>When adding a documentation page, list it in both <code>nav</code> and the <code>llmstxt</code> plugin's
+<code>sections</code> in <code>mkdocs.yml</code>. Check both lists manually. The strict build checks
+relative links and anchors but does not check for pages missing from navigation.</p>
+<p>Before opening a docs PR, run the same checks CI runs:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Install once: https://lychee.cli.rs (or `brew install lychee`)</span>
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>make<span class="w"> </span>docs-linkcheck
 <a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Requires MkDocs + plugins used by .github/workflows/gh-pages.yaml</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>make<span class="w"> </span>docs-build-strict
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Install once (Python 3.11+): pip install -r hack/docs-requirements.txt</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>make<span class="w"> </span>docs-test<span class="w"> </span>docs-build-strict
 </code></pre></div>
-<p><code>docs-linkcheck</code> uses <a href="https://github.com/lycheeverse/lychee">lychee</a> with <code>lychee.toml</code>. <code>docs-build-strict</code> runs <code>mkdocs build --strict</code> so nav orphans and missing relative links fail locally.</p>
-<h2 id="k8gbio-website">k8gb.io website<a class="headerlink" href="#k8gbio-website" title="Permanent link">&para;</a></h2>
-<p>k8gb.io website is a Jekyll-based static website generated from project markdown documentation and hosted by GitHub Pages.
-<code>gh-pages</code> branch contains the website source, including configuration, website layout, and styling.
-Markdown documents are automatically populated to <code>gh-pages</code> from the main branch and should be authored there.
-Changes to the k8gb.io website layout and styling should be checked out from the <code>gh-pages</code> branch and  PRs should be created against <code>gh-pages</code>.</p>
-<h3 id="local-website-authoring-and-testing">Local website authoring and testing<a class="headerlink" href="#local-website-authoring-and-testing" title="Permanent link">&para;</a></h3>
-<p>These instructions will help you to set up and use local website authoring and testing environment:</p>
+<p><code>docs-linkcheck</code> uses <a href="https://github.com/lycheeverse/lychee">lychee</a> with
+<code>lychee.toml</code>. <code>docs-test</code> runs the docs helper tests. <code>docs-build-strict</code> runs
+<code>zensical build --strict</code> and checks the generated homepage and <code>llms.txt</code> files.</p>
+<p>To preview the site while you edit, run <code>make docs-serve</code> and open http://localhost:8000.
+While it runs, <code>README.md</code>, <code>CONTRIBUTING.md</code> and the crossplane example README carry
+the rewritten links. Stop it with Ctrl+C before you commit: that puts the links back
+and keeps your edits, and it names any edited line whose links you should check.</p>
+<h3 id="theme-and-layout">Theme and layout<a class="headerlink" href="#theme-and-layout" title="Permanent link">&para;</a></h3>
+<p>The site uses Zensical's <code>classic</code> variant, which keeps the Material for MkDocs look.</p>
 <ul>
-<li>Check-out the <a href="https://github.com/k8gb-io/k8gb/tree/gh-pages"><code>gh-pages</code></a> branch</li>
-<li>Create dedicated <a href="https://github.com/settings/tokens/new">GitHub Personal Access Token</a> with <code>public_repo</code> permission and assign it to the <code>JEKYLL_GITHUB_TOKEN</code> environment variable:</li>
+<li>Variant, colors, fonts and features: <code>theme</code> in <code>mkdocs.yml</code></li>
+<li>Template overrides (header, homepage star banner): <code>overrides/</code></li>
+<li>Extra styles: <code>docs/stylesheets/extra.css</code></li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">JEKYLL_GITHUB_TOKEN</span><span class="o">=</span>&lt;your-github-token&gt;
-</code></pre></div>
-<ul>
-<li>Run <code>make</code> and serve the local copy of the k8gb.io website.</li>
-</ul>
-<p><em>The target utilizes the <code>jekyll/jekyll</code> docker container to avoid local environment pollution from Jekyll gem dependencies.</em></p>
-<ul>
-<li>Open the <code>http://localhost:4000/</code> page in your browser.</li>
-<li>Website will get automatically rebuilt and refreshed in the browser to accommodate the related code changes.</li>
-</ul>
-<h4 id="using-custom-ssl-ca-certificate">Using custom SSL CA certificate<a class="headerlink" href="#using-custom-ssl-ca-certificate" title="Permanent link">&para;</a></h4>
-<p>When the dev environment is behind a proxy, it might be required to use a custom SSL CA certificate,
-otherwise, Jekyll is not able to update its plugins and dependencies.
-Local website authoring target automatically detects and wires the SSL certificate to its docker container from the path provided by the <code>CUSTOM_CERT_PATH</code> environment variable:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CUSTOM_CERT_PATH</span><span class="o">=</span>/path/to/custom/certificate.pem
-</code></pre></div>
-<blockquote>
-<p>NOTE: Certificate should be in a PEM format</p>
-</blockquote>
-<h4 id="env-support">.env support<a class="headerlink" href="#env-support" title="Permanent link">&para;</a></h4>
-<p>Environment variables can be stored in a local <code>.env</code> file in the project's root to retain their persistency between the authoring sessions:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>JEKYLL_GITHUB_TOKEN=&lt;your-github-token&gt;
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>CUSTOM_CERT_PATH=&lt;your-custom-ssl-certificate&gt;
-</code></pre></div>
+<p>Zensical's <a href="https://zensical.org/docs/customization/">customization docs</a> list the
+template blocks and CSS variables you can override.</p>
 <h2 id="end-to-end-demo-helper">End-to-end demo helper<a class="headerlink" href="#end-to-end-demo-helper" title="Permanent link">&para;</a></h2>
 <p>The demo helper is designed to work with <code>podinfo</code> that was deployed by</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>make<span class="w"> </span>deploy-test-apps
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>make<span class="w"> </span>deploy-test-apps
 </code></pre></div>
 <p>It will configure <code>podinfo</code> to expose geotag as part of an HTTP response.</p>
 <p>To test and/or demonstrate continuous query to GSLB enabled endpoint execute</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>make<span class="w"> </span>demo<span class="w"> </span><span class="nv">DEMO_URL</span><span class="o">=</span>https://failover.cloud.example.com
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>make<span class="w"> </span>demo<span class="w"> </span><span class="nv">DEMO_URL</span><span class="o">=</span>https://failover.cloud.example.com
 </code></pre></div>
 <p>The happy path will look like:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="o">[</span>Thu<span class="w"> </span>May<span class="w"> </span><span class="m">27</span><span class="w"> </span><span class="m">15</span>:35:26<span class="w"> </span>UTC<span class="w"> </span><span class="m">2021</span><span class="o">]</span><span class="w"> </span>...
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="m">200</span><span class="w">  </span><span class="s2">"message"</span>:<span class="w"> </span><span class="s2">"eu-west-1"</span>,
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="o">[</span>Thu<span class="w"> </span>May<span class="w"> </span><span class="m">27</span><span class="w"> </span><span class="m">15</span>:35:31<span class="w"> </span>UTC<span class="w"> </span><span class="m">2021</span><span class="o">]</span><span class="w"> </span>...
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="m">200</span>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="w">  </span><span class="s2">"message"</span>:<span class="w"> </span><span class="s2">"eu-west-1"</span>,
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="o">[</span>Thu<span class="w"> </span>May<span class="w"> </span><span class="m">27</span><span class="w"> </span><span class="m">15</span>:35:36<span class="w"> </span>UTC<span class="w"> </span><span class="m">2021</span><span class="o">]</span><span class="w"> </span>...
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="o">[</span>Thu<span class="w"> </span>May<span class="w"> </span><span class="m">27</span><span class="w"> </span><span class="m">15</span>:35:26<span class="w"> </span>UTC<span class="w"> </span><span class="m">2021</span><span class="o">]</span><span class="w"> </span>...
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="m">200</span><span class="w">  </span><span class="s2">"message"</span>:<span class="w"> </span><span class="s2">"eu-west-1"</span>,
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="o">[</span>Thu<span class="w"> </span>May<span class="w"> </span><span class="m">27</span><span class="w"> </span><span class="m">15</span>:35:31<span class="w"> </span>UTC<span class="w"> </span><span class="m">2021</span><span class="o">]</span><span class="w"> </span>...
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="m">200</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="w">  </span><span class="s2">"message"</span>:<span class="w"> </span><span class="s2">"eu-west-1"</span>,
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="o">[</span>Thu<span class="w"> </span>May<span class="w"> </span><span class="m">27</span><span class="w"> </span><span class="m">15</span>:35:36<span class="w"> </span>UTC<span class="w"> </span><span class="m">2021</span><span class="o">]</span><span class="w"> </span>...
 </code></pre></div>
 <p>The sources for demo helper images can be found <a href="https://github.com/k8gb-io/k8gb/tree/master/deploy/test-apps/curldemo/">here</a></p>
 <p>To enable verbose debug output declare <code>DEMO_DEBUG=1</code> like
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>make<span class="w"> </span>demo<span class="w"> </span><span class="nv">DEMO_URL</span><span class="o">=</span>https://failover.cloud.example.com<span class="w"> </span><span class="nv">DEMO_DEBUG</span><span class="o">=</span><span class="m">1</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>make<span class="w"> </span>demo<span class="w"> </span><span class="nv">DEMO_URL</span><span class="o">=</span>https://failover.cloud.example.com<span class="w"> </span><span class="nv">DEMO_DEBUG</span><span class="o">=</span><span class="m">1</span>
 </code></pre></div></p>
 <h2 id="release-process">Release process<a class="headerlink" href="#release-process" title="Permanent link">&para;</a></h2>
 <ul>
@@ -4265,7 +4109,7 @@ Local website authoring target automatically detects and wires the SSL certifica
 commit message starts with <code>RELEASE:</code>.</li>
 <li>In addition, bump the version in <code>chart/k8gb/README.md</code> to reflect correct version tags in artifacthub after
 release, e.g.
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>chart/k8gb/README.md:![Version: v0.13.0](https://img.shields.io/badge/Version-v0.13.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.13.0](https://img.shields.io/badge/AppVersion-v0.13.0-informational?style=flat-square)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>chart/k8gb/README.md:![Version: v0.13.0](https://img.shields.io/badge/Version-v0.13.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.13.0](https://img.shields.io/badge/AppVersion-v0.13.0-informational?style=flat-square)
 </code></pre></div></li>
 <li>Ensure <code>stable</code> become <code>next</code>. Update <code>deploy/helm/stable.yaml</code> with <code>deploy/helm/next.yaml</code>.</li>
 <li>Merge the Pull Request after the review approval (make sure the squash or rebase is used, merge commit will not trigger the release pipeline)</li>
@@ -4304,9 +4148,9 @@ compliant with the <a href="https://in-toto.io/Statement/v0.1">in-toto Attestati
 - <strong>Public key</strong>: Available in <a href="https://github.com/k8gb-io/k8gb/blob/master/cosign.pub"><code>cosign.pub</code></a> file
 - <strong>Passphrase</strong>: Stored as repository secret (<code>COSIGN_PASSWORD</code>)</p>
 <p>To regenerate signing keys:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>cosign<span class="w"> </span>generate-key-pair
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="c1"># Update COSIGN_{PRIVATE,PUBLIC}_KEY &amp; COSIGN_PASSWORD secrets</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="c1"># Update ./cosign.pub file content</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>cosign<span class="w"> </span>generate-key-pair
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="c1"># Update COSIGN_{PRIVATE,PUBLIC}_KEY &amp; COSIGN_PASSWORD secrets</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="c1"># Update ./cosign.pub file content</span>
 </code></pre></div></p>
 <h4 id="container-image-signatures">Container Image Signatures<a class="headerlink" href="#container-image-signatures" title="Permanent link">&para;</a></h4>
 <p>All container images are signed with <code>cosign</code> and signatures are pushed to registries:
@@ -4316,58 +4160,58 @@ compliant with the <a href="https://in-toto.io/Statement/v0.1">in-toto Attestati
 <h4 id="verification-instructions">Verification Instructions<a class="headerlink" href="#verification-instructions" title="Permanent link">&para;</a></h4>
 <p>To verify release artifacts using the new SLSA provenance:</p>
 <p><strong>1. Install slsa-verifier:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># Download from https://github.com/slsa-framework/slsa-verifier/releases</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>wget<span class="w"> </span>https://github.com/slsa-framework/slsa-verifier/releases/latest/download/slsa-verifier-linux-amd64
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>chmod<span class="w"> </span>+x<span class="w"> </span>slsa-verifier-linux-amd64
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Download from https://github.com/slsa-framework/slsa-verifier/releases</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>wget<span class="w"> </span>https://github.com/slsa-framework/slsa-verifier/releases/latest/download/slsa-verifier-linux-amd64
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>chmod<span class="w"> </span>+x<span class="w"> </span>slsa-verifier-linux-amd64
 </code></pre></div></p>
 <p><strong>2. Download artifacts:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Download the binary and provenance from GitHub release</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>wget<span class="w"> </span>https://github.com/k8gb-io/k8gb/releases/download/v0.15.0/k8gb_0.15.0_linux_amd64.tar.gz
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>wget<span class="w"> </span>https://github.com/k8gb-io/k8gb/releases/download/v0.15.0/multiple.intoto.jsonl
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Download the binary and provenance from GitHub release</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>wget<span class="w"> </span>https://github.com/k8gb-io/k8gb/releases/download/v0.15.0/k8gb_0.15.0_linux_amd64.tar.gz
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>wget<span class="w"> </span>https://github.com/k8gb-io/k8gb/releases/download/v0.15.0/multiple.intoto.jsonl
 </code></pre></div></p>
 <p><strong>3. Verify SLSA provenance:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>./slsa-verifier-linux-amd64<span class="w"> </span>verify-artifact<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="w">  </span>--provenance-path<span class="w"> </span>multiple.intoto.jsonl<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="w">  </span>--source-uri<span class="w"> </span>github.com/k8gb-io/k8gb<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="w">  </span>k8gb_0.15.0_linux_amd64.tar.gz
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>./slsa-verifier-linux-amd64<span class="w"> </span>verify-artifact<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="w">  </span>--provenance-path<span class="w"> </span>multiple.intoto.jsonl<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="w">  </span>--source-uri<span class="w"> </span>github.com/k8gb-io/k8gb<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="w">  </span>k8gb_0.15.0_linux_amd64.tar.gz
 </code></pre></div></p>
 <p><strong>4. Verify container images:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="nv">TAG</span><span class="o">=</span>v0.15.0
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="nv">IMG</span><span class="o">=</span>ghcr.io/k8gb-io/k8gb:<span class="si">${</span><span class="nv">TAG</span><span class="si">}</span>
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># GHCR package may be private to org members, authenticate first</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="nv">GH_USER</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>api<span class="w"> </span>user<span class="w"> </span>--jq<span class="w"> </span>.login<span class="k">)</span>
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="nv">GH_TOKEN</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>auth<span class="w"> </span>token<span class="k">)</span>
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GH_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>docker<span class="w"> </span>login<span class="w"> </span>ghcr.io<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GH_USER</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>--password-stdin
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>cosign<span class="w"> </span>login<span class="w"> </span>ghcr.io<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GH_USER</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GH_TOKEN</span><span class="si">}</span><span class="s2">"</span>
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>
-<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="c1"># verify key-based image signature on the image index digest</span>
-<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a><span class="nv">INDEX_DIGEST</span><span class="o">=</span><span class="k">$(</span>docker<span class="w"> </span>buildx<span class="w"> </span>imagetools<span class="w"> </span>inspect<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">IMG</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'/Digest:/ {print $2; exit}'</span><span class="k">)</span>
-<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>
-<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a><span class="c1"># release pipeline currently signs container images with a legacy key-based</span>
-<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a><span class="c1"># cosign flow (v1.12.1). Modern cosign enforces transparency log checks by</span>
-<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a><span class="c1"># default, so use --insecure-ignore-tlog=true for compatibility verification.</span>
-<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a>cosign<span class="w"> </span>verify<span class="w"> </span>--key<span class="w"> </span>cosign.pub<span class="w"> </span>--insecure-ignore-tlog<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="s2">"ghcr.io/k8gb-io/k8gb@</span><span class="si">${</span><span class="nv">INDEX_DIGEST</span><span class="si">}</span><span class="s2">"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="nv">TAG</span><span class="o">=</span>v0.15.0
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="nv">IMG</span><span class="o">=</span>ghcr.io/k8gb-io/k8gb:<span class="si">${</span><span class="nv">TAG</span><span class="si">}</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="c1"># GHCR package may be private to org members, authenticate first</span>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="nv">GH_USER</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>api<span class="w"> </span>user<span class="w"> </span>--jq<span class="w"> </span>.login<span class="k">)</span>
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="nv">GH_TOKEN</span><span class="o">=</span><span class="k">$(</span>gh<span class="w"> </span>auth<span class="w"> </span>token<span class="k">)</span>
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GH_TOKEN</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>docker<span class="w"> </span>login<span class="w"> </span>ghcr.io<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GH_USER</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>--password-stdin
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>cosign<span class="w"> </span>login<span class="w"> </span>ghcr.io<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GH_USER</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">GH_TOKEN</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>
+<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a><span class="c1"># verify key-based image signature on the image index digest</span>
+<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a><span class="nv">INDEX_DIGEST</span><span class="o">=</span><span class="k">$(</span>docker<span class="w"> </span>buildx<span class="w"> </span>imagetools<span class="w"> </span>inspect<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">IMG</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'/Digest:/ {print $2; exit}'</span><span class="k">)</span>
+<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>
+<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a><span class="c1"># release pipeline currently signs container images with a legacy key-based</span>
+<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a><span class="c1"># cosign flow (v1.12.1). Modern cosign enforces transparency log checks by</span>
+<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a><span class="c1"># default, so use --insecure-ignore-tlog=true for compatibility verification.</span>
+<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a>cosign<span class="w"> </span>verify<span class="w"> </span>--key<span class="w"> </span>cosign.pub<span class="w"> </span>--insecure-ignore-tlog<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="s2">"ghcr.io/k8gb-io/k8gb@</span><span class="si">${</span><span class="nv">INDEX_DIGEST</span><span class="si">}</span><span class="s2">"</span>
 </code></pre></div></p>
 <p><strong>5. Verify container provenance:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="nv">TAG</span><span class="o">=</span>v0.15.0
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="nv">IMG</span><span class="o">=</span>ghcr.io/k8gb-io/k8gb:<span class="si">${</span><span class="nv">TAG</span><span class="si">}</span>
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="c1"># keyless SLSA verification requires modern cosign (v2+; tested with v3.0.5)</span>
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>cosign<span class="w"> </span>version
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="nv">SLSA_ID_RE</span><span class="o">=</span><span class="s1">'^https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v.*$'</span>
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a><span class="c1"># verify provenance on platform manifests in the multi-arch image index</span>
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a><span class="k">for</span><span class="w"> </span>D<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>docker<span class="w"> </span>buildx<span class="w"> </span>imagetools<span class="w"> </span>inspect<span class="w"> </span>--raw<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">IMG</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.manifests[] | select(.platform.architecture != "unknown") | .digest'</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a><span class="w">  </span>cosign<span class="w"> </span>verify-attestation<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a><span class="w">    </span>--output<span class="o">=</span>json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a><span class="w">    </span>--type<span class="w"> </span>slsaprovenance<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a><span class="w">    </span>--certificate-oidc-issuer<span class="w"> </span>https://token.actions.githubusercontent.com<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a><span class="w">    </span>--certificate-identity-regexp<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SLSA_ID_RE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a><span class="w">    </span><span class="s2">"ghcr.io/k8gb-io/k8gb@</span><span class="si">${</span><span class="nv">D</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-17" name="__codelineno-25-17" href="#__codelineno-25-17"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.payload | @base64d | fromjson | .predicateType'</span>
-<a id="__codelineno-25-18" name="__codelineno-25-18" href="#__codelineno-25-18"></a><span class="k">done</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="nv">TAG</span><span class="o">=</span>v0.15.0
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="nv">IMG</span><span class="o">=</span>ghcr.io/k8gb-io/k8gb:<span class="si">${</span><span class="nv">TAG</span><span class="si">}</span>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># keyless SLSA verification requires modern cosign (v2+; tested with v3.0.5)</span>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>cosign<span class="w"> </span>version
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="nv">SLSA_ID_RE</span><span class="o">=</span><span class="s1">'^https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v.*$'</span>
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>
+<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a><span class="c1"># verify provenance on platform manifests in the multi-arch image index</span>
+<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a><span class="k">for</span><span class="w"> </span>D<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>docker<span class="w"> </span>buildx<span class="w"> </span>imagetools<span class="w"> </span>inspect<span class="w"> </span>--raw<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">IMG</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.manifests[] | select(.platform.architecture != "unknown") | .digest'</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a><span class="w">  </span>cosign<span class="w"> </span>verify-attestation<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a><span class="w">    </span>--output<span class="o">=</span>json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a><span class="w">    </span>--type<span class="w"> </span>slsaprovenance<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a><span class="w">    </span>--certificate-oidc-issuer<span class="w"> </span>https://token.actions.githubusercontent.com<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a><span class="w">    </span>--certificate-identity-regexp<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SLSA_ID_RE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a><span class="w">    </span><span class="s2">"ghcr.io/k8gb-io/k8gb@</span><span class="si">${</span><span class="nv">D</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-22-17" name="__codelineno-22-17" href="#__codelineno-22-17"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.payload | @base64d | fromjson | .predicateType'</span>
+<a id="__codelineno-22-18" name="__codelineno-22-18" href="#__codelineno-22-18"></a><span class="k">done</span>
 </code></pre></div></p>
 <p>The verification confirms that artifacts were:
 - Built by the official GitHub Actions workflow
@@ -4377,35 +4221,35 @@ compliant with the <a href="https://in-toto.io/Statement/v0.1">in-toto Attestati
 <p>All Helm charts published to the OCI registry are signed using keyless cosign signatures. End users can verify chart authenticity before installation.</p>
 <h4 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h4>
 <p>Install cosign:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Install cosign (choose your platform)</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="c1"># Linux/macOS via Homebrew</span>
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>brew<span class="w"> </span>install<span class="w"> </span>cosign
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a><span class="c1"># Or download binary from GitHub releases</span>
-<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>wget<span class="w"> </span>https://github.com/sigstore/cosign/releases/latest/download/cosign-linux-amd64
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>sudo<span class="w"> </span>mv<span class="w"> </span>cosign-linux-amd64<span class="w"> </span>/usr/local/bin/cosign<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>chmod<span class="w"> </span>+x<span class="w"> </span>cosign-linux-amd64
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>cosign<span class="w"> </span>version
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c1"># Install cosign (choose your platform)</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="c1"># Linux/macOS via Homebrew</span>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>brew<span class="w"> </span>install<span class="w"> </span>cosign
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="c1"># Or download binary from GitHub releases</span>
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>wget<span class="w"> </span>https://github.com/sigstore/cosign/releases/latest/download/cosign-linux-amd64
+<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>sudo<span class="w"> </span>mv<span class="w"> </span>cosign-linux-amd64<span class="w"> </span>/usr/local/bin/cosign<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>chmod<span class="w"> </span>+x<span class="w"> </span>cosign-linux-amd64
+<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>cosign<span class="w"> </span>version
 </code></pre></div></p>
 <h4 id="verifying-helm-charts">Verifying Helm Charts<a class="headerlink" href="#verifying-helm-charts" title="Permanent link">&para;</a></h4>
 <p><strong>1. Verify chart signature before installation:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c1"># Verify specific release version (replace v0.16.0 with desired version)</span>
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="nv">DIGEST</span><span class="o">=</span><span class="k">$(</span>crane<span class="w"> </span>digest<span class="w"> </span>ghcr.io/k8gb-io/charts/k8gb:v0.16.0<span class="k">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>cosign<span class="w"> </span>verify<span class="w"> </span>ghcr.io/k8gb-io/charts/k8gb@<span class="nv">$DIGEST</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="w">  </span>--certificate-identity<span class="w"> </span><span class="s2">"https://github.com/k8gb-io/k8gb/.github/workflows/helm_sign_oci.yaml@refs/heads/master"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="w">  </span>--certificate-oidc-issuer<span class="w"> </span><span class="s2">"https://token.actions.githubusercontent.com"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Verify specific release version (replace v0.16.0 with desired version)</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="nv">DIGEST</span><span class="o">=</span><span class="k">$(</span>crane<span class="w"> </span>digest<span class="w"> </span>ghcr.io/k8gb-io/charts/k8gb:v0.16.0<span class="k">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>cosign<span class="w"> </span>verify<span class="w"> </span>ghcr.io/k8gb-io/charts/k8gb@<span class="nv">$DIGEST</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="w">  </span>--certificate-identity<span class="w"> </span><span class="s2">"https://github.com/k8gb-io/k8gb/.github/workflows/helm_sign_oci.yaml@refs/heads/master"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="w">  </span>--certificate-oidc-issuer<span class="w"> </span><span class="s2">"https://token.actions.githubusercontent.com"</span>
 </code></pre></div></p>
 <p><strong>2. Install verified chart:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1"># After successful verification, install the chart</span>
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>helm<span class="w"> </span>install<span class="w"> </span>k8gb<span class="w"> </span>oci://ghcr.io/k8gb-io/charts/k8gb<span class="w"> </span>--version<span class="w"> </span>v0.16.0
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="c1"># After successful verification, install the chart</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>helm<span class="w"> </span>install<span class="w"> </span>k8gb<span class="w"> </span>oci://ghcr.io/k8gb-io/charts/k8gb<span class="w"> </span>--version<span class="w"> </span>v0.16.0
 </code></pre></div></p>
 <p><strong>3. Verify using digest:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="c1"># Get chart digest</span>
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>helm<span class="w"> </span>show<span class="w"> </span>chart<span class="w"> </span>oci://ghcr.io/k8gb-io/charts/k8gb:v0.16.0
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="c1"># Verify using digest for immutable reference</span>
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>cosign<span class="w"> </span>verify<span class="w"> </span>oci://ghcr.io/k8gb-io/charts/k8gb@sha256:abc123...<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a><span class="w">  </span>--certificate-identity<span class="w"> </span><span class="s2">"https://github.com/k8gb-io/k8gb/.github/workflows/helm_sign_oci.yaml@refs/heads/master"</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a><span class="w">  </span>--certificate-oidc-issuer<span class="w"> </span><span class="s2">"https://token.actions.githubusercontent.com"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Get chart digest</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>helm<span class="w"> </span>show<span class="w"> </span>chart<span class="w"> </span>oci://ghcr.io/k8gb-io/charts/k8gb:v0.16.0
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="c1"># Verify using digest for immutable reference</span>
+<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>cosign<span class="w"> </span>verify<span class="w"> </span>oci://ghcr.io/k8gb-io/charts/k8gb@sha256:abc123...<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a><span class="w">  </span>--certificate-identity<span class="w"> </span><span class="s2">"https://github.com/k8gb-io/k8gb/.github/workflows/helm_sign_oci.yaml@refs/heads/master"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="w">  </span>--certificate-oidc-issuer<span class="w"> </span><span class="s2">"https://token.actions.githubusercontent.com"</span>
 </code></pre></div></p>
 <h4 id="understanding-the-verification">Understanding the Verification<a class="headerlink" href="#understanding-the-verification" title="Permanent link">&para;</a></h4>
 <p>The verification confirms that:
@@ -4431,6 +4275,8 @@ as part of the release. These files follows this naming pattern:
 
 
 
+
+
   
     
   
@@ -4446,7 +4292,7 @@ as part of the release. These files follows this naming pattern:
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 4, 2026 07:23:30 UTC">December 4, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 18, 2026 23:49:33 UTC">December 18, 2026</span>
   </span>
 
     
@@ -4497,7 +4343,7 @@ as part of the release. These files follows this naming pattern:
 </footer>
       
     </div>
-    <div class="md-dialog" data-md-component="dialog">
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
       <div class="md-dialog__inner md-typeset"></div>
     </div>
     
@@ -4505,14 +4351,18 @@ as part of the release. These files follows this naming pattern:
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.expand", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "content.code.copy", "content.action.edit"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","navigation.sections","navigation.indexes","navigation.expand","navigation.top","navigation.tracking","search.highlight","search.share","search.suggest","content.code.copy","content.action.edit"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
     
     
   
-      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
       
     
-  
 
   </body>
 </html>

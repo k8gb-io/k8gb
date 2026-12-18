@@ -1,4 +1,4 @@
-> For AI agents: the complete k8gb documentation index is at <https://www.k8gb.io/latest/llms.txt>.
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
 
 ## Changing CoreDNS service type
 
@@ -6,7 +6,7 @@ Since Kubernetes API doesn't allow to change service type. Helm chart provides d
 
 ## Legacy API migration validation
 
-For manual acceptance checks of legacy GSLB migration (`k8gb.absa.oss` -> `k8gb.io`), including pre-merge and post-merge upgrade validation cases, see [Legacy GSLB Migration Manual Acceptance Tests](https://www.k8gb.io/latest/migration_acceptance/index.md).
+For manual acceptance checks of legacy GSLB migration (`k8gb.absa.oss` -\> `k8gb.io`), including pre-merge and post-merge upgrade validation cases, see [Legacy GSLB Migration Manual Acceptance Tests](<https://www.k8gb.io/latest/migration_acceptance/index.md>).
 
 ## Controlled legacy migration model
 
@@ -22,12 +22,12 @@ To reduce upgrade blast radius, legacy migration is controlled explicitly per le
 
 ### Reconcile decision table
 
-| Legacy labels on object                          | Legacy reconcile mode                             | Migration action          | Expected operator behavior                                      |
-| ------------------------------------------------ | ------------------------------------------------- | ------------------------- | --------------------------------------------------------------- |
-| no migration labels                              | full legacy reconcile                             | none                      | continue normal operation; plan migration                       |
+| Legacy labels on object | Legacy reconcile mode | Migration action | Expected operator behavior |
+| --- | --- | --- | --- |
+| no migration labels | full legacy reconcile | none | continue normal operation; plan migration |
 | `k8gb.io/migration-requested=true`, not migrated | migration transition mode (legacy runtime paused) | execute one-way migration | switch edits to canonical `k8gb.io` object; avoids dual writers |
-| `k8gb.io/migrated-to-k8gb-io=true`               | compatibility/read-only                           | none                      | treat legacy object as compatibility artifact                   |
-| both labels set                                  | compatibility/read-only                           | none                      | optional cleanup of request label                               |
+| `k8gb.io/migrated-to-k8gb-io=true` | compatibility/read-only | none | treat legacy object as compatibility artifact |
+| both labels set | compatibility/read-only | none | optional cleanup of request label |
 
 ## Multi-Service host health policy
 
