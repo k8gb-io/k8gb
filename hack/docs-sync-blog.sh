@@ -53,7 +53,10 @@ site_dir=""
 cleanup() {
   rm -rf "$config_file" "$site_dir"
 }
-trap cleanup EXIT
+
+# Each blog build renders the whole site, including the symlinked pages.
+python3 hack/docs_build.py prepare
+trap 'python3 hack/docs_build.py restore; cleanup' EXIT
 
 echo "Syncing blog posts across all deployed versions..."
 for version in "${versions[@]}"; do
