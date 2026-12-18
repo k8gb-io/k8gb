@@ -601,6 +601,42 @@ func TestConfigurations(t *testing.T) {
 				 CLUSTER_EXPOSED_IPS=2001:db8::1`,
 			expectedError: true,
 		},
+		{
+			name: "valid configuration with CoreDNS gateway",
+			envvars: `CLUSTER_GEO_TAG=us;
+				 DNS_ZONES=example.com:cloud.example.com:300;
+				 EDGE_DNS_SERVERS=local.test;
+				 COREDNS_GATEWAY=gateway-system/k8gb-coredns`,
+			assert: func(t *testing.T, cfg *Config) {
+				assert.Equal(t, "gateway-system/k8gb-coredns", cfg.CoreDNSGateway)
+				assert.Equal(t, "gateway-system", cfg.CoreDNSGatewayRef().Namespace)
+				assert.Equal(t, "k8gb-coredns", cfg.CoreDNSGatewayRef().Name)
+			},
+		},
+		{
+			name: "invalid configuration with CoreDNS gateway missing namespace",
+			envvars: `CLUSTER_GEO_TAG=us;
+				 DNS_ZONES=example.com:cloud.example.com:300;
+				 EDGE_DNS_SERVERS=local.test;
+				 COREDNS_GATEWAY=k8gb-coredns`,
+			expectedError: true,
+		},
+		{
+			name: "invalid configuration with malformed CoreDNS gateway namespace",
+			envvars: `CLUSTER_GEO_TAG=us;
+				 DNS_ZONES=example.com:cloud.example.com:300;
+				 EDGE_DNS_SERVERS=local.test;
+				 COREDNS_GATEWAY=Gateway_System/k8gb-coredns`,
+			expectedError: true,
+		},
+		{
+			name: "invalid configuration with malformed CoreDNS gateway name",
+			envvars: `CLUSTER_GEO_TAG=us;
+				 DNS_ZONES=example.com:cloud.example.com:300;
+				 EDGE_DNS_SERVERS=local.test;
+				 COREDNS_GATEWAY=gateway-system/Invalid_Name`,
+			expectedError: true,
+		},
 	}
 
 	for _, test := range tests {

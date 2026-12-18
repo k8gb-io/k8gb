@@ -44,6 +44,20 @@ k8gb:
   clusterExposedIPs: []
   # - "203.0.113.10"
   # - "203.0.113.11"
+  # Expose CoreDNS through a Gateway API Gateway (see docs/exposing_dns.md).
+  coreDNSGateway:
+    # -- GatewayClass name. When set, deploys a Gateway and UDP/TCP routes for CoreDNS.
+    gatewayClassName: ""
+    # -- Extra labels on the CoreDNS Gateway
+    labels: {}
+    # -- Annotations on the CoreDNS Gateway
+    annotations: {}
+    # -- ( array ) Addresses to request on the CoreDNS Gateway (spec.addresses)
+    addresses: []
+    # - type: IPAddress
+    #   value: "203.0.113.10"
+    # -- Infrastructure settings for the CoreDNS Gateway (spec.infrastructure)
+    infrastructure: {}
   # -- Unique geotag for this K8GB instance. This tag identifies the cluster's location or role (e.g., "eu", "us-east", "dc1" or "primary"). This tag should be present in all clusters’ extGslbClustersGeoTags
   clusterGeoTag: "eu"
   # -- Comma-separated list of geotags for external K8GB clusters. These are arbitrary, user-defined identifiers (e.g., "eu,us" or "dc2,dc3") used for coordination between K8GB instances
@@ -269,4 +283,3 @@ gatewayapi:
 
 # -- Extra CoreDNS server blocks to be added after all k8gb zones. Useful for adding glue records or additional DNS zones for cluster discovery.
 extraServerBlocks: ""
-

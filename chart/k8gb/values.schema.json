@@ -439,6 +439,45 @@
                         "format": "ipv4"
                     }
                 },
+                "coreDNSGateway": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "gatewayClassName": {
+                            "type": "string"
+                        },
+                        "labels": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        },
+                        "annotations": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        },
+                        "addresses": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                    "type": {
+                                        "type": "string"
+                                    },
+                                    "value": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        },
+                        "infrastructure": {
+                            "type": "object"
+                        }
+                    }
+                },
                 "clusterGeoTag": {
                     "type": "string",
                     "minLength": 1
