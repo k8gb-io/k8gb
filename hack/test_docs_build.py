@@ -4,6 +4,7 @@ Tests for hack/docs_build.py. Run with: make docs-test
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import docs_build
 
@@ -90,6 +91,48 @@ class PrepareAndRestoreTest(unittest.TestCase):
         docs_build.prepare(self.root)
 
         self.assertEqual((self.root / 'README.md').read_bytes(), b'[intro](intro.md)\r\n')
+
+    def test_prepare_rolls_back_earlier_writes_if_a_later_one_fails(self):
+        original = 'Uncommitted [intro](docs/intro.md)\n'
+        make_docs_tree(self.root, readme=original)
+        readme = self.root / 'README.md'
+        readme.chmod(0o640)
+        replace = Path.replace
+
+        def fail_second_replace(staged, target):
+            if target.name == 'CONTRIBUTING.md':
+                raise OSError('cannot replace file')
+            return replace(staged, target)
+
+        with patch.object(Path, 'replace', fail_second_replace):
+            with self.assertRaisesRegex(OSError, 'cannot replace file'):
+                docs_build.prepare(self.root)
+
+        self.assertEqual(readme.read_text(encoding='utf-8'), original)
+        self.assertEqual(readme.stat().st_mode & 0o777, 0o640)
+        self.assertFalse((self.root / docs_build.BACKUP_DIR).exists())
+
+    def test_restore_can_retry_after_a_partial_write(self):
+        original = 'Uncommitted [intro](docs/intro.md)\n'
+        make_docs_tree(self.root, readme=original)
+        docs_build.prepare(self.root)
+        readme = self.root / 'README.md'
+        prepared = readme.read_bytes()
+        write = Path.write_bytes
+
+        def short_write(path, data):
+            write(path, data[:3])
+            raise OSError('disk full')
+
+        with patch.object(Path, 'write_bytes', short_write):
+            with self.assertRaisesRegex(OSError, 'disk full'):
+                docs_build.restore(self.root)
+
+        self.assertEqual(readme.read_bytes(), prepared)
+        self.assertTrue((self.root / docs_build.BACKUP_DIR).exists())
+        self.assertEqual(docs_build.restore(self.root), [])
+        self.assertEqual(readme.read_text(encoding='utf-8'), original)
+        self.assertFalse((self.root / docs_build.BACKUP_DIR).exists())
 
     def test_prepare_refuses_to_run_twice_without_restore(self):
         make_docs_tree(self.root, readme='[intro](docs/intro.md)\n')

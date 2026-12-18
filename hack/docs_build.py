@@ -24,6 +24,7 @@ import difflib
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -58,6 +59,16 @@ REWRITES = {
 }
 
 
+def write_atomic(target, content):
+    """Keep the live file intact if a write fails or is interrupted."""
+    with tempfile.TemporaryDirectory(dir=target.parent) as directory:
+        staged = Path(directory) / target.name
+        staged.write_bytes(content)
+        if target.exists():
+            shutil.copymode(target, staged)
+        staged.replace(target)
+
+
 def prepare(root=ROOT):
     backup_dir = root / BACKUP_DIR
     if backup_dir.exists():
@@ -88,9 +99,15 @@ def prepare(root=ROOT):
             copy.write_bytes(content)
     partial_dir.rename(backup_dir)
 
-    for page, content in prepared.items():
-        # Write through the symlink so the docs/ page stays a link to the real file.
-        (root / page).resolve().write_bytes(content)
+    try:
+        for page, content in prepared.items():
+            if content != originals[page]:
+                # Replace the real file so the docs/ symlink stays in place.
+                write_atomic((root / page).resolve(), content)
+    except (OSError, KeyboardInterrupt):
+        # The build's cleanup trap is installed only after prepare succeeds.
+        restore(root)
+        raise
 
 
 def merge_edits(original, prepared, edited):
@@ -134,7 +151,9 @@ def restore(root=ROOT):
         prepared = (backup_dir / 'prepared' / page).read_bytes()
         target = (root / page).resolve()
         current = target.read_bytes()
-        if current in (original, prepared):  # still the original if prepare was interrupted
+        if current == original:
+            continue
+        if current == prepared:
             restored[target] = original
             continue
         # Edited after prepare, for example while `make docs-serve` was running.
@@ -147,7 +166,7 @@ def restore(root=ROOT):
             warnings.append(f'{name} line {lines}: edited after prepare on a line it had rewritten; '
                             'check its links still use docs/<page>.md')
     for target, content in restored.items():
-        target.write_bytes(content)
+        write_atomic(target, content)
     shutil.rmtree(backup_dir)
     return warnings
 
