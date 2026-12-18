@@ -910,7 +910,7 @@ docs-linkcheck: ## Check documentation links with lychee (requires lychee: https
 docs-test: ## Run the unit tests for the docs build helpers in hack/
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s hack -p 'test_docs_*.py'
 
-docs-build-strict: ## Build the docs site with --strict (fails on nav/link warnings)
+docs-build-strict: ## Build the docs site with --strict and check the generated files
 	@set -eu; \
 	$(DOCS_BUILD) prepare; \
 	trap '$(DOCS_BUILD) restore' EXIT INT TERM; \
