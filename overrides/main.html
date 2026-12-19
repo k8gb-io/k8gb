@@ -8,6 +8,7 @@
     doesn't have it. tabindex="-1" keeps the hidden link out of the keyboard tab order. -#}
 {% block extrahead %}
   {{ super() }}
+  {% include "partials/chrome-styles.html" %}
   <style>.k8gb-agent-hint{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}</style>
 {% endblock %}
 
