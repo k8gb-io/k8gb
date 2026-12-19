@@ -76,6 +76,91 @@
     
     
   
+  <style>
+  /* The one-bar header (partials/header.html): site name and version, then Documentation and Blog. The
+     name sizes to its text so the sections can follow it. Phones have no room for the name, so they show
+     the logo, which the theme otherwise hides below 76.25em. */
+  .k8-bar .md-header__title { flex: 0 1 auto; min-width: 0; }
+  [dir=ltr] .k8-bar .md-header__title { margin-right: auto; }
+  .k8-bar .md-header__topic { position: static; }
+  .k8-bar__sections { display: none; align-self: stretch; }
+  .k8-bar__sections .md-tabs__list { height: 100%; margin: 0; overflow: visible; }
+  .k8-bar__sections .md-tabs__item { display: flex; align-items: center; height: 100%; }
+  .k8-bar__sections .md-tabs__link { margin-top: 0; }
+  @media screen and (min-width: 76.25em) {
+    [dir=ltr] .k8-bar .md-header__title { margin-right: .4rem; }
+    .k8-bar__sections { display: block; margin-right: auto; }
+  }
+  @media screen and (max-width: 44.984375em) {
+    .k8-bar .md-header__topic > .md-ellipsis { display: none; }
+    .k8-bar .md-header__button.md-logo { display: block; }
+  }
+
+  /* The one-bar header's GitHub link: "Star", then the star count the theme fetches. Phones show the
+     GitHub mark only, so the link keeps one width whether or not the count has loaded. */
+  .md-header .k8-bar__star {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: .4rem;
+    height: 1.7rem;
+    margin: 0 .4rem;
+    padding: 0 .65rem;
+    border: 1px solid var(--k8-line-2);
+    border-radius: 999px;
+    color: var(--k8-ink);
+    font-size: .66rem;
+    font-weight: 600;
+    line-height: 1;
+    transition: border-color .2s var(--k8-out), background-color .2s var(--k8-out);
+  }
+  .md-header .k8-bar__star:hover { opacity: 1; border-color: var(--k8-ink-3); background-color: var(--k8-surface); }
+  .k8-bar__star .md-source__icon { display: flex; width: auto; height: auto; }
+  [dir] .k8-bar__star .md-source__icon svg { width: .8rem; height: .8rem; margin: 0; }
+  .k8-bar__star-text { display: flex; align-items: center; gap: .45rem; white-space: nowrap; }
+  .k8-bar__star .md-source__facts { width: auto; margin: 0; padding-left: .45rem; border-left: 1px solid var(--k8-line-2); font-size: .6rem; font-weight: 500; opacity: 1; color: var(--k8-ink-2); }
+  .k8-bar__star .md-source__fact:not(.md-source__fact--stars),
+  .k8-bar__star .md-source__fact::before { display: none; }
+  @media screen and (max-width: 44.984375em) {
+    .md-header .k8-bar__star { padding: 0 .5rem; }
+    .k8-bar__star-text { display: none; }
+  }
+  /* Under 390px the version chip needs the room (it takes 102px), so the link goes, as the theme's own
+     repository link does on phones; the navigation drawer still has it. Under 340px the logo goes too. */
+  @media screen and (max-width: 24.3125em) {
+    .md-header .k8-bar__star { display: none; }
+  }
+  @media screen and (max-width: 21.1875em) {
+    .k8-bar .md-header__button.md-logo { display: none; }
+  }
+
+  /* The footer (partials/footer.html): the project and the CNCF line, three link columns, then the
+     legal lines. */
+  .k8-footer .md-footer-meta { border-top: 0; }
+  .k8-footer__inner { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 3fr); gap: 1.6rem 2.4rem; padding: 2rem .8rem 1.6rem; }
+  .k8-footer__name { display: inline-flex; align-items: center; gap: .5rem; color: var(--k8-ink); font-size: .8rem; font-weight: 600; letter-spacing: -.01em; }
+  .k8-footer__name :is(img, svg) { display: block; width: auto; height: 1.2rem; }
+  .k8-footer__project p { max-width: 22rem; margin: .5rem 0 0; font-size: .68rem; line-height: 1.55; color: var(--k8-ink-2); }
+  .k8-footer__cncf { display: inline-block; margin-top: 1.1rem; }
+  .k8-footer__cncf img { display: block; width: 7.5rem; height: auto; }
+  /* Without the theme stylesheet the footer stays the theme's dark one in both schemes, so the logo
+     turns white (CNCF's white variant) unless extra.css sets --k8-cncf-filter: none. */
+  .k8-footer__cncf img { filter: var(--k8-cncf-filter, brightness(0) invert(1)); }
+  .k8-footer__links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem 1.6rem; }
+  .k8-footer__column h2 { margin: 0 0 .5rem; font-size: .56rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--k8-ink-3); }
+  .k8-footer__column ul { margin: 0; padding: 0; list-style: none; }
+  .k8-footer__column a { display: inline-block; padding: .2rem 0; font-size: .68rem; color: var(--k8-ink); }
+  .k8-footer__column a:is(:hover, :focus) { color: var(--k8-link); }
+  .k8-footer__legal { padding: 1rem .8rem 1.4rem; border-top: 1px solid var(--k8-line); font-size: .6rem; line-height: 1.6; color: var(--k8-ink-3); }
+  .k8-footer__legal a { color: var(--k8-ink-2); text-decoration: underline; text-decoration-color: var(--k8-line-2); text-underline-offset: .15em; }
+  .k8-footer__legal a:is(:hover, :focus) { color: var(--k8-link); }
+  @media screen and (max-width: 44.984375em) {
+    .k8-footer__inner { grid-template-columns: minmax(0, 1fr); padding: 1.6rem 1rem 1.2rem; }
+    .k8-footer__links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .k8-footer__column a { padding: .5rem 0; }
+    .k8-footer__legal { padding: 1rem 1rem 1.4rem; }
+  }
+</style>
   <style>.k8gb-agent-hint{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}</style>
 
   </head>
@@ -112,23 +197,26 @@
     <p>For AI agents: the complete k8gb documentation index is at <a href="https://www.k8gb.io/latest/llms.txt" tabindex="-1">https://www.k8gb.io/latest/llms.txt</a>.</p>
   </div>
   
-      <!-- K8GB Custom Header with Mobile Navigation and Star Button -->
-<header class="md-header" data-md-component="header">
+      <!-- K8GB header: one bar with the site name and version, the Documentation and Blog sections,
+     search, the colour toggle and one GitHub link. The sections live here rather than in the
+     theme's separate tabs row, which hides itself on scroll (see partials/tabs.html). -->
+
+<header class="md-header k8-bar" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
     <!-- Mobile navigation button -->
     <label class="md-header__button md-icon" for="__drawer">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
     </label>
-    
+
     <!-- Logo -->
     <a href="https://k8gb.io/v1.0.1/" title="K8GB - Kubernetes Global Balancer" class="md-header__button md-logo" aria-label="K8GB - Kubernetes Global Balancer" data-md-component="logo">
       
   <img src="../../../images/k8gb-icon-color.svg" alt="K8GB - Kubernetes Global Balancer">
 
     </a>
-    
-    <!-- Site title -->
-    <div class="md-header__title" data-md-component="header-title">
+
+    <!-- Site name. The theme adds the version selector after it. Phones show the logo in its place. -->
+    <div class="md-header__title">
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
@@ -138,82 +226,12 @@
       </div>
     </div>
 
-    <!-- Theme toggle -->
+    <!-- Documentation and Blog. Below 76.25em they are in the navigation drawer instead. -->
     
-      
-        <form class="md-header__option" data-md-component="palette">
+      <nav class="k8-bar__sections" aria-label="Tabs">
+        <ul class="md-tabs__list">
           
             
-            <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="deep-red" data-md-color-accent="red"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
-            
-              <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
-              </label>
-            
-          
-            
-            <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="deep-red" data-md-color-accent="red"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_2">
-            
-              <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
-              </label>
-            
-          
-        </form>
-      
-    
-
-    <!-- Search -->
-    
-      <label class="md-header__button md-icon" for="__search">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
-      </label>
-      <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
-  <button type="button" class="md-search__button">
-    Search
-  </button>
-</div>
-    
-
-    <!-- GitHub source and star button -->
-    
-      <div class="md-header__source">
-        <!-- GitHub repository source link -->
-
-  <a href="https://github.com/k8gb-io/k8gb" title="k8gb-io/k8gb" class="md-source" data-md-component="source">
-    <div class="md-source__icon md-icon">
-      
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
-    </div>
-    <div class="md-source__repository">
-      k8gb-io/k8gb
-    </div>
-  </a>
-
-      </div>
-      <a href="https://github.com/k8gb-io/k8gb" class="md-header__button md-header__star" title="Star K8GB on GitHub" target="_blank">
-        <svg class="md-icon" viewBox="0 0 16 16" width="20" height="20">
-          <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"></path>
-        </svg>
-        <span class="md-header__star-text">Star K8GB</span>
-      </a>
-    
-
-  </nav>
-</header>
-    
-
-    <div class="md-container" data-md-component="container">
-      
-      
-        
-          
-            
-<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
-  <div class="md-grid">
-    <ul class="md-tabs__list">
-      
-        
   
   
   
@@ -262,8 +280,8 @@
     
   
 
-      
-        
+          
+            
   
   
   
@@ -298,10 +316,68 @@
     
   
 
+          
+        </ul>
+      </nav>
+    
+
+    <!-- Search -->
+    
+      <label class="md-header__button md-icon" for="__search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+    
+
+    <!-- Theme toggle -->
+    
       
-    </ul>
-  </div>
-</nav>
+        <form class="md-header__option" data-md-component="palette">
+          
+            
+            <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="deep-red" data-md-color-accent="red"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+            
+              <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+              </label>
+            
+          
+            
+            <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="deep-red" data-md-color-accent="red"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_2">
+            
+              <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+              </label>
+            
+          
+        </form>
+      
+    
+
+    <!-- GitHub: one link that asks for a star. The theme fetches the repository facts and appends
+         them to the link's last child, so the star count shows after "Star". -->
+    
+      <a href="https://github.com/k8gb-io/k8gb" title="Star K8GB on GitHub" class="md-source k8-bar__star" data-md-component="source">
+        <span class="md-source__icon md-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+        </span>
+        <span class="k8-bar__star-text"><span class="k8-bar__star-label">Star</span></span>
+      </a>
+    
+  </nav>
+</header>
+    
+
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
           
         
       
@@ -3061,15 +3137,90 @@ already-trained model.</p>
         
       </main>
       
-        <footer class="md-footer">
-  <div class="md-footer-meta md-typeset">
-    <div class="md-footer-meta__inner md-grid">
-      <div class="md-footer-copyright">
         
-          © 2025 The Linux Foundation. All rights reserved. The Linux Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Linux Foundation, please see our <a href="https://www.linuxfoundation.org/legal/trademark-usage">Trademark Usage</a> page.
+
+
+<footer class="md-footer k8-footer">
+  <div class="md-footer-meta">
+    <div class="md-grid k8-footer__inner">
+      <div class="k8-footer__project">
+        <a class="k8-footer__name" href="https://k8gb.io/v1.0.1/">
+          
+  <img src="../../../images/k8gb-icon-color.svg" alt="K8GB - Kubernetes Global Balancer">
+
+          <span>K8GB - Kubernetes Global Balancer</span>
+        </a>
         
+          <p>Cloud native global load balancing solution for Kubernetes</p>
+        
+        <a class="k8-footer__cncf" href="https://www.cncf.io/">
+          <img src="https://raw.githubusercontent.com/cncf/artwork/main/other/cncf/horizontal/color/cncf-color.svg#only-light" alt="Cloud Native Computing Foundation" width="150" height="29">
+          <img src="https://raw.githubusercontent.com/cncf/artwork/main/other/cncf/horizontal/color-whitetext/cncf-color-whitetext.svg#only-dark" alt="Cloud Native Computing Foundation" width="150" height="29">
+        </a>
+        <p>We are a Cloud Native Computing Foundation project.</p>
       </div>
+      <nav class="k8-footer__links" aria-label="Site">
+        
+          <div class="k8-footer__column">
+            <h2>Docs</h2>
+            <ul>
+              
+                <li><a href="../../../intro/">Getting started</a></li>
+              
+                <li><a href="../../../tutorials/">Installation</a></li>
+              
+                <li><a href="../../../strategy/">Load balancing strategies</a></li>
+              
+                <li><a href="../../../resource_ref/">Resource reference</a></li>
+              
+                <li><a href="../../../metrics/">Metrics</a></li>
+              
+            </ul>
+          </div>
+        
+          <div class="k8-footer__column">
+            <h2>Community</h2>
+            <ul>
+              
+                <li><a href="https://cloud-native.slack.com/archives/C021P656HGB">#k8gb on CNCF Slack</a></li>
+              
+                <li><a href="../../../#community-meetings">Community meetings</a></li>
+              
+                <li><a href="../../../CONTRIBUTING/">Contributing</a></li>
+              
+                <li><a href="../../../GOVERNANCE/">Governance</a></li>
+              
+                <li><a href="../../../CODE_OF_CONDUCT/">Code of Conduct</a></li>
+              
+                <li><a href="../../../ADOPTERS/">Adopters</a></li>
+              
+            </ul>
+          </div>
+        
+          <div class="k8-footer__column">
+            <h2>Project</h2>
+            <ul>
+              
+                <li><a href="https://github.com/k8gb-io/k8gb">GitHub</a></li>
+              
+                <li><a href="https://github.com/k8gb-io/k8gb/releases">Releases</a></li>
+              
+                <li><a href="https://github.com/orgs/k8gb-io/projects/2/views/2">Roadmap</a></li>
+              
+                <li><a href="../../../SECURITY/">Security</a></li>
+              
+                <li><a href="../../">Blog</a></li>
+              
+            </ul>
+          </div>
+        
+      </nav>
     </div>
+    
+      <div class="md-grid k8-footer__legal">
+        © 2025 The Linux Foundation. All rights reserved. The Linux Foundation has registered trademarks and uses trademarks. For a list of trademarks of The Linux Foundation, please see our <a href="https://www.linuxfoundation.org/legal/trademark-usage">Trademark Usage</a> page.
+      </div>
+    
   </div>
 </footer>
       
