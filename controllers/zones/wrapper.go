@@ -67,6 +67,13 @@ func (z *ZoneDelegationWrapper) GetDetail(ctx context.Context) (*ExtendedZoneDel
 	if err != nil {
 		return nil, err
 	}
+	localIPs := ips.IPs
+	if !z.zoneDelegation.IsInDeletion() {
+		localIPs, err = ips.GlueIPv4s()
+		if err != nil {
+			return nil, err
+		}
+	}
 	zoneDetail := &ExtendedZoneDelegation{
 		wrapper:                z,
 		name:                   z.zoneDelegation.Name,
@@ -74,7 +81,7 @@ func (z *ZoneDelegationWrapper) GetDetail(ctx context.Context) (*ExtendedZoneDel
 		ParentZone:             z.zoneDelegation.Spec.ParentZone,
 		NegativeTTL:            z.zoneDelegation.Spec.DNSZoneNegTTL,
 		ClusterNSName:          z.config.GetClusterNSName(*z.zoneDelegation),
-		LocalCoreDNSExposedIPs: ZoneDelegationIPs(ips.IPs),
+		LocalCoreDNSExposedIPs: ZoneDelegationIPs(localIPs),
 	}
 	err = validateRFC1035(z.zoneDelegation)
 	if err != nil {

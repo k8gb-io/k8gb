@@ -1,5 +1,121 @@
 # Changelog
 
+## [v1.1.0](https://github.com/k8gb-io/k8gb/tree/v1.1.0) (2026-12-04)
+
+<!-- Release notes generated using configuration in .github/release.yml at v1.1.0 -->
+
+## Highlights
+
+- **Gateway API and Istio.** k8gb now resolves routes attached through a `ListenerSet` to the owning Gateway. Istio `VirtualService` references can use unqualified Gateway names for Gateways in the same namespace. [[#2540](https://github.com/k8gb-io/k8gb/pull/2540)](https://github.com/k8gb-io/k8gb/pull/2540) · [[#2634](https://github.com/k8gb-io/k8gb/pull/2634)](https://github.com/k8gb-io/k8gb/pull/2634)
+- **More reliable DNS delegation.** Zone matching respects DNS label boundaries, lookups try the next configured server after `SERVFAIL`, and dual-stack CoreDNS endpoints contribute only IPv4 addresses to glue A records. Infoblox finalization succeeds when the delegated zone is already absent. [[#2632](https://github.com/k8gb-io/k8gb/pull/2632)](https://github.com/k8gb-io/k8gb/pull/2632) · [[#2625](https://github.com/k8gb-io/k8gb/pull/2625)](https://github.com/k8gb-io/k8gb/pull/2625) · [[#2655](https://github.com/k8gb-io/k8gb/pull/2655)](https://github.com/k8gb-io/k8gb/pull/2655) · [[#2637](https://github.com/k8gb-io/k8gb/pull/2637)](https://github.com/k8gb-io/k8gb/pull/2637)
+- **Configuration fixes.** The Helm chart restores top-level `extraServerBlocks` and fixes Collector startup with the default tracing configuration. The `k8gb.io/exposed-ip-addresses` annotation accepts whitespace around comma-separated addresses. [[#2575](https://github.com/k8gb-io/k8gb/pull/2575)](https://github.com/k8gb-io/k8gb/pull/2575) · [[#2654](https://github.com/k8gb-io/k8gb/pull/2654)](https://github.com/k8gb-io/k8gb/pull/2654) · [[#2620](https://github.com/k8gb-io/k8gb/pull/2620)](https://github.com/k8gb-io/k8gb/pull/2620)
+- **Security and dependency updates.** The operator uses explicit RBAC rules in place of wildcard grants and is built with Go 1.27.4. The chart ships CoreDNS CRD plugin v0.8.1 and ExternalDNS v0.24.0. [[#2589](https://github.com/k8gb-io/k8gb/pull/2589)](https://github.com/k8gb-io/k8gb/pull/2589) · [[#2614](https://github.com/k8gb-io/k8gb/pull/2614)](https://github.com/k8gb-io/k8gb/pull/2614) · [[#2668](https://github.com/k8gb-io/k8gb/pull/2668)](https://github.com/k8gb-io/k8gb/pull/2668) · [[#2598](https://github.com/k8gb-io/k8gb/pull/2598)](https://github.com/k8gb-io/k8gb/pull/2598)
+- **Updated GKE example.** The guide covers mixed TCP/UDP load balancers, Workload Identity, and testing with an undelegated Cloud DNS zone. [[#2664](https://github.com/k8gb-io/k8gb/pull/2664)](https://github.com/k8gb-io/k8gb/pull/2664)
+
+## What's Changed
+### Features, fixes, and maintenance
+* Fix scorecard image pull by @k0da in https://github.com/k8gb-io/k8gb/pull/2556
+* WIP: add 2026-10-14 community meeting notes by @elohmrow in https://github.com/k8gb-io/k8gb/pull/2549
+* Migrate SECURITY-INSIGHTS.yml to Security Insights v2.2.0 by @itsfarhan in https://github.com/k8gb-io/k8gb/pull/2565
+* Add CRA stewardship statement and steward escalation policy by @itsfarhan in https://github.com/k8gb-io/k8gb/pull/2567
+* Update maintainer affiliations in CODEOWNERS by @itsfarhan in https://github.com/k8gb-io/k8gb/pull/2578
+* Document who has access to project resources by @itsfarhan in https://github.com/k8gb-io/k8gb/pull/2570
+* docs: fix metrics.md for current Service and metric names by @aryasoni98 in https://github.com/k8gb-io/k8gb/pull/2481
+* docs: publish llms.txt and Markdown pages for agent readiness by @itsfarhan in https://github.com/k8gb-io/k8gb/pull/2569
+* Publish OSPS Baseline results to grc.store weekly by @itsfarhan in https://github.com/k8gb-io/k8gb/pull/2572
+* Describe how dependencies are obtained and tracked by @itsfarhan in https://github.com/k8gb-io/k8gb/pull/2566
+* Expand the defect reporting guide and document building from source by @itsfarhan in https://github.com/k8gb-io/k8gb/pull/2573
+* add 2026-10-28 community meeting notes by @elohmrow in https://github.com/k8gb-io/k8gb/pull/2583
+* add docu listing k8gb members by @elohmrow in https://github.com/k8gb-io/k8gb/pull/2581
+* docs: use absolute links to CODEOWNERS so they work on the docs site by @elohmrow in https://github.com/k8gb-io/k8gb/pull/2582
+* Add ARCHITECTURE.md and link it from Security Insights by @itsfarhan in https://github.com/k8gb-io/k8gb/pull/2586
+* feat(gatewayapi): resolve routes parented to a ListenerSet by @vicsufer in https://github.com/k8gb-io/k8gb/pull/2540
+* Update self-assessment.md to the OpenSSF self-assessment template by @itsfarhan in https://github.com/k8gb-io/k8gb/pull/2574
+* Update the self-assessment entry in Security Insights by @itsfarhan in https://github.com/k8gb-io/k8gb/pull/2596
+* fix: correct malformed if condition in upgrade-testing workflow by @Ayanali-313 in https://github.com/k8gb-io/k8gb/pull/2554
+* fix: update the deployed ExternalDNS image to v0.24.0 by @ytsarev in https://github.com/k8gb-io/k8gb/pull/2598
+* ci: require existing PR checks for the Defender baseline by @ytsarev in https://github.com/k8gb-io/k8gb/pull/2597
+* Point the OSPS Baseline scanner entry at the recurring workflow by @itsfarhan in https://github.com/k8gb-io/k8gb/pull/2611
+* ci: push and sign only current release chart in helm_sign_oci by @irajatpandey in https://github.com/k8gb-io/k8gb/pull/2568
+* hack: fix the standalone probe in the AI inference demo by @itsfarhan in https://github.com/k8gb-io/k8gb/pull/2607
+* ci: avoid k3s Gateway API CRD ownership conflicts by @ytsarev in https://github.com/k8gb-io/k8gb/pull/2630
+* chore(deps): upgrade CoreDNS CRD plugin to v0.8.0 by @ytsarev in https://github.com/k8gb-io/k8gb/pull/2628
+* docs: fix typos by @Adham-Kiwan in https://github.com/k8gb-io/k8gb/pull/2626
+* test: separate public DNS integration tests by @ankushkhakale in https://github.com/k8gb-io/k8gb/pull/2605
+* fix: try the next DNS server after SERVFAIL by @ankushkhakale in https://github.com/k8gb-io/k8gb/pull/2625
+* docs: fix typo in chart values.yaml by @elohmrow in https://github.com/k8gb-io/k8gb/pull/2641
+* ci: fix Chainsaw migration deletion timeouts and retain diagnostics by @ytsarev in https://github.com/k8gb-io/k8gb/pull/2601
+* fix(rbac): replace wildcard ClusterRole rules with explicit permissions by @irajatpandey in https://github.com/k8gb-io/k8gb/pull/2589
+* fix(chart): restore extraServerBlocks as global setting by @irajatpandey in https://github.com/k8gb-io/k8gb/pull/2575
+* fix(admission,utils): support comma-separated exposed-ip-addresses and trim whitespace by @irajatpandey in https://github.com/k8gb-io/k8gb/pull/2620
+* fix(istio): resolve VirtualService gateways without a namespace by @BahaaMattar in https://github.com/k8gb-io/k8gb/pull/2634
+* utils: fix data race in DNSMock lifecycle by @gavinsf in https://github.com/k8gb-io/k8gb/pull/2649
+* docs: add AGENTS.md with project guidelines for AI agents by @higgsboson1710 in https://github.com/k8gb-io/k8gb/pull/2564
+* docs: add 2026 conference talks to the README by @ricky9408 in https://github.com/k8gb-io/k8gb/pull/2615
+* add 2026-11-25 community meeting notes by @elohmrow in https://github.com/k8gb-io/k8gb/pull/2643
+* fix: avoid duplicate nameserver probe for custom edge DNS ports by @amalsaidov in https://github.com/k8gb-io/k8gb/pull/2623
+* fix(infoblox): recognise "not found" errors from the Infoblox client by @BahaaMattar in https://github.com/k8gb-io/k8gb/pull/2637
+* fix: match delegated zones on DNS label boundaries by @BahaaMattar in https://github.com/k8gb-io/k8gb/pull/2632
+* fix(chart): remove deprecated OTel logging exporter by @ankushkhakale in https://github.com/k8gb-io/k8gb/pull/2654
+* chainsaw: retry the DNS assertion until a timeout by @itsfarhan in https://github.com/k8gb-io/k8gb/pull/2658
+* add post kubecon slc community blog by @elohmrow in https://github.com/k8gb-io/k8gb/pull/2648
+* fix(ipresolver): filter IPv6 addresses from CoreDNS exposed IPs by @ankushkhakale in https://github.com/k8gb-io/k8gb/pull/2655
+* Migrate Route53 example IRSA to IAM module v6 by @gavinsf in https://github.com/k8gb-io/k8gb/pull/2662
+* updated gcp docs and example by @nXtCyberNet in https://github.com/k8gb-io/k8gb/pull/2664
+* ci: add docs link checker and mkdocs --strict by @aryasoni98 in https://github.com/k8gb-io/k8gb/pull/2488
+* RELEASE: v1.1.0 by @ytsarev in https://github.com/k8gb-io/k8gb/pull/2670
+### Dependencies
+* chore(deps): update dependency k8gb-io/k8gb to v1.0.1 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2558
+* fix(deps): update all non-major dependencies by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2550
+* chore(deps): update dependency kubernetes-sigs/controller-tools to v0.23.0 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2553
+* chore(deps): update all non-major dependencies by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2580
+* Update all non-major dependencies by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2584
+* Update kubernetes monorepo to v0.37.2 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2585
+* Update go module directive to v1.27.3 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2562
+* Update otel/opentelemetry-collector Docker tag to v0.164.0 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2559
+* Update all non-major dependencies by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2588
+* Update module sigs.k8s.io/external-dns to v0.24.0 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2571
+* Update dependency prometheus-community/helm-charts to v29.40.3 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2595
+* Update all non-major dependencies by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2606
+* Update all non-major dependencies by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2610
+* Update rancher/k3s Docker tag to v1.37.2 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2491
+* Update all non-major dependencies by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2621
+* Update module sigs.k8s.io/controller-runtime to v0.25.3 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2622
+* Update go module directive to v1.27.4 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2614
+* Update dependency goreleaser/goreleaser to v2.20.3 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2627
+* Update registry.k8gb.io/k8gb-io/k8s_crd Docker tag to v0.8.0 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2629
+* Update all non-major dependencies by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2636
+* Update dependency prometheus-community/helm-charts to v30 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2639
+* Update all non-major dependencies by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2638
+* Update otel/opentelemetry-collector Docker tag to v0.165.0 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2613
+* Update otel/opentelemetry-collector Docker tag to v0.166.0 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2646
+* Update all non-major dependencies by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2645
+* Update all non-major dependencies by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2650
+* Update kubernetes monorepo to v0.37.3 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2651
+* chore(deps): update dependency prometheus-community/helm-charts to v31 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2652
+* fix(deps): update all non-major dependencies by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2657
+* chore(deps): update jnorwood/helm-docs docker digest to 7461e43 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2663
+* chore(deps): update rancher/k3s docker tag to v1.37.3 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2665
+* chore(deps): update registry.k8gb.io/k8gb-io/k8s_crd docker tag to v0.8.1 by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2668
+* fix(deps): update all non-major dependencies by @renovate[bot] in https://github.com/k8gb-io/k8gb/pull/2666
+
+## New Contributors
+* @vicsufer made their first contribution in https://github.com/k8gb-io/k8gb/pull/2540
+* @irajatpandey made their first contribution in https://github.com/k8gb-io/k8gb/pull/2568
+* @Adham-Kiwan made their first contribution in https://github.com/k8gb-io/k8gb/pull/2626
+* @ankushkhakale made their first contribution in https://github.com/k8gb-io/k8gb/pull/2605
+* @BahaaMattar made their first contribution in https://github.com/k8gb-io/k8gb/pull/2634
+* @gavinsf made their first contribution in https://github.com/k8gb-io/k8gb/pull/2649
+* @higgsboson1710 made their first contribution in https://github.com/k8gb-io/k8gb/pull/2564
+* @ricky9408 made their first contribution in https://github.com/k8gb-io/k8gb/pull/2615
+* @amalsaidov made their first contribution in https://github.com/k8gb-io/k8gb/pull/2623
+* @nXtCyberNet made their first contribution in https://github.com/k8gb-io/k8gb/pull/2664
+
+**Full Changelog**: https://github.com/k8gb-io/k8gb/compare/v1.0.1...v1.1.0
+
+:rocket:
+
+
 ## [v1.0.1](https://github.com/k8gb-io/k8gb/tree/v1.0.1) (2026-10-16)
 
 <!-- Release notes generated using configuration in .github/release.yml at v1.0.1 -->

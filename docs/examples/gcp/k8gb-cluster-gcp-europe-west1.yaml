@@ -42,6 +42,7 @@ extdns:
 coredns:
   serviceType: LoadBalancer
   service:
+    loadBalancerClass: networking.gke.io/l4-regional-external
     annotations:
       # -- Use GCP Network Load Balancer for better performance
       cloud.google.com/load-balancer-type: "External"

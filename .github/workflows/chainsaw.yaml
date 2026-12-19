@@ -6,22 +6,12 @@ on:
       - master
     tags:
       - '**'
-    paths-ignore:
-      - '**.md'
-      - '**.svg'
-      - '**.drawio'
-      - '.spelling'
   pull_request:
     branches:
       - master
     # The specific activity types are listed here to include "labeled" and "unlabeled"
     # (which are not included by default for the "pull_request" trigger).
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
-    paths-ignore:
-      - '**.md'
-      - '**.svg'
-      - '**.drawio'
-      - '.spelling'
 permissions:
   contents: read
 
@@ -40,7 +30,7 @@ jobs:
         k8s-version: ${{ contains(github.event.pull_request.labels.*.name, 'heavy-tests') && fromJSON('["v1.32.11-k3s1","v1.33.7-k3s1","v1.34.3-k3s1"]') || fromJSON('["v1.34.3-k3s1"]') }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2.22.2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: block
           # Audit: https://github.com/k8gb-io/k8gb/actions/runs/34329541730
@@ -93,19 +83,19 @@ jobs:
         run: chainsaw version
 
       - name: Setup golang
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: ./go.mod
 
       - name: Setup helm
-        uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
-          version: v4.3.1
+          version: v4.3.2
 
       - name: Build artifacts
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
-          version: v2.19.0
+          version: v2.20.3
           args: release --clean --skip=publish,validate,sbom,sign --snapshot
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -123,7 +113,11 @@ jobs:
         with:
           cluster-name: "test-gslb1"
           # k3d-version: v5.7.4
-          args: --verbose --image docker.io/rancher/k3s:${{ matrix.k8s-version }} -c k3d/test-gslb1.yaml
+          # Exercise owner-reference admission with the chart's explicit RBAC.
+          args: >-
+            --verbose --image docker.io/rancher/k3s:${{ matrix.k8s-version }}
+            -c k3d/test-gslb1.yaml
+            --k3s-arg=--kube-apiserver-arg=enable-admission-plugins=OwnerReferencesPermissionEnforcement@server:*
           k3d-version: ${{ env.K3D_VERSION }}
 
 
@@ -132,7 +126,11 @@ jobs:
         with:
           cluster-name: "test-gslb2"
           # k3d-version: v5.7.4
-          args: --verbose --image docker.io/rancher/k3s:${{ matrix.k8s-version }} -c k3d/test-gslb2.yaml
+          # Exercise owner-reference admission with the chart's explicit RBAC.
+          args: >-
+            --verbose --image docker.io/rancher/k3s:${{ matrix.k8s-version }}
+            -c k3d/test-gslb2.yaml
+            --k3s-arg=--kube-apiserver-arg=enable-admission-plugins=OwnerReferencesPermissionEnforcement@server:*
           k3d-version: ${{ env.K3D_VERSION }}
 
 
@@ -157,3 +155,18 @@ jobs:
         with:
           name: chainsaw-logs-${{ matrix.k8s-version }}
           path: ${{ github.workspace }}/tmp/chainsaw
+
+  required:
+    name: CI / Chainsaw
+    if: ${{ always() }}
+    needs: [chainsaw]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+      - name: Reject failed or cancelled jobs
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: exit 1

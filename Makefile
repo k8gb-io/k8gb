@@ -55,15 +55,15 @@ HELM_ARGS ?=
 K8GB_COREDNS_IP ?= kubectl get svc k8gb-coredns -n k8gb -o custom-columns='IP:spec.clusterIP' --no-headers
 LOG_FORMAT ?= simple
 LOG_LEVEL ?= debug
-CONTROLLER_GEN_VERSION ?= v0.22.0
+CONTROLLER_GEN_VERSION ?= v0.23.0
 GOLIC_VERSION ?= v0.7.2
 GOLANGCI_VERSION ?= v2.15.0
 GRAFANA_VERSION ?= 10.5.15
-GATEWAY_API_VERSION ?= v1.6.3
-ISTIO_VERSION ?= v1.31.3
+GATEWAY_API_VERSION ?= v1.7.0
+ISTIO_VERSION ?= v1.32.1
 NGINX_INGRESS_VERSION ?= 4.15.1
-PODINFO_VERSION ?= 6.15.0
-PROMETHEUS_VERSION ?= 29.38.2
+PODINFO_VERSION ?= 6.17.0
+PROMETHEUS_VERSION ?= 31.0.2
 POD_NAMESPACE ?= k8gb
 CLUSTER_GEO_TAG ?= eu
 EXT_GSLB_CLUSTERS_GEO_TAGS ?= us
@@ -138,6 +138,7 @@ check: license lint test ## Check project integrity
 clean-test-apps:
 	kubectl delete --ignore-not-found -f deploy/test-apps
 	helm -n test-gslb uninstall frontend
+	$(MAKE) clean-listenerset-examples
 
 # see: https://dev4devs.com/2019/05/04/operator-framework-how-to-debug-golang-operator-projects/
 .PHONY: debug-idea
@@ -329,6 +330,8 @@ deploy-test-apps: ## Deploy Podinfo (example app) and Apply Gslb Custom Resource
 	@echo -e "\n$(YELLOW)Deploy GSLB CR failover examples for Gateway API TLSRoute versions $(NC)"
 	$(call apply-cr,deploy/gslb/k8gb.io_v1beta1_gslb_cr_gatewayapi_tlsroute_versions.yaml)
 
+	$(MAKE) deploy-listenerset-examples
+
 	@echo -e "\n$(YELLOW)Deploy podinfo $(NC)"
 	kubectl apply -f deploy/test-apps
 	helm repo add podinfo https://stefanprodan.github.io/podinfo
@@ -350,6 +353,18 @@ deploy-test-apps: ## Deploy Podinfo (example app) and Apply Gslb Custom Resource
 		--set image.repository="$(PODINFO_IMAGE_REPO)" \
 		podinfo/podinfo \
 		--version $(PODINFO_VERSION)
+
+.PHONY: deploy-listenerset-examples
+deploy-listenerset-examples: ## Deploy standalone ListenerSet examples in the current context
+	@echo -e "\n$(YELLOW)Deploy GSLB CR for Gateway API ListenerSets $(NC)"
+	$(call apply-cr,deploy/gslb/k8gb.io_v1beta1_gslb_cr_gatewayapi_listenerset_same_namespace.yaml)
+	$(call apply-cr,deploy/gslb/k8gb.io_v1beta1_gslb_cr_gatewayapi_listenerset_shared_gateway.yaml)
+
+.PHONY: clean-listenerset-examples
+clean-listenerset-examples: ## Remove ListenerSet examples and their namespaces from the current context
+	kubectl delete --ignore-not-found \
+		-f deploy/gslb/k8gb.io_v1beta1_gslb_cr_gatewayapi_listenerset_same_namespace.yaml \
+		-f deploy/gslb/k8gb.io_v1beta1_gslb_cr_gatewayapi_listenerset_shared_gateway.yaml
 
 .PHONY: deploy-legacy-migration-cases
 deploy-legacy-migration-cases: ## Apply legacy migration demo resources for local setup
@@ -688,6 +703,12 @@ test-round-robin:
 test-failover:
 	@$(call hit-testapp-host, "failover.cloud.example.com")
 
+.PHONY: test-listenerset
+test-listenerset: ## Send HTTP requests through the same-namespace and both shared-Gateway ListenerSet ports
+	@$(call hit-testapp-host, "http://local-listenerset.$(GSLB_DOMAIN):38081")
+	@$(call hit-testapp-host, "http://shared-listenerset.$(GSLB_DOMAIN):38083")
+	@$(call hit-testapp-host, "http://shared-listenerset.$(GSLB_DOMAIN):38084")
+
 # executes terratests
 .PHONY: terratest
 terratest: # Run terratest suite
@@ -702,7 +723,7 @@ terratest: # Run terratest suite
 # executes chainsaw e2e tests
 .PHONY: chainsaw
 chainsaw:
-	mkdir -p chainsaw/kubeconfig
+	mkdir -p chainsaw/kubeconfig tmp/chainsaw
 	k3d kubeconfig get test-gslb1 > chainsaw/kubeconfig/eu.config
 	k3d kubeconfig get test-gslb2 > chainsaw/kubeconfig/us.config
 	@$(eval RUNNING_CLUSTERS := $(shell k3d cluster list --no-headers | grep $(CLUSTER_NAME) -c))
@@ -710,8 +731,11 @@ chainsaw:
 		echo -e "$(RED)Make sure you run the tests against at least two running clusters$(NC)" ;\
 		exit 1;\
 	fi
-	cd chainsaw && CLUSTERS_NUMBER=$(RUNNING_CLUSTERS) chainsaw test --config ./config.yaml --values ./values.yaml
-	rm -r chainsaw/kubeconfig
+	@trap 'rm -rf chainsaw/kubeconfig' EXIT; \
+		set -o pipefail; \
+		(cd chainsaw && CLUSTERS_NUMBER=$(RUNNING_CLUSTERS) chainsaw test --config ./config.yaml --values ./values.yaml \
+			--report-format JUNIT-STEP --report-path ../tmp/chainsaw \
+			2>&1) | tee tmp/chainsaw/chainsaw.log
 
 .PHONY: website
 website:
@@ -871,9 +895,34 @@ define setup-dns-provider-secrets
 	[ -n "$(GCP_CREDENTIALS_FILE)" ] && kubectl -n k8gb create secret generic external-dns-gcp-sa --from-file=credentials.json=$(GCP_CREDENTIALS_FILE) || true
 endef
 
-# Documentation with Mkdocs
+# Documentation, built with Zensical (https://zensical.org) from mkdocs.yml
 
-.PHONY: docs-list docs-deploy docs-deploy-master docs-deploy-last-3 docs-sync-blog
+DOCS_BUILD := python3 hack/docs_build.py
+# hack/docs_build.py rewrites the links in the files behind the docs/ symlinks
+# before a build and puts the files back afterwards. Tags released with Material
+# for MkDocs don't have it, and the deploy targets leave those versions as they are.
+
+.PHONY: docs-linkcheck docs-test docs-build-strict docs-serve docs-list docs-deploy docs-deploy-master docs-deploy-last-3 docs-sync-blog
+
+docs-linkcheck: ## Check documentation links with lychee (requires lychee: https://lychee.cli.rs)
+	lychee --config lychee.toml --root-dir . --exclude-path 'docs/index.md' --exclude-path 'docs/CONTRIBUTING.md' --exclude-path 'docs/crossplane_globalapp.md' README.md CONTRIBUTING.md ADOPTERS.md GOVERNANCE.md DEPENDENCY.md 'docs/**/*.md' 'adr/**/*.md'
+
+docs-test: ## Run the unit tests for the docs build helpers in hack/
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s hack -p 'test_docs_*.py'
+
+docs-build-strict: ## Build the docs site with --strict and check the generated files
+	@set -eu; \
+	$(DOCS_BUILD) prepare; \
+	trap '$(DOCS_BUILD) restore' EXIT INT TERM; \
+	zensical build --strict --clean; \
+	$(DOCS_BUILD) fix-llmstxt site; \
+	$(DOCS_BUILD) check site
+
+docs-serve: ## Preview the docs site at http://localhost:8000 with live reload
+	@set -eu; \
+	$(DOCS_BUILD) prepare; \
+	trap '$(DOCS_BUILD) restore' EXIT INT TERM; \
+	zensical serve
 
 docs-list: ## List deployed versions
 	mike list
@@ -894,14 +943,19 @@ docs-deploy: ## Deploy docs with mike for VERSION (requires VERSION)
 	fi; \
 	git fetch --force --tags; \
 	ORIGINAL_REF=$$(git symbolic-ref --short -q HEAD || git rev-parse HEAD); \
-	cleanup() { git checkout --quiet -- mkdocs.yml 2>/dev/null || true; git checkout --quiet "$$ORIGINAL_REF"; }; \
+	cleanup() { $(DOCS_BUILD) restore || true; git checkout --quiet -- mkdocs.yml 2>/dev/null || true; git checkout --quiet "$$ORIGINAL_REF"; }; \
 	trap cleanup EXIT INT TERM; \
 	echo "Deploying documentation for $$VERSION"; \
 	if ! git show "$$VERSION:mkdocs.yml" >/dev/null 2>&1; then \
 		echo "ERROR: $$VERSION does not contain mkdocs.yml"; \
 		exit 1; \
 	fi; \
+	if ! git cat-file -e "$$VERSION:hack/docs_build.py" 2>/dev/null; then \
+		echo "ERROR: $$VERSION was released with Material for MkDocs; its deployed docs are kept as they are"; \
+		exit 1; \
+	fi; \
 	git checkout --quiet "$$VERSION"; \
+	$(DOCS_BUILD) prepare; \
 	echo "Ensuring mike version provider in mkdocs.yml for $$VERSION"; \
 	yq eval -i '.extra.version.provider = "mike"' mkdocs.yml; \
 	mike deploy --push "$$VERSION"; \
@@ -915,6 +969,7 @@ docs-deploy: ## Deploy docs with mike for VERSION (requires VERSION)
 		mike deploy --push --update-aliases "$$VERSION" latest; \
 		mike set-default --push latest; \
 	fi; \
+	$(DOCS_BUILD) restore; \
 	git checkout --quiet -- mkdocs.yml; \
 	mike list
 
@@ -925,11 +980,12 @@ docs-deploy-master: ## Deploy docs for master branch
 		exit 1; \
 	fi; \
 	echo "Deploying documentation for master branch"; \
+	$(DOCS_BUILD) prepare; \
+	trap '$(DOCS_BUILD) restore || true; git checkout --quiet -- mkdocs.yml' EXIT INT TERM; \
 	yq eval -i '.extra.version.provider = "mike"' mkdocs.yml; \
-	mike deploy --push master; \
-	git checkout --quiet -- mkdocs.yml
+	mike deploy --push master
 
-docs-deploy-last-3: ## Deploy docs for latest 3 release tags
+docs-deploy-last-3: ## Deploy docs for the latest 3 release tags that aren't deployed yet
 	@set -eu; \
 	if ! command -v yq >/dev/null 2>&1; then \
 		echo "ERROR: yq is required (https://github.com/mikefarah/yq)"; \
@@ -950,15 +1006,25 @@ docs-deploy-last-3: ## Deploy docs for latest 3 release tags
 		echo "ERROR: no deployable documentation versions found in latest 3 tags"; \
 		exit 1; \
 	fi; \
+	DEPLOYED_VERSIONS=$$(mike list --json | python3 -c 'import json, sys; print("\n".join(v["version"] for v in json.load(sys.stdin)))'); \
 	ORIGINAL_REF=$$(git symbolic-ref --short -q HEAD || git rev-parse HEAD); \
-	cleanup() { git checkout --quiet -- mkdocs.yml 2>/dev/null || true; git checkout --quiet "$$ORIGINAL_REF"; }; \
+	cleanup() { $(DOCS_BUILD) restore || true; git checkout --quiet -- mkdocs.yml 2>/dev/null || true; git checkout --quiet "$$ORIGINAL_REF"; }; \
 	trap cleanup EXIT INT TERM; \
-	echo "Deploying latest 3 documentation versions:"; \
+	echo "Latest 3 documentation versions:"; \
 	printf '%s\n' $$DEPLOYABLE_VERSIONS; \
 	LATEST_VERSION=$$(printf '%s\n' $$DEPLOYABLE_VERSIONS | sort -V | tail -n 1); \
 	for version in $$DEPLOYABLE_VERSIONS; do \
+		if printf '%s\n' "$$DEPLOYED_VERSIONS" | grep -qxF "$$version"; then \
+			echo "Skipping $$version: already deployed, and release tags don't change"; \
+			continue; \
+		fi; \
+		if ! git cat-file -e "$$version:hack/docs_build.py" 2>/dev/null; then \
+			echo "WARN: skipping $$version: it was released with Material for MkDocs and isn't deployed"; \
+			continue; \
+		fi; \
 		echo "Deploying $$version"; \
 		git checkout --quiet "$$version"; \
+		$(DOCS_BUILD) prepare; \
 		echo "Ensuring mike version provider in mkdocs.yml for $$version"; \
 		yq eval -i '.extra.version.provider = "mike"' mkdocs.yml; \
 		if [ "$$version" = "$$LATEST_VERSION" ]; then \
@@ -966,7 +1032,12 @@ docs-deploy-last-3: ## Deploy docs for latest 3 release tags
 		else \
 			mike deploy --push "$$version"; \
 		fi; \
+		$(DOCS_BUILD) restore; \
 		git checkout --quiet -- mkdocs.yml; \
 	done; \
+	if mike list --json | python3 -c 'import json, sys; aliases = {v["version"]: v["aliases"] for v in json.load(sys.stdin)}; latest = sys.argv[1]; sys.exit(0 if latest in aliases and "latest" not in aliases[latest] else 1)' "$$LATEST_VERSION"; then \
+		echo "Moving the latest alias to $$LATEST_VERSION, which its release deploy didn't do"; \
+		mike alias --push --update-aliases "$$LATEST_VERSION" latest; \
+	fi; \
 	mike set-default --push latest; \
 	mike list

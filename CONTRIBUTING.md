@@ -6,6 +6,7 @@
 - [Reporting issues](#reporting-issues)
 - [Escalating to the CRA steward](#escalating-to-the-cra-steward)
 - [Contribution flow](#contribution-flow)
+- [Building from source](#building-from-source)
 - [Local setup](#local-setup)
   - [Deploy k8gb locally](#deploy-k8gb-locally)
   - [Upgrade k8gb to local candidate](#upgrade-k8gb-to-local-candidate)
@@ -22,10 +23,7 @@
   - [Signature](#signature)
   - [Changelog](#changelog)
 - [Documentation](#documentation)
-- [k8gb.io website](#k8gbio-website)
-  - [Local website authoring and testing](#local-website-authoring-and-testing)
-    - [Using custom SSL CA certificate](#using-custom-ssl-ca-certificate)
-    - [.env support](#env-support)
+  - [Theme and layout](#theme-and-layout)
 - [End-to-end demo helper](#end-to-end-demo-helper)
 - [Release process](#release-process)
   - [Signed releases](#signed-releases)
@@ -40,7 +38,7 @@ This document outlines the resources and guidelines necessary to follow by contr
 ## Getting started
 
 - Fork the repository on GitHub
-- See the [local playground guide](docs/local.md) for local dev environment setup
+- See the [local playground guide](https://github.com/k8gb-io/k8gb/blob/master/docs/local.md) for local dev environment setup
 
 ## Getting help
 
@@ -53,7 +51,19 @@ Another great way to get help is to attend the community meetings. Community mee
 ## Reporting issues
 
 Reporting bugs is one of the best ways to contribute.
-Feel free to open an issue describing your problem or question.
+Before opening an issue, search the [existing issues](https://github.com/k8gb-io/k8gb/issues) to see whether the problem has already been reported.
+If it hasn't, [open a new issue](https://github.com/k8gb-io/k8gb/issues/new) and include:
+
+- the k8gb version (Helm chart and app version)
+- the Kubernetes version and distribution, and how many clusters are involved
+- the DNS provider, for example Route53, Infoblox or Cloudflare
+- the `Gslb` resource and Helm values involved, with any secrets removed
+- the k8gb controller logs, for example `kubectl logs -n <namespace> -l name=k8gb`
+- the steps to reproduce, what you expected to happen, and what happened instead
+
+Questions are welcome too, as an issue or in the channels listed under [Getting help](#getting-help).
+
+Please don't report security vulnerabilities in public issues. Follow [SECURITY.md](SECURITY.md) instead.
 
 ## Escalating to the CRA steward
 
@@ -79,6 +89,18 @@ Following is a rough outline for the contributor's workflow:
 - Submit a pull request to k8gb-io/k8gb GitHub repository.
 - Resolve review comments.
 - PR must receive an "LGTM" approval from at least one maintainer listed in the `CODEOWNERS` file.
+
+## Building from source
+
+k8gb is written in Go. The Go version and all library dependencies are pinned in [`go.mod`](https://github.com/k8gb-io/k8gb/blob/master/go.mod), and [`DEPENDENCY.md`](https://github.com/k8gb-io/k8gb/blob/master/DEPENDENCY.md) describes how dependencies are managed.
+The tools needed to build and test locally (Go, yq v4, Git, Docker, kubectl, Helm and k3d) are listed in the [environment prerequisites](docs/local.md#environment-prerequisites) of the local playground guide.
+
+From the repository root:
+
+- `make test` generates code and CRD manifests and runs the unit tests.
+- `make lint` installs the pinned golangci-lint version and runs it.
+- `make release-images` builds the k8gb binaries and container image locally with GoReleaser, as a snapshot that publishes nothing.
+- `make upgrade-candidate` builds an image from your working tree and deploys it to the local test clusters, see [Local setup](#local-setup).
 
 ## Local setup
 
@@ -158,7 +180,7 @@ There is a dedicated make target available for Goland:
 3. Attach debugger of your IDE to port `2345`.
 
 ## Metrics
-More info about k8gb metrics can be found in the [metrics.md](docs/metrics.md) document.
+More info about k8gb metrics can be found in the [metrics.md](https://github.com/k8gb-io/k8gb/blob/master/docs/metrics.md) document.
 If you need to check and query the k8gb metrics locally, you can install a Prometheus in the local clusters using the `make deploy-prometheus` command.
 
 The deployed Prometheus scrapes metrics from the dedicated k8gb operator endpoint and makes them accessible via Prometheus web UI:
@@ -265,65 +287,51 @@ Pull requests should also use the appropriate project labels ("bug", "enhancemen
 
 If a contribution changes existing APIs or the user interface, include enough documentation to explain the new or updated feature.
 
-k8gb.io is built from this repository with MkDocs (`mkdocs.yml`). The same
-markdown is also read on GitHub, so link style depends on where the file lives:
+k8gb.io is built from this repository with [Zensical](https://zensical.org), which
+reads `mkdocs.yml`. The same markdown is also read on GitHub, so link style depends
+on where the file lives:
 
 - **Repository-root files** (`README.md`, `CONTRIBUTING.md`): use `docs/<page>.md`
-  so GitHub resolves the path. `docs/link_fixer.py` rewrites those hrefs when
-  MkDocs builds the site.
+  so GitHub resolves the path. `hack/docs_build.py prepare` rewrites those links
+  before each build, and `hack/docs_build.py restore` puts the files back.
 - **Files under `docs/`**: use same-tree relative links (`local.md`, `../metrics.md`).
 - **Targets outside `docs/`** (for example `adr/`): use a GitHub blob or tree URL.
-- **Symlinked nav pages**: keep paths correct for the real file; `link_fixer.py`
-  rewrites them for the MkDocs path (see `docs/crossplane_globalapp.md`).
+- **Symlinked nav pages**: keep paths correct for the real file; `hack/docs_build.py`
+  rewrites them for the site path (see `docs/crossplane_globalapp.md`).
 
-`mkdocs build --strict` fails the build if a markdown link does not resolve
-inside the docs tree.
+When adding a documentation page, list it in both `nav` and the `llmstxt` plugin's
+`sections` in `mkdocs.yml`. Check both lists manually. The strict build checks
+relative links and anchors but does not check for pages missing from navigation.
 
-## k8gb.io website
-
-k8gb.io website is a Jekyll-based static website generated from project markdown documentation and hosted by GitHub Pages.
-`gh-pages` branch contains the website source, including configuration, website layout, and styling.
-Markdown documents are automatically populated to `gh-pages` from the main branch and should be authored there.
-Changes to the k8gb.io website layout and styling should be checked out from the `gh-pages` branch and  PRs should be created against `gh-pages`.
-
-### Local website authoring and testing
-
-These instructions will help you to set up and use local website authoring and testing environment:
-
-- Check-out the [`gh-pages`](https://github.com/k8gb-io/k8gb/tree/gh-pages) branch
-- Create dedicated [GitHub Personal Access Token](https://github.com/settings/tokens/new) with `public_repo` permission and assign it to the `JEKYLL_GITHUB_TOKEN` environment variable:
-
-  ```sh
-  export JEKYLL_GITHUB_TOKEN=<your-github-token>
-  ```
-
-- Run `make` and serve the local copy of the k8gb.io website.
-
-  *The target utilizes the `jekyll/jekyll` docker container to avoid local environment pollution from Jekyll gem dependencies.*
-
-- Open the `http://localhost:4000/` page in your browser.
-- Website will get automatically rebuilt and refreshed in the browser to accommodate the related code changes.
-
-#### Using custom SSL CA certificate
-
-When the dev environment is behind a proxy, it might be required to use a custom SSL CA certificate,
-otherwise, Jekyll is not able to update its plugins and dependencies.
-Local website authoring target automatically detects and wires the SSL certificate to its docker container from the path provided by the `CUSTOM_CERT_PATH` environment variable:
+Before opening a docs PR, run the same checks CI runs:
 
 ```sh
-export CUSTOM_CERT_PATH=/path/to/custom/certificate.pem
+# Install once: https://lychee.cli.rs (or `brew install lychee`)
+make docs-linkcheck
+
+# Install once (Python 3.11+): pip install -r hack/docs-requirements.txt
+make docs-test docs-build-strict
 ```
 
-> NOTE: Certificate should be in a PEM format
+`docs-linkcheck` uses [lychee](https://github.com/lycheeverse/lychee) with
+`lychee.toml`. `docs-test` runs the docs helper tests. `docs-build-strict` runs
+`zensical build --strict` and checks the generated homepage and `llms.txt` files.
 
-#### .env support
+To preview the site while you edit, run `make docs-serve` and open http://localhost:8000.
+While it runs, `README.md`, `CONTRIBUTING.md` and the crossplane example README carry
+the rewritten links. Stop it with Ctrl+C before you commit: that puts the links back
+and keeps your edits, and it names any edited line whose links you should check.
 
-Environment variables can be stored in a local `.env` file in the project's root to retain their persistency between the authoring sessions:
+### Theme and layout
 
-```.env
-JEKYLL_GITHUB_TOKEN=<your-github-token>
-CUSTOM_CERT_PATH=<your-custom-ssl-certificate>
-```
+The site uses Zensical's `classic` variant, which keeps the Material for MkDocs look.
+
+- Variant, colors, fonts and features: `theme` in `mkdocs.yml`
+- Template overrides (header, homepage star banner): `overrides/`
+- Extra styles: `docs/stylesheets/extra.css`
+
+Zensical's [customization docs](https://zensical.org/docs/customization/) list the
+template blocks and CSS variables you can override.
 
 ## End-to-end demo helper
 
