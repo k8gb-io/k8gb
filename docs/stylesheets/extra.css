@@ -252,6 +252,7 @@
   box-shadow: inset 0 0 0 1px var(--k8-line);
 }
 .md-search__button:is(:hover, :focus) { background-color: var(--k8-surface); color: var(--k8-ink); }
+.md-search__button::before { background-color: currentColor; }
 .md-search__button::after {
   background: var(--k8-surface);
   box-shadow: inset 0 0 0 1px var(--k8-line);

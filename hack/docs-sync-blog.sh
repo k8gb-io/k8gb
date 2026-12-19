@@ -66,6 +66,18 @@ for version in "${versions[@]}"; do
 
   yq eval ".site_url = \"$site_url_base/$version\" | .extra.version.provider = \"mike\" | .site_dir = \"$site_dir\"" \
     mkdocs.yml > "$config_file"
+
+  # Older releases predate some footer destinations. Keep links local where
+  # possible and use the latest release only for missing pages or anchors.
+  for page in GOVERNANCE CODE_OF_CONDUCT SECURITY; do
+    if [[ ! -f "$ghpages_dir/$version/$page/index.html" ]]; then
+      yq eval -i ".extra.footer_links.$page = \"$site_url_base/latest/$page/\"" "$config_file"
+    fi
+  done
+  if ! grep -Eq '(id|name)="community-meetings"' "$ghpages_dir/$version/index.html"; then
+    yq eval -i ".extra.footer_links.meetings = \"$site_url_base/latest/#community-meetings\"" "$config_file"
+  fi
+
   zensical build --clean --config-file "$config_file"
 
   [[ -d "$site_dir/blog" ]] || die "zensical did not produce blog output for $version"
