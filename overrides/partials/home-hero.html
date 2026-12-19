@@ -1,0 +1,118 @@
+{#- Homepage bands: the hero globe, adopters, the pinned story and integrations. Included from
+    main.html only on the homepage. The README stays the page content below them. -#}
+<div class="k8-home">
+  <section class="hero" aria-labelledby="k8-hero-h">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <div id="poles" role="group" aria-label="Clusters. Each button fails or restores one cluster."></div>
+
+    <div class="hero-in">
+      <div class="copy">
+        <h1 id="k8-hero-h"><span class="ln"><span>Every query</span></span><span class="ln"><span>finds a <em>healthy</em></span></span><span class="ln"><span>cluster.</span></span></h1>
+        <p class="lede">DNS-based global load balancing that runs inside every Kubernetes cluster. <b>No single point of failure.</b></p>
+        <div class="run">
+          <div class="cmd"><code><span>$ </span>make deploy-full-local-setup</code><button type="button" data-copy="make deploy-full-local-setup"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy</span></button></div>
+          <a class="qs" href="#quick-start">Quick Start<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+        </div>
+      </div>
+      <div class="globe">
+        <div class="globe-stage" id="stage" aria-hidden="true"></div>
+        <div class="control">
+          <div class="seg" role="group" aria-label="Load balancing strategy">
+            <button type="button" data-mode="roundRobin">RoundRobin</button>
+            <button type="button" data-mode="weighted">Weighted</button>
+            <button type="button" data-mode="failover">Failover</button>
+            <button type="button" data-mode="geoip">GeoIP</button>
+          </div>
+          <div class="hint-row">
+            <p class="hint" id="hint"></p>
+            <button type="button" class="pause" aria-label="Pause animations" title="Pause animations"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M9 6v12M15 6v12"/><path class="play" d="M8 5.5v13l10.5-6.5z"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="adopters" aria-labelledby="adopters-h">
+    <h2 id="adopters-h" class="adopters-h">Used by</h2>
+    <div class="marquee">
+      <div class="track">
+        <ul class="logos">
+          <li><img src="{{ 'assets/home/adopters/millennium-bcp.svg' | url }}" alt="Millennium bcp" width="160" height="48" style="--h: 36px" loading="lazy"></li>
+          <li><img src="{{ 'assets/home/adopters/eficode.svg' | url }}" alt="Eficode" width="87" height="66" style="--h: 40px" loading="lazy"></li>
+          <li class="name">Open Systems</li>
+          <li class="name">PagBank</li>
+          <li><img src="{{ 'assets/home/adopters/darede.svg' | url }}" alt="Darede" width="300" height="135" style="--h: 50px" loading="lazy"></li>
+          <li><img src="{{ 'assets/home/adopters/envio.svg' | url }}" alt="envio" width="390" height="94" style="--h: 19px" loading="lazy"></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {#- One band, three steps. It starts as a plain list (.flat); story.js pins it where there is room.
+      The markers below the pin are what scrolling moves past: the step shown is the last one whose
+      marker has crossed the middle of the screen. -#}
+  <section class="story flat" id="story" aria-labelledby="story-h" data-step="0">
+    <h2 id="story-h" class="sr-only">How k8gb keeps answering</h2>
+    <div class="story-pin">
+      <div class="story-in">
+        <div class="story-copy">
+          <ol class="steps">
+            <li class="on">Every cluster runs k8gb <em>next to its own DNS.</em></li>
+            <li>Ask any of them. <em>Only ready clusters are in the answer.</em></li>
+            <li>Lose one. <em>The rest keep answering.</em></li>
+          </ol>
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p class="story-hint">Drag to turn. Click a cluster to fail it.</p>
+        </div>
+        <div class="story-stage">
+          <div class="mesh-stage" id="mesh-stage">
+            <canvas id="mesh-canvas" aria-hidden="true"></canvas>
+            <div class="mesh-labels" id="mesh-labels" role="group" aria-label="Clusters in the mesh"></div>
+          </div>
+          <div class="answer" id="answer">
+            <div class="qname" role="img"></div>
+            <ul class="chips" aria-label="A records"></ul>
+          </div>
+          <div class="answer-full" id="answer-full">
+            <div class="qname" role="img"></div>
+            <div class="ttl-row"><span>TTL</span><span class="ttl-bar" aria-hidden="true"><i></i></span><span class="ttl-s">30s</span></div>
+            <ol class="recs" aria-label="A records"></ol>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="markers" aria-hidden="true"><i></i><i></i><i></i></div>
+  </section>
+
+  <section class="fits" id="fits" aria-labelledby="fits-h">
+    <div class="fits-in">
+      <h2 id="fits-h" class="lines"><span class="ln"><span>Works with the DNS</span></span><span class="ln"><span><em>you already run.</em></span></span></h2>
+      <div class="fits-row">
+        <h3 id="fits-dns">DNS providers</h3>
+        <ul aria-labelledby="fits-dns">
+          <li><a href="{{ 'deploy_route53/' | url }}">AWS Route 53</a></li>
+          <li><a href="{{ 'deploy_azuredns/' | url }}">Azure DNS</a></li>
+          <li><a href="{{ 'provider_gcp/' | url }}">Google Cloud DNS</a></li>
+          <li><a href="{{ 'deploy_ns1/' | url }}">NS1</a></li>
+          <li><a href="{{ 'deploy_infoblox/' | url }}">Infoblox</a></li>
+          <li><a href="{{ 'deploy_cloudflare/' | url }}">Cloudflare</a></li>
+          <li><a href="{{ 'deploy_windowsdns/' | url }}">Windows DNS</a></li>
+          <li><a href="{{ 'provider_rfc2136/' | url }}">RFC 2136 and BIND 9</a></li>
+        </ul>
+      </div>
+      <div class="fits-row">
+        <h3 id="fits-k8s">Kubernetes resources</h3>
+        <ul aria-labelledby="fits-k8s">
+          <li><a href="{{ 'resource_ref/' | url }}#gatewayapi-httproute">Gateway API routes</a></li>
+          <li><a href="{{ 'resource_ref/' | url }}#ingress">Ingress</a></li>
+          <li><a href="{{ 'resource_ref/' | url }}#istio-virtual-service">Istio VirtualService</a></li>
+          <li><a href="{{ 'resource_ref/' | url }}#loadbalancer-service">LoadBalancer Service</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <p class="sr-only" id="k8-announce" aria-live="polite"></p>
+</div>
+<script src="{{ 'assets/home/vendor/motion.js' | url }}" defer></script>
+<script type="module" src="{{ 'assets/home/js/home.js' | url }}"></script>
