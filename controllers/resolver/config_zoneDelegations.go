@@ -39,18 +39,20 @@ func parseZoneDelegations(config *Config) (*v1beta1io.ZoneDelegationList, error)
 			if len(touple) != 3 {
 				return items, fmt.Errorf("invalid format of delegation zones: %s", z)
 			}
-			negTTL, err := strconv.Atoi(strings.Trim(touple[2], " "))
+			negTTL, err := strconv.Atoi(strings.TrimSpace(touple[2]))
 			if err != nil {
 				return nil, fmt.Errorf("invalid value of delegation zones: %s", z)
 			}
+			// The load balanced zone is also the resource name, so both must use the trimmed value.
+			loadBalancedZone := strings.TrimSpace(touple[1])
 			items = append(items,
 				v1beta1io.ZoneDelegation{
 					ObjectMeta: metav1.ObjectMeta{
-						Name: touple[1],
+						Name: loadBalancedZone,
 					},
 					Spec: v1beta1io.ZoneDelegationSpec{
-						ParentZone:       strings.Trim(touple[0], " "),
-						LoadBalancedZone: strings.Trim(touple[1], " "),
+						ParentZone:       strings.TrimSpace(touple[0]),
+						LoadBalancedZone: loadBalancedZone,
 						DoFinalize:       false,
 						DNSZoneNegTTL:    negTTL,
 					},
@@ -60,7 +62,8 @@ func parseZoneDelegations(config *Config) (*v1beta1io.ZoneDelegationList, error)
 	}
 
 	var zdList = &v1beta1io.ZoneDelegationList{Items: []v1beta1io.ZoneDelegation{}}
-	zones := strings.TrimSuffix(strings.TrimSuffix(config.DNSZones, ";"), " ")
+	// Trim surrounding whitespace first so a trailing "; " or newline is handled like a trailing ";".
+	zones := strings.TrimSuffix(strings.TrimSpace(config.DNSZones), ";")
 	if len(zones) == 0 {
 		return zdList, nil
 	}

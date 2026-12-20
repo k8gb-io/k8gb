@@ -854,6 +854,58 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc3.eee`
 	}
 }
 
+// TestParseDNSZonesTrimsWhitespace verifies that whitespace around DNS_ZONES fields and separators
+// is removed from both the spec and the ZoneDelegation name, which becomes the Kubernetes resource name.
+func TestParseDNSZonesTrimsWhitespace(t *testing.T) {
+	tests := []struct {
+		name      string
+		dnsZones  string
+		wantNames []string
+		wantTTLs  []int
+	}{
+		{
+			name:      "spaces around fields and separators",
+			dnsZones:  "example.com: cloud.example.com: 50; example.io:cloud.example.io: 30 ;",
+			wantNames: []string{"cloud.example.com", "cloud.example.io"},
+			wantTTLs:  []int{50, 30},
+		},
+		{
+			name:      "spaces on both sides of the load balanced zone",
+			dnsZones:  "cloud.example.com: k8gb-test.gslb.cloud.example.com :60;",
+			wantNames: []string{"k8gb-test.gslb.cloud.example.com"},
+			wantTTLs:  []int{60},
+		},
+		{
+			name:      "semicolon followed by trailing space",
+			dnsZones:  "example.com:cloud.example.com:30; ",
+			wantNames: []string{"cloud.example.com"},
+			wantTTLs:  []int{30},
+		},
+		{
+			name:      "trailing newline",
+			dnsZones:  "example.com:cloud.example.com:30\n",
+			wantNames: []string{"cloud.example.com"},
+			wantTTLs:  []int{30},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			list, err := parseZoneDelegations(&Config{DNSZones: test.dnsZones, ClusterGeoTag: "us", GlueAPrefix: "gslb-ns-"})
+			assert.NoError(t, err)
+
+			var names []string
+			var ttls []int
+			for _, zd := range list.Items {
+				assert.Equal(t, zd.Spec.LoadBalancedZone, zd.Name)
+				names = append(names, zd.Name)
+				ttls = append(ttls, zd.Spec.DNSZoneNegTTL)
+			}
+			assert.Equal(t, test.wantNames, names)
+			assert.Equal(t, test.wantTTLs, ttls)
+		})
+	}
+}
+
 func setEnvVarsFromString(envStr string) (cleanup func()) {
 	lines := strings.Split(envStr, ";")
 	// Map for storing old values
