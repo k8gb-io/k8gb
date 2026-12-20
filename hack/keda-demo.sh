@@ -182,10 +182,23 @@ queue_length() {
   redis_cli "$1" LLEN jobs 2>/dev/null | tr -d '\r' || printf '?'
 }
 
+# replicas <context>: ready pods of the demo Deployment, or "?" when kubectl fails.
 replicas() {
   local value
-  value="$(kubectl --context "$1" -n "$NAMESPACE" get deployment "$DEPLOYMENT_NAME" -o jsonpath='{.status.readyReplicas}' 2>/dev/null || true)"
+  value="$(kubectl --context "$1" -n "$NAMESPACE" get deployment "$DEPLOYMENT_NAME" -o jsonpath='{.status.readyReplicas}' 2>/dev/null)" || {
+    printf '?'
+    return
+  }
+  # Kubernetes omits readyReplicas when no pod is ready.
   printf '%s' "${value:-0}"
+}
+
+# scaled_to_zero <context>: true only when KEDA set the desired replicas to 0 and no pods remain,
+# so a pod that is briefly unready does not count as a scale to zero.
+scaled_to_zero() {
+  local value
+  value="$(kubectl --context "$1" -n "$NAMESPACE" get deployment "$DEPLOYMENT_NAME" -o jsonpath='{.spec.replicas}/{.status.replicas}' 2>/dev/null)" || return 1
+  [[ "$value" == "0/" || "$value" == "0/0" ]]
 }
 
 gslb_health() {
@@ -269,8 +282,11 @@ wait_until() {
   LAST_WAIT=$((SECONDS - start))
 }
 
-replicas_are() { [[ "$(replicas "$1")" == "$2" ]]; }
-replicas_at_least() { (( $(replicas "$1") >= $2 )); }
+replicas_at_least() {
+  local value
+  value="$(replicas "$1")"
+  [[ "$value" =~ ^[0-9]+$ ]] && (( value >= $2 ))
+}
 health_is() { [[ "$(gslb_health "$1")" == "$2" ]]; }
 answers_from() { [[ "$(probe_region)" == "$1" ]]; }
 
@@ -297,7 +313,7 @@ run_demo() {
   drain "$PRIMARY_CONTEXT"
   local start=$SECONDS
   # Timers start after each action completes, so they measure KEDA and k8gb only.
-  wait_until "KEDA scaled $PRIMARY_CONTEXT to zero" replicas_are "$PRIMARY_CONTEXT" 0
+  wait_until "KEDA scaled $PRIMARY_CONTEXT to zero" scaled_to_zero "$PRIMARY_CONTEXT"
   results+=("idle: queue drained -> scaled to zero: ${LAST_WAIT}s")
   wait_until "Gslb reports $PRIMARY_CONTEXT Unhealthy" health_is "$PRIMARY_CONTEXT" Unhealthy
   wait_until "$DEMO_HOST answers from $secondary_region" answers_from "$secondary_region"

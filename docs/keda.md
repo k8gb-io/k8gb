@@ -125,7 +125,7 @@ The failover timings above are the sum of several independent settings:
 | `spec.strategy.dnsTtlSeconds` | `Gslb` | How long clients may keep using an old answer |
 
 ## Run the demo
-
+clayd
 The demo deploys the architecture above to the [local playground](local.md): a Redis work queue, a podinfo workload that replies with its region name, a KEDA `ScaledObject` that scales the workload from the queue length, and a failover `Gslb` with `eu` as the primary. By default, `eu` may scale to zero and `us` keeps at least one replica.
 
 Start the playground and install KEDA in both clusters:
@@ -170,10 +170,17 @@ To try other region settings, call the script directly. `CONTEXTS` lists `contex
 ```sh
 CONTEXTS="k3d-test-gslb1:eu:1 k3d-test-gslb2:us:0" ./hack/keda-demo.sh deploy
 ./hack/keda-demo.sh drain k3d-test-gslb2
+# drain returns at once; wait until KEDA has scaled us to zero (cooldown + polling)
+kubectl --context k3d-test-gslb2 -n keda-demo wait deployment/keda-demo \
+  --for=jsonpath='{.spec.replicas}'=0 --timeout=120s
 ./hack/keda-demo.sh break k3d-test-gslb1
+# give k8gb one reconcile (about 10 s in the playground) to mark eu Unhealthy
 ./hack/keda-demo.sh status
+./hack/keda-demo.sh probe   # prints none: the hostname has no healthy records
 ./hack/keda-demo.sh repair k3d-test-gslb1
 ```
+
+`drain` only empties the queue, so without the wait step `break` can run while the secondary still has pods, and you never see the outage window.
 
 Remove the demo when you are done (KEDA stays installed):
 
