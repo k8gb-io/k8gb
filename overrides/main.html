@@ -3,9 +3,7 @@
 
 {#- llms.txt pointer for AI agents, placed before the header so agent checks find it
     near the top of the page. The Markdown copies get the same line from
-    hack/llmstxt_preprocess.py. The hide rule lives here, not in extra.css, because
-    hack/docs-sync-blog.sh copies blog pages into older versions whose extra.css
-    doesn't have it. tabindex="-1" keeps the hidden link out of the keyboard tab order. -#}
+    hack/llmstxt_preprocess.py. Keep the hidden link out of the keyboard tab order. -#}
 {% block extrahead %}
   {{ super() }}
   {% include "partials/chrome-styles.html" %}

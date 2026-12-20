@@ -100,9 +100,9 @@ jobs:
             fi
           done
 
-      - name: Sync blog posts to all versions
+      - name: Rebuild published releases with the current theme and blog
         if: github.ref == 'refs/heads/master'
-        run: make docs-sync-blog
+        run: make docs-rebuild-versions
 
       - name: Update v0.20.0 documentation from Sandbox to Incubating
         if: github.ref == 'refs/heads/master'
