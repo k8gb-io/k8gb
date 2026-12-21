@@ -37,12 +37,13 @@ type FakeDNSSettings struct {
 
 // DNSMock acts as DNS server but returns mock values
 type DNSMock struct {
-	serveErr     chan error
-	settings     FakeDNSSettings
-	records      map[uint16][]dns.RR
-	extraRecords map[string][]dns.RR
-	server       *dns.Server
-	err          error
+	serveErr           chan error
+	settings           FakeDNSSettings
+	records            map[uint16][]dns.RR
+	authorityNSRecords []dns.RR
+	extraRecords       map[string][]dns.RR
+	server             *dns.Server
+	err                error
 }
 
 type Result struct {
@@ -101,12 +102,20 @@ func (m *DNSMock) AddTXTRecord(fqdn string, strings ...string) *DNSMock {
 }
 
 func (m *DNSMock) AddNSRecord(fqdn, nsName string) *DNSMock {
-	ns := &dns.NS{
+	m.authorityNSRecords = append(m.authorityNSRecords, newNSRecord(fqdn, nsName))
+	return m
+}
+
+func (m *DNSMock) AddNSAnswerRecord(fqdn, nsName string) *DNSMock {
+	m.records[dns.TypeNS] = append(m.records[dns.TypeNS], newNSRecord(fqdn, nsName))
+	return m
+}
+
+func newNSRecord(fqdn, nsName string) *dns.NS {
+	return &dns.NS{
 		Hdr: dns.RR_Header{Name: fqdn, Rrtype: dns.TypeNS, Class: dns.ClassINET, Ttl: 0},
 		Ns:  nsName,
 	}
-	m.records[dns.TypeNS] = append(m.records[dns.TypeNS], ns)
-	return m
 }
 
 func (m *DNSMock) AddARecord(fqdn string, ip net.IP) *DNSMock {
@@ -191,11 +200,15 @@ func (m *DNSMock) handleReflect(w dns.ResponseWriter, r *dns.Msg) {
 
 	for _, rr := range m.records[question.Qtype] {
 		if rr.Header().Name == question.Name || m.settings.Dump {
-			if rr.Header().Rrtype == dns.TypeNS {
-				msg.Ns = append(msg.Ns, rr)
-				continue
-			}
 			msg.Answer = append(msg.Answer, rr)
+		}
+	}
+
+	if question.Qtype == dns.TypeNS {
+		for _, rr := range m.authorityNSRecords {
+			if rr.Header().Name == question.Name || m.settings.Dump {
+				msg.Ns = append(msg.Ns, rr)
+			}
 		}
 	}
 
