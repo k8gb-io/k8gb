@@ -9,7 +9,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-from docs_build import ROOT, REWRITES, DocsBuildError, check_site, fix_llmstxt
+from docs_build import (
+    ROOT, REWRITES, DocsBuildError, check_site, fix_llmstxt, write_atomic,
+)
 
 RELEASE = re.compile(r'v[0-9]+\.[0-9]+\.[0-9]+')
 HEADING = re.compile(r'<h[1-6]\b[^>]*\bid="([^"]+)"')
@@ -74,12 +76,23 @@ def version_config(tag, plugins, docs, base, version, latest):
     }
 
 
+def rewrite_sources(tree):
+    # Replace symlinks with rewritten regular files instead of writing through
+    # them: docs/crossplane_globalapp.md shares its target with a page that older
+    # tags also build directly from docs/examples/crossplane/globalapp/README.md.
+    for name, rewrite in REWRITES.items():
+        path = tree / name
+        if path.is_file():
+            content = rewrite(path.read_text(encoding='utf-8')).encode('utf-8')
+            write_atomic(path, content)
+
+
 def prepare_version(tree, version, latest):
     docs = tree / 'docs'
     config = version_config(
         read_yaml(tree / 'mkdocs.yml', '{ "nav": .nav, "exclude_docs": .exclude_docs }'),
         read_yaml(ROOT / 'mkdocs.yml', '.plugins'), docs,
-        os.environ.get('SITE_URL_BASE', 'https://k8gb.io').rstrip('/'), version, latest)
+        os.environ.get('SITE_URL_BASE', 'https://www.k8gb.io').rstrip('/'), version, latest)
     (tree / 'mkdocs.yml').write_text(json.dumps(config), encoding='utf-8')
 
     # Replace the tag's blog completely so deleted posts do not reappear.
@@ -93,11 +106,8 @@ def prepare_version(tree, version, latest):
     shutil.copyfile(ROOT / 'hack/llmstxt_preprocess.py', tree / 'hack/llmstxt_preprocess.py')
     (docs / 'link_fixer.py').unlink(missing_ok=True)
 
-    # The disposable checkout preserves symlinks and the release's page dates.
-    for name, rewrite in REWRITES.items():
-        path = tree / name
-        if path.is_file():
-            path.write_text(rewrite(path.read_text(encoding='utf-8')), encoding='utf-8')
+    # Page dates still come from the tag commit's Git history.
+    rewrite_sources(tree)
     if version == 'v0.17.0':
         # This release removed ingress_annotations.md but kept a link in Liqo.
         liqo = docs / 'liqo.md'

@@ -1,5 +1,6 @@
 """Tests for rebuilding versioned documentation. Run with make docs-test."""
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -45,6 +46,48 @@ class VersionConfigTest(unittest.TestCase):
         self.assertEqual(cfg['exclude_docs'], tag['exclude_docs'])
         self.assertEqual(cfg['extra']['footer_links'], {})
         self.assertEqual(cfg['plugins'][1]['llmstxt']['base_url'], 'https://www.k8gb.io/latest/')
+
+
+class PrepareVersionTest(unittest.TestCase):
+    def test_symlink_rewrites_leave_shared_target_untouched_and_www_base(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base = Path(tmp.name)
+        tree = base / 'source'
+        docs = tree / 'docs'
+        target = docs / 'examples/crossplane/globalapp'
+        target.mkdir(parents=True)
+        (tree / 'hack').mkdir()
+        (tree / 'README.md').write_text('[intro](docs/intro.md)\n', encoding='utf-8')
+        (docs / 'index.md').symlink_to('../README.md')
+        original = '![health](assets/crossplane-function-health-monitoring.png)\n'
+        (target / 'README.md').write_text(original, encoding='utf-8')
+        (docs / 'crossplane_globalapp.md').symlink_to('examples/crossplane/globalapp/README.md')
+
+        root = base / 'root'
+        for sub in ('overrides', 'docs/blog', 'docs/stylesheets', 'hack'):
+            (root / sub).mkdir(parents=True)
+        (root / 'hack/llmstxt_preprocess.py').touch()
+
+        plugins = [{'llmstxt': {'base_url': 'https://www.k8gb.io/latest/'}}]
+        tag = {'nav': [{'Home': 'index.md'}]}
+        env = {k: v for k, v in os.environ.items() if k != 'SITE_URL_BASE'}
+        with patch.object(versions, 'ROOT', root), \
+                patch.object(versions, 'read_yaml', side_effect=[tag, plugins]), \
+                patch.dict(os.environ, env, clear=True):
+            versions.prepare_version(tree, 'v0.20.0', False)
+
+        self.assertFalse((docs / 'index.md').is_symlink())
+        self.assertEqual((docs / 'index.md').read_text(encoding='utf-8'), '[intro](intro.md)\n')
+        crossplane = docs / 'crossplane_globalapp.md'
+        self.assertFalse(crossplane.is_symlink())
+        self.assertIn('](examples/crossplane/globalapp/assets/',
+                      crossplane.read_text(encoding='utf-8'))
+        self.assertEqual((target / 'README.md').read_text(encoding='utf-8'), original)
+
+        cfg = json.loads((tree / 'mkdocs.yml').read_text(encoding='utf-8'))
+        self.assertEqual(cfg['site_url'], 'https://www.k8gb.io/v0.20.0/')
+        self.assertEqual(cfg['plugins'][0]['llmstxt']['base_url'], 'https://www.k8gb.io/v0.20.0/')
 
 
 class RebuildTest(unittest.TestCase):
