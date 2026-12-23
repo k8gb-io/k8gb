@@ -40,13 +40,12 @@ This works across all supported resource types: Ingress, LoadBalancer Service, I
 
 ## Precedence
 
-When determining exposed IPs, k8gb checks annotations in this order:
+For application IPs, k8gb uses the first configured source:
 
 1. `k8gb.io/exposed-hostnames` — resolve hostnames dynamically
 2. `k8gb.io/exposed-ip-addresses` — use static IP addresses
-3. Resource status — fall back to IPs from the resource's `.status.loadBalancer`
-
-If `exposed-hostnames` is set, it takes precedence over `exposed-ip-addresses`.
+3. The cluster-wide [`k8gb.clusterExposedIPs`](./exposing_dns.md#bare-metal-clusters-behind-static-nat) Helm value.
+4. Address discovery from the referenced resource, such as [a Gateway's `status.addresses`](./address_discovery.md#gateway-api-address-discovery-for-applications).
 
 ## Validation
 

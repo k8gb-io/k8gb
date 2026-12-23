@@ -1,4 +1,12 @@
-# Automatic CoreDNS exposed IP discovery
+# Address Discovery
+
+k8gb discovers addresses at two layers:
+
+- [CoreDNS delegation](#automatic-coredns-exposed-ip-discovery): IPs that DNS resolvers use to reach CoreDNS.
+- [Gateway address discovery](#gateway-api-address-discovery-for-applications): IPs that k8gb will reference in `Gslb` `A` records.
+
+## Automatic CoreDNS exposed IP discovery
+
 k8gb automatically discovers the correct IP addresses for DNS delegation during bootstrap.
 
 ## How Address Discovery Works
@@ -27,3 +35,15 @@ metadata:
 spec:
 ...
 ```
+
+## Gateway API address discovery for applications
+
+For a `Gslb` that references a Gateway API route, k8gb reads the Gateway's `status.addresses`
+unless an [address override](./exposed-hostnames.md#precedence) is set.
+
+From Gateway status, k8gb uses `IPAddress` entries, resolves `Hostname` entries,
+and ignores implementation-specific types.
+
+k8gb follows CNAMEs when resolving Gateway hostnames and publishes the resulting IPv4 addresses as `A` records.
+It resolves hostnames again on each `Gslb` reconciliation, which runs periodically unless
+`k8gb.reconcileRequeueSeconds` is set to `0`.

@@ -201,6 +201,7 @@ func GetGslbExposedIPs(gateway *gatewayapiv1.Gateway, gslbAnnotations map[string
 
 	// if there is no annotation -> fetch the IP addresses from the Status of the Gateway resource
 	gslbIngressIPs := []string{}
+	var unsupportedAddress *gatewayapiv1.GatewayStatusAddress
 	for _, address := range gateway.Status.Addresses {
 		switch {
 		case address.Type == nil, *address.Type == gatewayapiv1.AddressType("IPAddress"):
@@ -213,14 +214,19 @@ func GetGslbExposedIPs(gateway *gatewayapiv1.Gateway, gslbAnnotations map[string
 			}
 			gslbIngressIPs = append(gslbIngressIPs, IPs...)
 		default:
-			log.Warn().
-				Str("gateway", gateway.Name).
-				Str("namespace", gateway.Namespace).
-				Str("address", address.Value).
-				Msg("Unsupported address type")
-			return nil, fmt.Errorf("unsupported address type %s", *address.Type)
+			if unsupportedAddress == nil {
+				unsupportedAddress = &address
+			}
 		}
 	}
 
+	if len(gslbIngressIPs) == 0 && unsupportedAddress != nil {
+		log.Warn().
+			Str("gateway", gateway.Name).
+			Str("namespace", gateway.Namespace).
+			Str("address", unsupportedAddress.Value).
+			Msg("Unsupported address type")
+		return nil, fmt.Errorf("unsupported address type %s", *unsupportedAddress.Type)
+	}
 	return gslbIngressIPs, nil
 }
