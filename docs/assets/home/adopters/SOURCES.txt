@@ -1,6 +1,6 @@
 # Adopter logos on the homepage
 
-The homepage shows the organizations listed in [ADOPTERS.md](../../../../ADOPTERS.md).
+The homepage shows the organizations listed in ADOPTERS.md.
 Each logo is the company's own file, taken from its own website on 2026-12-05 and shown
 as published: same colours, no filters, only resized. The logos are trademarks of their
 owners. Absa is not in the strip: the CNCF website guidelines allow the homepage to say
@@ -16,3 +16,5 @@ the project was originally created there, and the README below the strip says so
 | PagBank | none, name shown | https://pagbank.com.br/ publishes a white wordmark for dark backgrounds and a "20 anos" anniversary version. |
 
 To add a logo, use the company's own file, keep it unmodified, and add a row here.
+
+This is a .txt file so that the docs build doesn't turn it into a page.
