@@ -8,6 +8,10 @@
   {{ super() }}
   {% include "partials/chrome-styles.html" %}
   <style>.k8gb-agent-hint{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}</style>
+  {#- The homepage bands load their styles only on the homepage (page.url is "" there). -#}
+  {% if page and page.url == "" %}
+    <link rel="stylesheet" href="{{ 'assets/home/home.css' | url }}">
+  {% endif %}
 {% endblock %}
 
 {% block header %}
@@ -15,6 +19,14 @@
     <p>For AI agents: the complete k8gb documentation index is at <a href="https://www.k8gb.io/latest/llms.txt" tabindex="-1">https://www.k8gb.io/latest/llms.txt</a>.</p>
   </div>
   {{ super() }}
+{% endblock %}
+
+{#- The homepage bands sit under the header, above the README content. -#}
+{% block tabs %}
+  {{ super() }}
+  {% if page and page.url == "" %}
+    {% include "partials/home-hero.html" %}
+  {% endif %}
 {% endblock %}
 
 {% block scripts %}
