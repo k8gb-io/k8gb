@@ -103,11 +103,15 @@
       </div>
       <div class="fits-row">
         <h3 id="fits-k8s">Kubernetes resources</h3>
+        {#- v0.16.0 has no Gateway API support, and its resource page has no heading per resource. -#}
+        {% set v0_16 = "/v0.16.0" in (config.site_url or "") %}
         <ul aria-labelledby="fits-k8s">
+          {% if not v0_16 %}
           <li><a href="{{ 'resource_ref/' | url }}#gatewayapi-httproute">Gateway API routes</a></li>
-          <li><a href="{{ 'resource_ref/' | url }}#ingress">Ingress</a></li>
-          <li><a href="{{ 'resource_ref/' | url }}#istio-virtual-service">Istio VirtualService</a></li>
-          <li><a href="{{ 'resource_ref/' | url }}#loadbalancer-service">LoadBalancer Service</a></li>
+          {% endif %}
+          <li><a href="{{ 'resource_ref/' | url }}{{ '' if v0_16 else '#ingress' }}">Ingress</a></li>
+          <li><a href="{{ 'resource_ref/' | url }}{{ '' if v0_16 else '#istio-virtual-service' }}">Istio VirtualService</a></li>
+          <li><a href="{{ 'resource_ref/' | url }}{{ '' if v0_16 else '#loadbalancer-service' }}">LoadBalancer Service</a></li>
         </ul>
       </div>
     </div>
