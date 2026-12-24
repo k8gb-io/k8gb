@@ -35,6 +35,7 @@ jobs:
           egress-policy: block
           # Audit: https://github.com/k8gb-io/k8gb/actions/runs/34329541730
           # Include Go/tool downloads on cache misses and regional Kubernetes registry redirects.
+          # Docker Hub and registry.k8s.io serve runners hosted in AWS from S3 buckets.
           # Istio's chart repository redirects from blob.istio.io to istio-release.r2.istio.io.
           allowed-endpoints: >-
             api.github.com:443
@@ -50,12 +51,15 @@ jobs:
             auth.docker.io:443
             registry-1.docker.io:443
             production.cloudfront.docker.com:443
+            docker-images-prod.s3.dualstack.us-east-1.amazonaws.com:443
             ghcr.io:443
             pkg-containers.githubusercontent.com:443
             gcr.io:443
             k8s.gcr.io:443
             registry.k8s.io:443
             cdn.registry.k8s.io:443
+            prod-registry-k8s-io-us-east-1.s3.dualstack.us-east-1.amazonaws.com:443
+            prod-registry-k8s-io-us-west-2.s3.dualstack.us-west-2.amazonaws.com:443
             *-docker.pkg.dev:443
             registry.istio.io:443
             registry.k8gb.io:443

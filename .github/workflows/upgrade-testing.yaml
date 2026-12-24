@@ -20,9 +20,50 @@ jobs:
     runs-on: ubuntu-26.04
     if: ${{ !contains(github.event.pull_request.labels.*.name, 'renovate') }}
     steps:
-      # Keep Terratest exempt: Harden Runner sinkholes localhost DNS lookups
-      # used by Podinfo health probes, preventing the test pods from becoming ready.
-      # Follow-up: https://github.com/k8gb-io/k8gb/issues/2529
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          # Same endpoints as chainsaw.yaml, keep them in sync.
+          # Include Go/tool downloads on cache misses and regional Kubernetes registry redirects.
+          # Docker Hub and registry.k8s.io serve runners hosted in AWS from S3 buckets.
+          # Istio's chart repository redirects from blob.istio.io to istio-release.r2.istio.io.
+          allowed-endpoints: >-
+            api.github.com:443
+            github.com:443
+            objects.githubusercontent.com:443
+            raw.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            go.dev:443
+            dl.google.com:443
+            proxy.golang.org:443
+            storage.googleapis.com:443
+            sum.golang.org:443
+            auth.docker.io:443
+            registry-1.docker.io:443
+            production.cloudfront.docker.com:443
+            docker-images-prod.s3.dualstack.us-east-1.amazonaws.com:443
+            ghcr.io:443
+            pkg-containers.githubusercontent.com:443
+            gcr.io:443
+            k8s.gcr.io:443
+            registry.k8s.io:443
+            cdn.registry.k8s.io:443
+            prod-registry-k8s-io-us-east-1.s3.dualstack.us-east-1.amazonaws.com:443
+            prod-registry-k8s-io-us-west-2.s3.dualstack.us-west-2.amazonaws.com:443
+            *-docker.pkg.dev:443
+            registry.istio.io:443
+            registry.k8gb.io:443
+            get.helm.sh:443
+            coredns.github.io:443
+            kubernetes-sigs.github.io:443
+            kubernetes.github.io:443
+            blob.istio.io:443
+            istio-release.r2.istio.io:443
+            stefanprodan.github.io:443
+            k8gb.io:443
+            www.k8gb.io:443
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -79,6 +120,10 @@ jobs:
           set -o pipefail
           make terratest | tee ${{ github.workspace }}/tmp/terratest/all.log
           echo "::endgroup::"
+
+      - name: Verify that Harden Runner blocks egress
+        if: always()
+        run: bash hack/verify-harden-runner.sh
 
       - name: Print debug info
         if: always()
