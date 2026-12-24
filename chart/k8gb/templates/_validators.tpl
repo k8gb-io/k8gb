@@ -12,7 +12,7 @@
 {{- end -}}
 {{- end -}}
 
-# Validates that the zones in k8gb.dnsZones match the zones in extdns.domainFilters
+# Validates that every parentZone in k8gb.dnsZones is in extdns.domainFilters
 {{- define "validateDnsZones" -}}
 
 {{- if .Values.extdns.enabled }}
@@ -27,12 +27,6 @@
 {{- range $parentZone := $parentZones -}}
   {{- if not (has $parentZone $extdnsZones) -}}
     {{- fail (printf "Validation failed: Parent zone '%s' from k8gb.dnsZones is not present in extdns.domainFilters" $parentZone) -}}
-  {{- end -}}
-{{- end -}}
-
-{{- range $extdnsZone := $extdnsZones -}}
-  {{- if not (has $extdnsZone $parentZones) -}}
-    {{- fail (printf "Validation failed: Domain '%s' from extdns.domainFilters is not present in k8gb.dnsZones.parentZone" $extdnsZone) -}}
   {{- end -}}
 {{- end -}}
 
