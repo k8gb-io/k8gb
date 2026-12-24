@@ -1,11 +1,13 @@
 # K8GB
 
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 A Global Server Load Balancing solution with a focus on having cloud native qualities and work natively in a Kubernetes context. The term GSLB, as used in this context, obeys the same principles as defined in the following sources:
 
-- [What Is GSLB? Load Balancing Explained - Cloudflare](https://www.cloudflare.com/learning/cdn/glossary/global-server-load-balancing-gslb/)
-- [Global Server Load Balancing Definition - AVI Networks](https://www.vmware.com/topics/global-server-load-balancing)
-- [What is Global Server Load Balancing (GSLB)? - A10 Networks](https://www.a10networks.com/glossary/what-is-global-server-load-balancing/)
-- [Global Load Balancing, Caching and TTLs - NS1 - Important points on DNS Caching and how it affects GSLB](https://ns1.com/blog/global-load-balancing-caching-and-ttls)
+- [What Is GSLB? Load Balancing Explained - Cloudflare](<https://www.cloudflare.com/learning/cdn/glossary/global-server-load-balancing-gslb/>)
+- [Global Server Load Balancing Definition - AVI Networks](<https://www.vmware.com/topics/global-server-load-balancing>)
+- [What is Global Server Load Balancing (GSLB)? - A10 Networks](<https://www.a10networks.com/glossary/what-is-global-server-load-balancing/>)
+- [Global Load Balancing, Caching and TTLs - NS1 - Important points on DNS Caching and how it affects GSLB](<https://ns1.com/blog/global-load-balancing-caching-and-ttls>)
 
 In short, the ability to direct HTTP requests to a local load balancer (Kubernetes Ingress controller instances) based on the health of services (Pods) in multiple, potentially geographically dispersed, Kubernetes clusters whether on premises or in cloud. With additional options around what criteria to use (round robin, weighting, active/passive, etc.) when determining the best local load balancer/ingress instance to resolve.
 
@@ -15,7 +17,7 @@ The ability to load balance HTTP requests across multiple Kubernetes clusters, r
 
 ### Service health
 
-One important aspect of this solution is that the GSLB load balancing should be based on the availability of Kubernetes Pods that a GSLB enabled host represents. I.e. Pod health, as determined by the configured [liveness probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/) and [readiness probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/#define-readiness-probes) of a Pod should determine which resulting IP of the downstream Ingress will be resolved.
+One important aspect of this solution is that the GSLB load balancing should be based on the availability of Kubernetes Pods that a GSLB enabled host represents. I.e. Pod health, as determined by the configured [liveness probes](<https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/>) and [readiness probes](<https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/#define-readiness-probes>) of a Pod should determine which resulting IP of the downstream Ingress will be resolved.
 
 This is in contrast to most existing OSS GSLB solutions which focus on traditional ICMP, TCP and HTTP health checks.
 
@@ -30,7 +32,7 @@ The goal of this project is to provide an implementation of a cloud native GSLB 
 - Is lightweight in terms of resource requirements and runtime complexity
 - Runs well in a Kubernetes cluster
 - To achieve high availability/redundancy we should be able to run multiple instances (potentially across multiple data centers or clouds) with shared state
-- Use other proven, supported ([CNCF](https://www.cncf.io/projects/) projects as an example) and popular open source projects where applicable. Don't reinvent the wheel where not necessary
+- Use other proven, supported ([CNCF](<https://www.cncf.io/projects/>) projects as an example) and popular open source projects where applicable. Don't reinvent the wheel where not necessary
 - Allow end users to define their GSLB configuration via Kubernetes native means (resource annotations, CRD's etc.)
 - Provide observability into the operational health of the solution
 
@@ -38,9 +40,11 @@ The goal of this project is to provide an implementation of a cloud native GSLB 
 
 The following outlines some common use cases and what this solution should solve for.
 
-### 1. Basic Single cluster
+### 1\. Basic Single cluster
 
 At it's simplest, an HTTP request should be handled by a healthy service. This service might reside in multiple Kubernetes clusters, all of which might be in geographically disparate locations, including a/any cloud provider/s.
+
+![Basic Single Cluster Use Case](<https://www.k8gb.io/latest/images/gslb-basic.svg>)
 
 #### 1.1 Application team
 
@@ -70,29 +74,31 @@ Legacy `k8gb.absa.oss/v1beta1` resources are still accepted. Migration to `k8gb.
 On creating this `Gslb` resource, the k8gb controller watching the cluster where this resource is created, will:
 
 1. Lookup an `Ingress` resource that allow requests with the GSLB host (`app.cloud.example.com`). The ingress is handled by the cluster's Ingress controller
-1. Configure a health check strategy on the underlying `app` Pods. The Pods here are the Pods matched by the Service configured by `service.name`
-1. Based on the health (see [Service health](#service-health)) of those Pods, if at least one of the Pods is healthy, add DNS records with the external addresses of the cluster's nodes running the Ingress controllers
+2. Configure a health check strategy on the underlying `app` Pods. The Pods here are the Pods matched by the Service configured by `service.name`
+3. Based on the health (see [Service health](<#service-health>)) of those Pods, if at least one of the Pods is healthy, add DNS records with the external addresses of the cluster's nodes running the Ingress controllers
 
 #### 1.2 Client
 
 In the use case above, the following would describe a client request:
 
-1. Client makes a request to <https://app.cloud.example.com>
-1. In resolving the IP for `app.cloud.example.com`, the Recursive Resolver forwards the requests to one of the instances of k8gb
-1. One of the cluster Ingress node IPs is returned to the client. E.g. `10.0.100.20`
-1. The client, using the resolved IP of `10.0.100.20` now makes a connection and proceeds with the request. The request will be handled by one of the cluster's Ingress controllers and via the created GSLB Ingress resource, the request is proxied through to one of the available Pods as per the usual Kubernetes Ingress mechanics
+1. Client makes a request to [https://app.cloud.example.com](<https://app.cloud.example.com>)
+2. In resolving the IP for `app.cloud.example.com`, the Recursive Resolver forwards the requests to one of the instances of k8gb
+3. One of the cluster Ingress node IPs is returned to the client. E.g. `10.0.100.20`
+4. The client, using the resolved IP of `10.0.100.20` now makes a connection and proceeds with the request. The request will be handled by one of the cluster's Ingress controllers and via the created GSLB Ingress resource, the request is proxied through to one of the available Pods as per the usual Kubernetes Ingress mechanics
 
 #### 1.3 Outcome
 
 In this use case, only *Kubernetes cluster X* would be eligible to handle ingress traffic for `https://app.cloud.example.com` as there was no `Gslb` resource created in *Kubernetes cluster Y*.
 
-### 2. Basic Multi cluster
+### 2\. Basic Multi cluster
 
 In this use case, we create a second `Gslb` resource in *Kubernetes cluster Y* making both cluster **X** and **Y** eligible to handle ingress traffic. However, this use case should apply to any amount of clusters as well.
 
+![Basic Dual Cluster Use Case](<https://www.k8gb.io/latest/images/gslb-basic-multi-cluster.svg>)
+
 #### 2.1 Application team
 
-In this use case the same steps for [Application team](#11-application-team) are executed but on *Kubernetes cluster Y*. This means that the k8gb instance for cluster **Y** (assuming healthy Pods) will have added the Ingress node's external IP addresses.
+In this use case the same steps for [Application team](<#11-application-team>) are executed but on *Kubernetes cluster Y*. This means that the k8gb instance for cluster **Y** (assuming healthy Pods) will have added the Ingress node's external IP addresses.
 
 This means that from an overall k8gb perspective, there are now external IPs for *both* clusters, **X** and **Y**. This implies that all k8gb instances **share common state** and contain IPs for all eligible ingress nodes across *all* clusters. This enables any instance of k8gb to handle resolution for `Gslb` resource `hosts`'s.
 
@@ -101,34 +107,36 @@ This means that from an overall k8gb perspective, there are now external IPs for
 Once again, the client request is handled much the same as the first use case, except for the fact that the cluster ingress IP resolved will use a round robin strategy (the default strategy) between clusters **X** and **Y**.
 
 1. Same as basic use case
-1. Same as basic use case
-1. One of the cluster Ingress node IPs from cluster **X** is returned to the client. E.g. `10.0.100.20`
-1. The client, using the resolved IP of `10.0.100.20` now makes a connection and proceeds with the request
-1. On the next request, one of the cluster Ingress node IPs from cluster **Y** is returned to the client. E.g. `10.0.200.40`
-1. The client, using the resolved IP of `10.0.200.40` now makes a connection and proceeds with the request
+2. Same as basic use case
+3. One of the cluster Ingress node IPs from cluster **X** is returned to the client. E.g. `10.0.100.20`
+4. The client, using the resolved IP of `10.0.100.20` now makes a connection and proceeds with the request
+5. On the next request, one of the cluster Ingress node IPs from cluster **Y** is returned to the client. E.g. `10.0.200.40`
+6. The client, using the resolved IP of `10.0.200.40` now makes a connection and proceeds with the request
 
 #### 2.3 Outcome
 
 This use case demonstrates that clusters with healthy Pods should have their Ingress node IPs eligible for resolution, across *all* clusters configured with a `Gslb` resource with the same **`spec.name`**.
 
-> The load balancing strategy should be configurable, see [Load balancing strategies](#load-balancing-strategies)
+> The load balancing strategy should be configurable, see [Load balancing strategies](<#load-balancing-strategies>)
 
-### 3. Unhealthy service - Multi cluster
+### 3\. Unhealthy service - Multi cluster
 
 This use case demonstrates what should happen if the Pods in a cluster (in this use case, cluster **Y**) are not available or unhealthy.
 
+![Unhealthy Service Use Case](<https://www.k8gb.io/latest/images/gslb-unhealthy-multi-cluster.svg>)
+
 #### 3.1 Application team
 
-Same as the [multi cluster use case](#2-basic-multi-cluster).
+Same as the [multi cluster use case](<#2-basic-multi-cluster>).
 
 #### 3.2 Client
 
 1. Same as basic use case
-1. Same as basic use case
-1. Based on criteria, cluster Ingress node IPs from cluster **X** are returned (`10.0.100.20`), given that there are no healthy Pods in cluster **Y** and therefore those cluster Ingress node IPs for cluster **Y** have been **removed**
-1. The client, using the resolved IP of `10.0.100.20` now makes a connection and proceeds with the request
-1. On the next request, another one of the cluster Ingress node's IPs from cluster **X** is returned to the client. E.g. `10.0.100.21`
-1. The client, using the resolved IP of `10.0.100.21` now makes a connection and proceeds with the request
+2. Same as basic use case
+3. Based on criteria, cluster Ingress node IPs from cluster **X** are returned (`10.0.100.20`), given that there are no healthy Pods in cluster **Y** and therefore those cluster Ingress node IPs for cluster **Y** have been **removed**
+4. The client, using the resolved IP of `10.0.100.20` now makes a connection and proceeds with the request
+5. On the next request, another one of the cluster Ingress node's IPs from cluster **X** is returned to the client. E.g. `10.0.100.21`
+6. The client, using the resolved IP of `10.0.100.21` now makes a connection and proceeds with the request
 
 #### 3.3 Outcome
 
@@ -138,9 +146,9 @@ If the Pods in cluster **Y** were to once again become healthy (liveness and rea
 
 ## Load balancing strategies
 
-The following load balancing strategies, as it relates to resolving Ingress node IPs, should be provided as part of the initial implementation: * **roundRobin** * **weightRoundRobin** * **failover** * **geoip**
+The following load balancing strategies, as it relates to resolving Ingress node IPs, should be provided as part of the initial implementation: \* **roundRobin** \* **weightRoundRobin** \* **failover** \* **geoip**
 
-see [strategies](https://www.k8gb.io/latest/strategy/index.md) for details.
+see [strategies](<https://www.k8gb.io/latest/strategy/index.md>) for details.
 
 The above strategies are specified as part of the `Gslb` resource(s) `spec`.
 
@@ -154,17 +162,17 @@ k8gb instances are deployed to Kubernetes target clusters, next to GSLB-enabled 
 
 ## Existing GSLB projects
 
-The following projects represent examples of other GSLB implementations that could be leveraged or used as reference. However, it is important that the implementation of this project adhere to the [goals](#goals) outlined and which may not align with the implementation of these projects.
+The following projects represent examples of other GSLB implementations that could be leveraged or used as reference. However, it is important that the implementation of this project adhere to the [goals](<#goals>) outlined and which may not align with the implementation of these projects.
 
 ### Open source
 
-- Polaris - <https://github.com/polaris-gslb/polaris-gslb>
-- PowerGSLB - <https://github.com/AlekseyChudov/powergslb>
-- <https://github.com/datianshi/opensource-gslb>
+- Polaris - [https://github.com/polaris-gslb/polaris-gslb](<https://github.com/polaris-gslb/polaris-gslb>)
+- PowerGSLB - [https://github.com/AlekseyChudov/powergslb](<https://github.com/AlekseyChudov/powergslb>)
+- [https://github.com/datianshi/opensource-gslb](<https://github.com/datianshi/opensource-gslb>)
 
 ### Commercial
 
-- AVI Networks - <https://www.vmware.com/topics/global-server-load-balancing>
-- F5 Networks - <https://www.f5.com/solutions/use-cases/global-server-load-balancing-gslb>
-- See <https://www.redhat.com/en/blog/deploying-openshift-applications-multiple-datacenters> (Networking section)
-- Infoblox DTC - <https://www.infoblox.com/products/nios/>
+- AVI Networks - [https://www.vmware.com/topics/global-server-load-balancing](<https://www.vmware.com/topics/global-server-load-balancing>)
+- F5 Networks - [https://www.f5.com/solutions/use-cases/global-server-load-balancing-gslb](<https://www.f5.com/solutions/use-cases/global-server-load-balancing-gslb>)
+- See [https://www.redhat.com/en/blog/deploying-openshift-applications-multiple-datacenters](<https://www.redhat.com/en/blog/deploying-openshift-applications-multiple-datacenters>) (Networking section)
+- Infoblox DTC - [https://www.infoblox.com/products/nios/](<https://www.infoblox.com/products/nios/>)

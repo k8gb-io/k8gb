@@ -33,7 +33,7 @@ k8gb is a cloud native Global Server Load Balancing (GSLB) solution for Kubernet
 - [Multi-zone Setup](https://www.k8gb.io/latest/multizone/index.md)
 - [Exposing DNS](https://www.k8gb.io/latest/exposing_dns/index.md)
 
-## Development and Testing
+## Development & Testing
 
 - [Local Setup](https://www.k8gb.io/latest/local/index.md)
 - [Local with Kuar](https://www.k8gb.io/latest/local-kuar/index.md)
@@ -66,9 +66,9 @@ k8gb is a cloud native Global Server Load Balancing (GSLB) solution for Kubernet
 
 - [Contributing](https://www.k8gb.io/latest/CONTRIBUTING/index.md)
 - [Contributor Ladder](https://www.k8gb.io/latest/CONTRIBUTOR_LADDER/index.md)
+- [Members](https://www.k8gb.io/latest/MEMBERS/index.md)
 - [AI Contribution Policy](https://www.k8gb.io/latest/AI_POLICY/index.md)
 - [Governance](https://www.k8gb.io/latest/GOVERNANCE/index.md)
 - [Code of Conduct](https://www.k8gb.io/latest/CODE_OF_CONDUCT/index.md)
 - [Security](https://www.k8gb.io/latest/SECURITY/index.md)
 - [Adopters](https://www.k8gb.io/latest/ADOPTERS/index.md)
-

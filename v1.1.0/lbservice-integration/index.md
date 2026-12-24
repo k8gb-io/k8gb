@@ -1,5 +1,7 @@
 # LoadBalancer Service Integration
 
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 This document describes how to use k8gb GSLB with Kubernetes Services of type `LoadBalancer`.
 
 ## Overview
@@ -8,7 +10,7 @@ Unlike Ingress resources which contain hostname information in their `spec.rules
 
 ## Usage
 
-### 1. Create a LoadBalancer Service
+### 1\. Create a LoadBalancer Service
 
 ```
 apiVersion: v1
@@ -29,7 +31,7 @@ spec:
     app: my-app
 ```
 
-### 2. Create a GSLB Resource
+### 2\. Create a GSLB Resource
 
 ```
 apiVersion: k8gb.io/v1beta1
@@ -170,24 +172,24 @@ Use a hostname under the zone instead (for example `myapp.cloud.example.com`).
 
 ## Comparison with Other Integrations
 
-| Integration Type          | Hostname Source                        | Configuration |
-| ------------------------- | -------------------------------------- | ------------- |
-| **Ingress**               | `spec.rules[].host`                    | Automatic     |
-| **Gateway API HTTPRoute** | `spec.hostnames[]` (via `resourceRef`) | Automatic     |
-| **Istio VirtualService**  | `spec.hosts[]`                         | Automatic     |
-| **LoadBalancer Service**  | `k8gb.io/hostname` annotation          | **Manual**    |
+| Integration Type | Hostname Source | Configuration |
+| --- | --- | --- |
+| **Ingress** | `spec.rules[].host` | Automatic |
+| **Gateway API HTTPRoute** | `spec.hostnames[]` (via `resourceRef`) | Automatic |
+| **Istio VirtualService** | `spec.hosts[]` | Automatic |
+| **LoadBalancer Service** | `k8gb.io/hostname` annotation | **Manual** |
 
-Hostnames from every integration type must still fall under a configured `loadBalancedZone` (see [Resource References](https://www.k8gb.io/latest/resource_ref/index.md) for Gateway API).
+Hostnames from every integration type must still fall under a configured `loadBalancedZone` (see [Resource References](<https://www.k8gb.io/latest/resource_ref/index.md>) for Gateway API).
 
 ## Benefits
 
 1. **Explicit Control**: You have full control over the hostname
-1. **Flexibility**: Works with any DNS zone configuration
-1. **Consistency**: Follows k8gb annotation patterns
-1. **Clarity**: Makes it obvious what hostname will be used
+2. **Flexibility**: Works with any DNS zone configuration
+3. **Consistency**: Follows k8gb annotation patterns
+4. **Clarity**: Makes it obvious what hostname will be used
 
 ## Limitations
 
 1. **Manual Configuration**: Requires explicit hostname specification
-1. **DNS Zone Dependency**: Hostname must match configured DNS zones
-1. **Single Hostname**: Each GSLB can only specify one hostname (use multiple GSLBs for multiple hostnames)
+2. **DNS Zone Dependency**: Hostname must match configured DNS zones
+3. **Single Hostname**: Each GSLB can only specify one hostname (use multiple GSLBs for multiple hostnames)

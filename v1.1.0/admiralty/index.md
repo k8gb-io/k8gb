@@ -1,5 +1,7 @@
 # Integration with Admiralty
 
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 Combination of k8gb and admiralty.io provides powerful global multi-cluster capabilities.
 
 Admiralty will globally schedule. And k8gb will globally balance.
@@ -8,7 +10,7 @@ This tutorial covers local end-to-end integration quick start of two projects.
 
 ## Deploy Admiralty
 
-Just follow https://admiralty.io/docs/quick_start
+Just follow https://admiralty.io/docs/quick\_start
 
 ## Deploy k8gb to Target clusters
 
@@ -90,9 +92,9 @@ kubectl --context kind-us get gslb
 No resources found in default namespace.
 ```
 
-**Preferred:** create an explicit `Gslb` that `resourceRef`s the Ingress (see [Resource References](https://www.k8gb.io/latest/resource_ref/index.md)).
+**Preferred:** create an explicit `Gslb` that `resourceRef`s the Ingress (see [Resource References](<https://www.k8gb.io/latest/resource_ref/index.md>)).
 
-**Legacy / deprecated:** Ingress `k8gb.io/strategy` annotations still create a Gslb automatically, but this path is deprecated ([ADR-0001](https://github.com/k8gb-io/k8gb/blob/master/adr/0001-deprecate-configuration-of-gslb-resources-via-annotations.md)) and will be removed in a future release. For this tutorial's quick demo:
+**Legacy / deprecated:** Ingress `k8gb.io/strategy` annotations still create a Gslb automatically, but this path is deprecated ([ADR-0001](<https://github.com/k8gb-io/k8gb/blob/master/adr/0001-deprecate-configuration-of-gslb-resources-via-annotations.md>)) and will be removed in a future release. For this tutorial's quick demo:
 
 ```
 kubectl annotate ing podinfo k8gb.io/strategy=roundRobin

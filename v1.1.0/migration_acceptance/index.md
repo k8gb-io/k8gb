@@ -1,5 +1,7 @@
 # Legacy GSLB Migration Manual Acceptance Tests
 
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 This document defines **manual** acceptance tests for the legacy API migration:
 
 - from `k8gb.absa.oss/v1beta1` to `k8gb.io/v1beta1`
@@ -16,15 +18,15 @@ These checks are intentionally not automated. They are meant for:
 The migration behavior validated here:
 
 1. Canonical GSLB is created from legacy GSLB (same name/namespace).
-1. Legacy GSLB is labeled `k8gb.io/migrated-to-k8gb-io=true`.
-1. Embedded legacy ingress is migrated to `spec.resourceRef` and detached from embedded `spec.ingress`.
-1. For embedded legacy mode, legacy GSLB ownerReference is removed from the Ingress.
-1. Existing canonical GSLB is not overwritten.
-1. Already migrated legacy objects are ignored.
-1. Legacy deletion path removes migration finalizer after cleanup.
-1. Embedded migration does not fail if the Ingress is missing.
-1. OwnerReference cleanup also runs for already-migrated embedded legacy objects.
-1. Finalizer cleanup does not block deletion when embedded Ingress is missing.
+2. Legacy GSLB is labeled `k8gb.io/migrated-to-k8gb-io=true`.
+3. Embedded legacy ingress is migrated to `spec.resourceRef` and detached from embedded `spec.ingress`.
+4. For embedded legacy mode, legacy GSLB ownerReference is removed from the Ingress.
+5. Existing canonical GSLB is not overwritten.
+6. Already migrated legacy objects are ignored.
+7. Legacy deletion path removes migration finalizer after cleanup.
+8. Embedded migration does not fail if the Ingress is missing.
+9. OwnerReference cleanup also runs for already-migrated embedded legacy objects.
+10. Finalizer cleanup does not block deletion when embedded Ingress is missing.
 
 For controlled migration mode, cases that expect canonical object creation require explicit trigger label:
 
@@ -41,7 +43,7 @@ For controlled migration mode, cases that expect canonical object creation requi
 
 Use this short flow when you just want to validate how migration is driven in practice.
 
-### 1. Deploy local setup with legacy demo objects
+### 1\. Deploy local setup with legacy demo objects
 
 ```
 K8GB_LOCAL_VERSION=test make deploy-full-local-setup
@@ -54,7 +56,7 @@ Legacy demo objects are created in `test-gslb`, including:
 
 The Service examples reference `service/legacy-service-demo`, which reuses the existing `multiservice-blue` workload. They validate that the required `k8gb.io/hostname` annotation is available during legacy runtime reconciliation and is retained on the migrated canonical object.
 
-### 2. Confirm non-requested legacy object stays in legacy runtime mode
+### 2\. Confirm non-requested legacy object stays in legacy runtime mode
 
 ```
 kubectl get gslb.k8gb.absa.oss -n test-gslb legacy-ref-non-migrated-failover
@@ -63,14 +65,14 @@ kubectl get gslb.k8gb.io -n test-gslb legacy-ref-non-migrated-failover || true
 kubectl get events -n test-gslb --sort-by=.lastTimestamp | grep -E 'LegacyDeprecated|legacy-ref-non-migrated-failover'
 ```
 
-### 3. Request migration explicitly
+### 3\. Request migration explicitly
 
 ```
 kubectl label gslb.k8gb.absa.oss -n test-gslb legacy-ref-non-migrated-failover \
   k8gb.io/migration-requested=true --overwrite
 ```
 
-### 4. Verify migration completion
+### 4\. Verify migration completion
 
 ```
 kubectl wait -n test-gslb \
@@ -611,7 +613,7 @@ Expected:
 
 Run this on a real upgrade path (cluster already running older release with legacy GSLBs).
 
-### 1. Snapshot before upgrade
+### 1\. Snapshot before upgrade
 
 ```
 kubectl get gslb.k8gb.absa.oss -A -o yaml > pre-legacy-gslb.yaml
@@ -619,11 +621,11 @@ kubectl get gslb.k8gb.io -A -o yaml > pre-canonical-gslb.yaml
 kubectl get ingress -A -o yaml > pre-ingress.yaml
 ```
 
-### 2. Upgrade k8gb
+### 2\. Upgrade k8gb
 
 Use your standard Helm upgrade flow for the target version.
 
-### 3. Validate migration outcomes
+### 3\. Validate migration outcomes
 
 Request migration for legacy objects you want to migrate in this wave:
 
@@ -658,7 +660,7 @@ Check migration events:
 kubectl get events -A --sort-by=.lastTimestamp | grep -E 'LegacyMigrated|LegacyIgnored'
 ```
 
-### 4. Validate deletion safety on a sampled embedded object
+### 4\. Validate deletion safety on a sampled embedded object
 
 Pick at least one migrated embedded legacy GSLB and delete the legacy object:
 

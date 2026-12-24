@@ -1,5 +1,7 @@
 # AI Inference Resilience Demo
 
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 This demo shows k8gb as a global resilience layer for AI inference endpoints.
 
 ```

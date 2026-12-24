@@ -1,22 +1,24 @@
 # GSLB ResourceRef Support
 
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 Starting from v0.15.0, k8gb introduces a much simpler way to link a GSLB resource to an Ingress object in Kubernetes. You no longer need to duplicate the Ingress configuration in your GSLB definition—instead, you can simply reference an existing Ingress. This makes your Ingress the single source of truth for application routing.
 
-For **new** deployments, prefer [Gateway API](https://gateway-api.sigs.k8s.io/) resources (supported since v0.17.0). Kubernetes Ingress remains supported; Ingress NGINX itself was [retired in March 2026](https://www.kubernetes.dev/blog/2025/11/12/ingress-nginx-retirement/) and should not be chosen for greenfield installs.
+For **new** deployments, prefer [Gateway API](<https://gateway-api.sigs.k8s.io/>) resources (supported since v0.17.0). Kubernetes Ingress remains supported; Ingress NGINX itself was [retired in March 2026](<https://www.kubernetes.dev/blog/2025/11/12/ingress-nginx-retirement/>) and should not be chosen for greenfield installs.
 
 K8GB supports the following ingress / gateway resources:
 
-- [Kubernetes Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/)
-- [Kubernetes LoadBalancer Service](https://kubernetes.io/docs/concepts/services-networking/service/#loadbalancer)
-- [Istio Virtual Service](https://istio.io/latest/docs/reference/config/networking/virtual-service/)
+- [Kubernetes Ingress](<https://kubernetes.io/docs/concepts/services-networking/ingress/>)
+- [Kubernetes LoadBalancer Service](<https://kubernetes.io/docs/concepts/services-networking/service/#loadbalancer>)
+- [Istio Virtual Service](<https://istio.io/latest/docs/reference/config/networking/virtual-service/>)
 - Gateway API Resources(available since **v0.17.0**):
-- [HTTPRoute](https://gateway-api.sigs.k8s.io/reference/api-types/httproute/)
-- [GRPCRoute](https://gateway-api.sigs.k8s.io/reference/api-types/grpcroute/)
-- [TCPRoute](https://gateway-api.sigs.k8s.io/guides/user-guides/tcp/)
-- [UDPRoute](https://gateway-api.sigs.k8s.io/reference/api-types/udproute/)
-- [TLSRoute](https://gateway-api.sigs.k8s.io/reference/api-types/tlsroute/)
+- [HTTPRoute](<https://gateway-api.sigs.k8s.io/reference/api-types/httproute/>)
+- [GRPCRoute](<https://gateway-api.sigs.k8s.io/reference/api-types/grpcroute/>)
+- [TCPRoute](<https://gateway-api.sigs.k8s.io/guides/user-guides/tcp/>)
+- [UDPRoute](<https://gateway-api.sigs.k8s.io/reference/api-types/udproute/>)
+- [TLSRoute](<https://gateway-api.sigs.k8s.io/reference/api-types/tlsroute/>)
 
-## 1. Declaration by Name
+## 1\. Declaration by Name
 
 The simplest way is to directly specify the name of the resource you want to reference in your GSLB. The namespace will be automatically taken from the GSLB’s namespace.
 
@@ -84,7 +86,7 @@ spec:
 
 ##### Routes attached to a ListenerSet
 
-A route's `parentRefs` may point at a [ListenerSet](https://gateway-api.sigs.k8s.io/guides/user-guides/listener-set/) (`gateway.networking.k8s.io/v1`) instead of a Gateway. k8gb follows the ListenerSet's `spec.parentRef` to the Gateway it is attached to and reads that Gateway's addresses, exactly as for a route parented directly to the Gateway. This applies to every Gateway API route kind listed above.
+A route's `parentRefs` may point at a [ListenerSet](<https://gateway-api.sigs.k8s.io/guides/user-guides/listener-set/>) (`gateway.networking.k8s.io/v1`) instead of a Gateway. k8gb follows the ListenerSet's `spec.parentRef` to the Gateway it is attached to and reads that Gateway's addresses, exactly as for a route parented directly to the Gateway. This applies to every Gateway API route kind listed above.
 
 ```
 apiVersion: gateway.networking.k8s.io/v1
@@ -203,7 +205,7 @@ spec:
     name: failover-tlsroute
 ```
 
-## 2. Declaration by Label
+## 2\. Declaration by Label
 
 Alternatively, you can reference the ingress resource by label. This approach is useful when you need more flexibility—for example, in CI/CD pipelines. It is required that only one resource in the namespace matches the label; otherwise, k8gb will return an error.
 
@@ -222,7 +224,7 @@ spec:
       app: playground-failover
 ```
 
-## 3. Embedded Declaration (Legacy)
+## 3\. Embedded Declaration (Legacy)
 
 For backward compatibility, you can still use the original way where the Ingress configuration is embedded directly inside the GSLB resource. This method will continue to work, but we recommend switching to reference-based configuration for simpler management and to avoid configuration drift.
 

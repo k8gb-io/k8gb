@@ -1,12 +1,14 @@
 # AWS based deployment with Route53 integration
 
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 Here we provide an example of k8gb deployment in AWS context with Route53 as edgeDNS provider.
 
 ## Reference Setup
 
 Two EKS clusters in `eu-west-1` and `us-east-1`.
 
-Terraform code for cluster reference setup can be found [here](https://github.com/k8gb-io/k8gb/tree/master/docs/examples/route53)
+Terraform code for cluster reference setup can be found [here](<https://github.com/k8gb-io/k8gb/tree/master/docs/examples/route53>)
 
 Feel free to reuse this code fully or partially and adapt for your existing scenario custom configuration like
 
@@ -19,11 +21,11 @@ Feel free to reuse this code fully or partially and adapt for your existing scen
 
 This walkthrough uses ingress-nginx. The application manifests below create an Ingress with `ingressClassName: nginx` and a Gslb referencing that Ingress. A Gateway API deployment requires corresponding Gateway, HTTPRoute, and Gslb manifests.
 
-For **new** deployments, prefer a maintained [Gateway API](https://gateway-api.sigs.k8s.io/) implementation. k8gb supports HTTPRoute and other route resources through `spec.resourceRef` — see [Resource References](https://www.k8gb.io/latest/resource_ref/index.md). Local playground examples are available under `deploy/gslb/*gatewayapi*`.
+For **new** deployments, prefer a maintained [Gateway API](<https://gateway-api.sigs.k8s.io/>) implementation. k8gb supports HTTPRoute and other route resources through `spec.resourceRef` — see [Resource References](<https://www.k8gb.io/latest/resource_ref/index.md>). Local playground examples are available under `deploy/gslb/*gatewayapi*`.
 
 Kubernetes Ingress remains supported with maintained Ingress controllers. The retirement below applies specifically to ingress-nginx.
 
-> **ingress-nginx status:** the Kubernetes ingress-nginx project was [retired in March 2026](https://www.kubernetes.dev/blog/2025/11/12/ingress-nginx-retirement/) ([Steering/SRC statement](https://www.kubernetes.io/blog/2026/01/29/ingress-nginx-statement/)). Do not start new production installs on it. Existing tutorials that still show `ingressClassName: nginx` are legacy examples only.
+> **ingress-nginx status:** the Kubernetes ingress-nginx project was [retired in March 2026](<https://www.kubernetes.dev/blog/2025/11/12/ingress-nginx-retirement/>) ([Steering/SRC statement](<https://www.kubernetes.io/blog/2026/01/29/ingress-nginx-statement/>)). Do not start new production installs on it. Existing tutorials that still show `ingressClassName: nginx` are legacy examples only.
 
 The following pinned manifest is retained as a legacy ingress-nginx installation reference:
 
@@ -34,11 +36,11 @@ kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/cont
 
 ## Deploy k8gb
 
-Example helm configuration files can be found [here](https://github.com/k8gb-io/k8gb/tree/master/docs/examples/route53/k8gb)
+Example helm configuration files can be found [here](<https://github.com/k8gb-io/k8gb/tree/master/docs/examples/route53/k8gb>)
 
 Modify the example files to set `k8gb.dnsZones` (`loadBalancedZone` / `parentZone`), `k8gb.edgeDNSServers` (an array), `extdns.domainFilters` (the parent zones), and the IRSA role ARN in `extdns.serviceAccount.annotations["eks.amazonaws.com/role-arn"]`. To restrict ExternalDNS to a particular hosted zone ID, set `extdns.extraArgs.zone-id-filter`.
 
-> **Migration note:** the current chart requires `k8gb.dnsZones`; the legacy `k8gb.dnsZone` / `k8gb.edgeDNSZone` keys are no longer supported. See [Multizone Support](https://www.k8gb.io/latest/multizone/index.md).
+> **Migration note:** the current chart requires `k8gb.dnsZones`; the legacy `k8gb.dnsZone` / `k8gb.edgeDNSZone` keys are no longer supported. See [Multizone Support](<https://www.k8gb.io/latest/multizone/index.md>).
 
 Clone k8gb repository and use `helm` with custom values
 
@@ -67,7 +69,7 @@ helm -n k8gb upgrade -i k8gb k8gb/k8gb --create-namespace -f ./docs/examples/rou
 make deploy-test-apps
 ```
 
-- If needed, change the desired FQDN in the sample Ingress manifest (`.spec.rules[0].host`); the sample [Gslb CR](https://github.com/k8gb-io/k8gb/tree/master/docs/examples/route53/k8gb/gslb-failover.yaml) references that Ingress via `resourceRef` and does not need to be modified
+- If needed, change the desired FQDN in the sample Ingress manifest (`.spec.rules[0].host`); the sample [Gslb CR](<https://github.com/k8gb-io/k8gb/tree/master/docs/examples/route53/k8gb/gslb-failover.yaml>) references that Ingress via `resourceRef` and does not need to be modified
 - Apply Gslb CR to *each* cluster
 
 ```

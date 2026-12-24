@@ -1,5 +1,7 @@
 # Multizone Support
 
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 Starting with v0.15.0, k8gb supports managing more than one DNS zone in a single deployment.
 
 ## Why multizone?
@@ -26,9 +28,6 @@ k8gb:
       dnsZoneNegTTL: 30
 ```
 
-> \*\*Note:\*\*The field names have also changed for clarity:
->
-> - `edgeDNSZone` is now called `parentZone`
-> - `dnsZone` is now called `loadBalancedZone`
+> **Note:**The field names have also changed for clarity: - `edgeDNSZone` is now called `parentZone` - `dnsZone` is now called `loadBalancedZone`
 >
 > The current chart requires `k8gb.dnsZones`. The legacy `k8gb.dnsZone` and `k8gb.edgeDNSZone` keys are no longer supported; migrate them to `loadBalancedZone` and `parentZone` entries in the array.

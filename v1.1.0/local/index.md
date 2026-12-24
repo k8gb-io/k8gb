@@ -1,45 +1,44 @@
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 # Local playground for testing and development
 
-- [Environment prerequisites](#environment-prerequisites)
-- [Running project locally](#running-project-locally)
-- [Verify installation](#verify-installation)
-- [Run integration tests](#run-integration-tests)
-- [Cleaning](#cleaning)
-- [AI inference resilience demo](#ai-inference-resilience-demo)
-- [Sample demo](#sample-demo)
-- [Multi-Service Ingress](#multi-service-ingress)
-- [Round Robin](#round-robin)
-- [Failover](#failover)
+- [Environment prerequisites](<#environment-prerequisites>)
+- [Running project locally](<#running-project-locally>)
+- [Verify installation](<#verify-installation>)
+- [Run integration tests](<#run-integration-tests>)
+- [Cleaning](<#cleaning>)
+- [AI inference resilience demo](<#ai-inference-resilience-demo>)
+- [Sample demo](<#sample-demo>)
+- [Multi-Service Ingress](<#multi-service-ingress>)
+- [Round Robin](<#round-robin>)
+- [Failover](<#failover>)
 
-______________________________________________________________________
+---
 
 **NOTE**
 
-This tutorial relies on some makefile targets, to be able to fully understand what's happening under the covers, check the Makefile [source code](https://github.com/k8gb-io/k8gb/blob/master/Makefile). Or you may want to run a target first with `-n` switch that will print what it is going to do (example: `make -n test-round-robin`). For more user-centric targets in that makefile consult `make help`.
+This tutorial relies on some makefile targets, to be able to fully understand what's happening under the covers, check the Makefile [source code](<https://github.com/k8gb-io/k8gb/blob/master/Makefile>). Or you may want to run a target first with `-n` switch that will print what it is going to do (example: `make -n test-round-robin`). For more user-centric targets in that makefile consult `make help`.
 
-______________________________________________________________________
+---
 
 ## Environment prerequisites
 
-- [Install **Go**](https://go.dev/dl/) — use the version pinned in [`go.mod`](https://github.com/k8gb-io/k8gb/blob/master/go.mod) (CI uses `go-version-file: ./go.mod`)
-
-- [Install **yq v4**](https://github.com/mikefarah/yq) (Mike Farah's implementation), required by `make test` to generate CRD manifests.
-
-- [Install **Git**](https://git-scm.com/downloads)
-
-- [Install **Docker**](https://docs.docker.com/get-docker/)
+- [Install **Go**](<https://go.dev/dl/>) — use the version pinned in [`go.mod`](<https://github.com/k8gb-io/k8gb/blob/master/go.mod>) (CI uses `go-version-file: ./go.mod`)
+- [Install **yq v4**](<https://github.com/mikefarah/yq>) (Mike Farah's implementation), required by `make test` to generate CRD manifests.
+- [Install **Git**](<https://git-scm.com/downloads>)
+- [Install **Docker**](<https://docs.docker.com/get-docker/>)
 
   > Ensure you are able to push/pull from your docker registry
 
-> To run multiple clusters, reserve 8GB of memory\*
+> To run multiple clusters, reserve 8GB of memory\* ![](<https://www.k8gb.io/latest/images/docker_settings.png>)
 >
-> *\* above screenshot is provided for **Docker for Mac**, options for other Docker distributions may vary*
+> <sup><i>* above screenshot is provided for <strong>Docker for Mac</strong>, options for other Docker distributions may vary         </i></sup>
 
-- [install **kubectl**](https://kubernetes.io/docs/tasks/tools/install-kubectl/) to operate k8s clusters
-- [install **helm3**](https://helm.sh/docs/intro/install/) to deploy k8gb and related test workloads
-- [install **k3d**](https://k3d.io/) to run local [k3s](https://k3s.io/) clusters (minimum v5.3.0 version is required)
+- [install **kubectl**](<https://kubernetes.io/docs/tasks/tools/install-kubectl/>) to operate k8s clusters
+- [install **helm3**](<https://helm.sh/docs/intro/install/>) to deploy k8gb and related test workloads
+- [install **k3d**](<https://k3d.io/>) to run local [k3s](<https://k3s.io/>) clusters (minimum v5.3.0 version is required)
 - Install **GNU coreutils** for `timeout`, used to bound image imports. It is included in most Linux distributions; on macOS, run `brew install coreutils` to provide `gtimeout`.
-- [install **golangci-lint**](https://golangci-lint.run/docs/welcome/install/) for code quality checks
+- [install **golangci-lint**](<https://golangci-lint.run/docs/welcome/install/>) for code quality checks
 
 ## Running project locally
 
@@ -82,9 +81,9 @@ If local setup runs well, check if clusters are correctly installed
 kubectl cluster-info --context k3d-edgedns && kubectl cluster-info --context k3d-test-gslb1 && kubectl cluster-info --context k3d-test-gslb2
 ```
 
-Cluster [test-gslb1](https://github.com/k8gb-io/k8gb/tree/master/k3d/test-gslb1.yaml) is exposing external DNS on default port `:5053` while [test-gslb2](https://github.com/k8gb-io/k8gb/tree/master/k3d/test-gslb2.yaml) on port `:5054`.
+Cluster [test-gslb1](<https://github.com/k8gb-io/k8gb/tree/master/k3d/test-gslb1.yaml>) is exposing external DNS on default port `:5053` while [test-gslb2](<https://github.com/k8gb-io/k8gb/tree/master/k3d/test-gslb2.yaml>) on port `:5054`.
 
-Cluster [edgedns](https://github.com/k8gb-io/k8gb/tree/master/k3d/edge-dns.yaml) runs BIND and acts as EdgeDNS holding Delegated Zone for out test setup and answers on port `:1053`.
+Cluster [edgedns](<https://github.com/k8gb-io/k8gb/tree/master/k3d/edge-dns.yaml>) runs BIND and acts as EdgeDNS holding Delegated Zone for out test setup and answers on port `:1053`.
 
 ```
 dig @localhost -p 1053 roundrobin.cloud.example.com +short +tcp
@@ -137,7 +136,7 @@ localtargets-roundrobin.cloud.example.com. 30 IN A 172.20.0.5
 localtargets-roundrobin.cloud.example.com. 30 IN A 172.20.0.6
 ```
 
-Both clusters have [podinfo](https://github.com/stefanprodan/podinfo) installed on the top. Run following command and check if you get two json responses.
+Both clusters have [podinfo](<https://github.com/stefanprodan/podinfo>) installed on the top. Run following command and check if you get two json responses.
 
 ```
 curl localhost:80 -H "Host:roundrobin.cloud.example.com" && curl localhost:81 -H "Host:roundrobin.cloud.example.com"
@@ -155,7 +154,7 @@ kubectl --context k3d-test-gslb1 -n test-gslb get gslb \
 
 ## Run integration tests
 
-There is wide range of scenarios which **GSLB** provides and all of them are covered within [tests](https://github.com/k8gb-io/k8gb/tree/master/terratest). To check whether everything is running properly execute [terratest](https://terratest.gruntwork.io/) :
+There is wide range of scenarios which **GSLB** provides and all of them are covered within [tests](<https://github.com/k8gb-io/k8gb/tree/master/terratest>). To check whether everything is running properly execute [terratest](<https://terratest.gruntwork.io/>) :
 
 ```
 make terratest
@@ -193,7 +192,7 @@ The demo caches the downloaded model in a PVC, so failback does not re-download 
 make ai-inference-demo AI_DEMO_ACTION=logs
 ```
 
-See [AI Inference Resilience Demo](https://www.k8gb.io/latest/ai-inference-demo/index.md) for the full local and real-environment flow.
+See [AI Inference Resilience Demo](<https://www.k8gb.io/latest/ai-inference-demo/index.md>) for the full local and real-environment flow.
 
 ## Sample demo
 
@@ -211,7 +210,7 @@ kubectl --context k3d-test-gslb1 -n test-gslb scale deploy multiservice-green --
 
 ### Round Robin
 
-Both clusters have [podinfo](https://github.com/stefanprodan/podinfo) installed on the top, where each cluster has been tagged to serve a different region. In this demo we will hit podinfo by `wget -qO - roundrobin.cloud.example.com` and depending on the region, podinfo will return **us** or **eu**. In the current round robin implementation IP addresses are randomly picked. See [Gslb manifest with round robin strategy](https://github.com/k8gb-io/k8gb/tree/master/deploy/gslb/k8gb.io_v1beta1_gslb_cr_roundrobin_ingress.yaml)
+Both clusters have [podinfo](<https://github.com/stefanprodan/podinfo>) installed on the top, where each cluster has been tagged to serve a different region. In this demo we will hit podinfo by `wget -qO - roundrobin.cloud.example.com` and depending on the region, podinfo will return **us** or **eu**. In the current round robin implementation IP addresses are randomly picked. See [Gslb manifest with round robin strategy](<https://github.com/k8gb-io/k8gb/tree/master/deploy/gslb/k8gb.io_v1beta1_gslb_cr_roundrobin_ingress.yaml>)
 
 Try to run the following command several times and watch the `message` field.
 
@@ -241,7 +240,7 @@ As expected result you should see podinfo message changing
 
 ### Failover
 
-Both clusters have [podinfo](https://github.com/stefanprodan/podinfo) installed on the top where each cluster has been tagged to serve a different region. In this demo we will hit podinfo by `wget -qO - failover.cloud.example.com` and depending on whether podinfo is running inside the cluster it returns only **eu** or **us**. See [Gslb manifest with failover strategy](https://github.com/k8gb-io/k8gb/tree/master/deploy/gslb/k8gb.io_v1beta1_gslb_cr_failover_ingress.yaml)
+Both clusters have [podinfo](<https://github.com/stefanprodan/podinfo>) installed on the top where each cluster has been tagged to serve a different region. In this demo we will hit podinfo by `wget -qO - failover.cloud.example.com` and depending on whether podinfo is running inside the cluster it returns only **eu** or **us**. See [Gslb manifest with failover strategy](<https://github.com/k8gb-io/k8gb/tree/master/deploy/gslb/k8gb.io_v1beta1_gslb_cr_failover_ingress.yaml>)
 
 Switch GSLB to failover mode:
 
@@ -289,7 +288,7 @@ As expected result you should see only podinfo from **second cluster (us)** is r
 }
 ```
 
-It might happen that podinfo will be unavailable for a while due to [DNS sync interval](https://github.com/k8gb-io/k8gb/pull/81) and default k8gb DNS TTL of 30 seconds
+It might happen that podinfo will be unavailable for a while due to [DNS sync interval](<https://github.com/k8gb-io/k8gb/pull/81>) and default k8gb DNS TTL of 30 seconds
 
 ```
 wget: server returned error: HTTP/1.1 503 Service Temporarily Unavailable

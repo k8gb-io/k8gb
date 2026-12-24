@@ -1,18 +1,14 @@
 # Dynamic Zones
 
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 ## High-Level Summary
 
 Dynamic Zones allow k8gb to serve DNS zones only when applications are deployed, solving the problem of premature `NXDOMAIN` responses in anonymous, multi-tenant, or shared clusters. By introducing a new cluster-scoped resource, `ZoneDelegation`, k8gb dynamically detects which zones a cluster should serve and configures CoreDNS automatically.
 
-This provides:
+This provides: - Accurate DNS behavior (no premature `NXDOMAIN`) - Declarative onboarding - Automatic CoreDNS reconfiguration without restarts - Safe cleanup when zones are removed - Reduced DNS lookup overhead by using `ZoneDelegation` status as the source of DNS server IPs
 
-- Accurate DNS behavior (no premature `NXDOMAIN`)
-- Declarative onboarding
-- Automatic CoreDNS reconfiguration without restarts
-- Safe cleanup when zones are removed
-- Reduced DNS lookup overhead by using `ZoneDelegation` status as the source of DNS server IPs
-
-______________________________________________________________________
+---
 
 ## Dynamic Zones (Feature)
 
@@ -55,15 +51,11 @@ spec:
 
 When a `ZoneDelegation` is reconciled, k8gb updates the `k8gb-zone-delegation` ConfigMap with the CoreDNS configuration for the delegated `loadBalancedZone`. This ConfigMap is mounted into the k8gb CoreDNS pods and imported by the CoreDNS configuration.
 
-> **Important:** When using the ExternalDNS provider, configure `extdns.domainFilters` explicitly and include every `parentZone` that ExternalDNS is expected to manage.
->
-> ```yaml
+> **Important:** When using the ExternalDNS provider, configure `extdns.domainFilters` explicitly and include every `parentZone` that ExternalDNS is expected to manage. \`\`\`yaml
 >
 > # Include every parent zone managed by ExternalDNS.
 >
-> domainFilters:
-> - "example.com"
-> ```
+> domainFilters: - "example.com" \`\`\`
 
 ## ZoneDelegation Status
 
@@ -111,4 +103,4 @@ Static zones configured through `k8gb.dnsZones` remain supported. Dynamic Zones 
 
 ## See Also
 
-- [Partial Deployment Troubleshooting](https://www.k8gb.io/latest/partial-deployment/index.md): what happens when a `Gslb` resource is missing from one or more delegated clusters.
+- [Partial Deployment Troubleshooting](<https://www.k8gb.io/latest/partial-deployment/index.md>): what happens when a `Gslb` resource is missing from one or more delegated clusters.

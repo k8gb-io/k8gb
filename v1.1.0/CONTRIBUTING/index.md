@@ -1,55 +1,58 @@
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 # Contributing to k8gb
 
-- [Getting started](#getting-started)
-- [Getting help](#getting-help)
-- [Reporting issues](#reporting-issues)
-- [Escalating to the CRA steward](#escalating-to-the-cra-steward)
-- [Contribution flow](#contribution-flow)
-- [Building from source](#building-from-source)
-- [Local setup](#local-setup)
-- [Deploy k8gb locally](#deploy-k8gb-locally)
-- [Upgrade k8gb to local candidate](#upgrade-k8gb-to-local-candidate)
-- [Overriding dev environment settings](#overriding-dev-environment-settings)
-- [Testing](#testing)
-- [Unit testing](#unit-testing)
-- [Testing against real k8s clusters](#testing-against-real-k8s-clusters)
-- [Debugging](#debugging)
-- [Metrics](#metrics)
-- [Code style](#code-style)
-- [Logging](#logging)
-- [Error handling](#error-handling)
-- [Commit and Pull Request message](#commit-and-pull-request-message)
-- [Signature](#signature)
-- [Changelog](#changelog)
-- [Documentation](#documentation)
-- [k8gb.io website](#k8gbio-website)
-- [Local website authoring and testing](#local-website-authoring-and-testing)
-  - [Using custom SSL CA certificate](#using-custom-ssl-ca-certificate)
-  - [.env support](#env-support)
-- [End-to-end demo helper](#end-to-end-demo-helper)
-- [Release process](#release-process)
-- [Signed releases](#signed-releases)
-- [Software bill of materials](#software-bill-of-materials)
-- [Governance](https://github.com/k8gb-io/k8gb/blob/master/GOVERNANCE.md)
+- [Getting started](<#getting-started>)
+- [Getting help](<#getting-help>)
+- [Reporting issues](<#reporting-issues>)
+- [Escalating to the CRA steward](<#escalating-to-the-cra-steward>)
+- [Contribution flow](<#contribution-flow>)
+- [Building from source](<#building-from-source>)
+- [Local setup](<#local-setup>)
+- [Deploy k8gb locally](<#deploy-k8gb-locally>)
+- [Upgrade k8gb to local candidate](<#upgrade-k8gb-to-local-candidate>)
+- [Overriding dev environment settings](<#overriding-dev-environment-settings>)
+- [Testing](<#testing>)
+- [Unit testing](<#unit-testing>)
+- [Testing against real k8s clusters](<#testing-against-real-k8s-clusters>)
+- [Debugging](<#debugging>)
+- [Metrics](<#metrics>)
+- [Code style](<#code-style>)
+- [Logging](<#logging>)
+- [Error handling](<#error-handling>)
+- [Commit and Pull Request message](<#commit-and-pull-request-message>)
+- [Signature](<#signature>)
+- [Changelog](<#changelog>)
+- [Documentation](<#documentation>)
+- [k8gb.io website](<#k8gbio-website>)
+- [Local website authoring and testing](<#local-website-authoring-and-testing>)
 
-k8gb is licensed under [Apache 2 License](https://github.com/k8gb-io/k8gb/blob/master/LICENSE) and accepts contributions via GitHub pull requests. This document outlines the resources and guidelines necessary to follow by contributors to the k8gb project.
+  - [Using custom SSL CA certificate](<#using-custom-ssl-ca-certificate>)
+  - [.env support](<#env-support>)
+- [End-to-end demo helper](<#end-to-end-demo-helper>)
+- [Release process](<#release-process>)
+- [Signed releases](<#signed-releases>)
+- [Software bill of materials](<#software-bill-of-materials>)
+- [Governance](<https://github.com/k8gb-io/k8gb/blob/master/GOVERNANCE.md>)
 
-> **Project policies.** Contributor role development is described in [`CONTRIBUTOR_LADDER.md`](https://www.k8gb.io/latest/CONTRIBUTOR_LADDER/index.md). Expectations for AI-assisted contributions are described in [`AI_POLICY.md`](https://www.k8gb.io/latest/AI_POLICY/index.md). These documents supplement this guide and do not change its testing, DCO, security, or Maintainer-LGTM requirements.
+k8gb is licensed under [Apache 2 License](<https://github.com/k8gb-io/k8gb/blob/master/LICENSE>) and accepts contributions via GitHub pull requests. This document outlines the resources and guidelines necessary to follow by contributors to the k8gb project.
+
+> **Project policies.** Contributor role development is described in [`CONTRIBUTOR_LADDER.md`](<https://www.k8gb.io/latest/CONTRIBUTOR_LADDER/index.md>). Expectations for AI-assisted contributions are described in [`AI_POLICY.md`](<https://www.k8gb.io/latest/AI_POLICY/index.md>). These documents supplement this guide and do not change its testing, DCO, security, or Maintainer-LGTM requirements.
 
 ## Getting started
 
 - Fork the repository on GitHub
-- See the [local playground guide](https://github.com/k8gb-io/k8gb/blob/master/docs/local.md) for local dev environment setup
+- See the [local playground guide](<https://github.com/k8gb-io/k8gb/blob/master/docs/local.md>) for local dev environment setup
 
 ## Getting help
 
-Feel free to ask for help and join the discussions at [k8gb community discussions forum](https://github.com/k8gb-io/k8gb/discussions). We have [dedicated `#k8gb` channel on Cloud Native Computing Foundation (CNCF) Slack](https://cloud-native.slack.com/archives/C021P656HGB), and we can also actively monitoring [`#sig-multicluster` channel on Kubernetes Slack](https://kubernetes.slack.com/archives/C09R1PJR3).
+Feel free to ask for help and join the discussions at [k8gb community discussions forum](<https://github.com/k8gb-io/k8gb/discussions>). We have [dedicated `#k8gb` channel on Cloud Native Computing Foundation (CNCF) Slack](<https://cloud-native.slack.com/archives/C021P656HGB>), and we can also actively monitoring [`#sig-multicluster` channel on Kubernetes Slack](<https://kubernetes.slack.com/archives/C09R1PJR3>).
 
-Another great way to get help is to attend the community meetings. Community meetings take place every other Wednesday from 13:00 CET to 13:30 CET [calendar](https://zoom-lfx.platform.linuxfoundation.org/meetings/k8gb?view=month). You can join the [Zoom Meeting](https://zoom-lfx.platform.linuxfoundation.org/meeting/92572060749?password=645f8346-1952-44fa-bd9b-45208260fc10).
+Another great way to get help is to attend the community meetings. Community meetings take place every other Wednesday from 13:00 CET to 13:30 CET [calendar](<https://zoom-lfx.platform.linuxfoundation.org/meetings/k8gb?view=month>). You can join the [Zoom Meeting](<https://zoom-lfx.platform.linuxfoundation.org/meeting/92572060749?password=645f8346-1952-44fa-bd9b-45208260fc10>).
 
 ## Reporting issues
 
-Reporting bugs is one of the best ways to contribute. Before opening an issue, search the [existing issues](https://github.com/k8gb-io/k8gb/issues) to see whether the problem has already been reported. If it hasn't, [open a new issue](https://github.com/k8gb-io/k8gb/issues/new) and include:
+Reporting bugs is one of the best ways to contribute. Before opening an issue, search the [existing issues](<https://github.com/k8gb-io/k8gb/issues>) to see whether the problem has already been reported. If it hasn't, [open a new issue](<https://github.com/k8gb-io/k8gb/issues/new>) and include:
 
 - the k8gb version (Helm chart and app version)
 - the Kubernetes version and distribution, and how many clusters are involved
@@ -58,18 +61,18 @@ Reporting bugs is one of the best ways to contribute. Before opening an issue, s
 - the k8gb controller logs, for example `kubectl logs -n <namespace> -l name=k8gb`
 - the steps to reproduce, what you expected to happen, and what happened instead
 
-Questions are welcome too, as an issue or in the channels listed under [Getting help](#getting-help).
+Questions are welcome too, as an issue or in the channels listed under [Getting help](<#getting-help>).
 
-Please don't report security vulnerabilities in public issues. Follow [SECURITY.md](https://www.k8gb.io/latest/SECURITY/index.md) instead.
+Please don't report security vulnerabilities in public issues. Follow [SECURITY.md](<https://www.k8gb.io/latest/SECURITY/index.md>) instead.
 
 ## Escalating to the CRA steward
 
-k8gb is supported under the Linux Foundation CRA stewardship framework, as stated in [SECURITY.md](https://www.k8gb.io/latest/SECURITY/index.md). Maintainers escalate two kinds of event to the Linux Foundation steward at [steward@linuxfoundation.org](mailto:steward@linuxfoundation.org):
+k8gb is supported under the Linux Foundation CRA stewardship framework, as stated in [SECURITY.md](<https://www.k8gb.io/latest/SECURITY/index.md>). Maintainers escalate two kinds of event to the Linux Foundation steward at [steward@linuxfoundation.org](<mailto:steward@linuxfoundation.org>):
 
 - **Actively exploited vulnerabilities:** a vulnerability where the project has reliable evidence that a malicious actor has exploited it.
 - **Severe incidents:** a security compromise of the project's own IT infrastructure.
 
-Ordinary vulnerabilities with no evidence of exploitation are not escalation events and follow the process in [SECURITY.md](https://www.k8gb.io/latest/SECURITY/index.md). Remediation never waits on the decision to escalate.
+Ordinary vulnerabilities with no evidence of exploitation are not escalation events and follow the process in [SECURITY.md](<https://www.k8gb.io/latest/SECURITY/index.md>). Remediation never waits on the decision to escalate.
 
 ## Contribution flow
 
@@ -77,9 +80,9 @@ Following is a rough outline for the contributor's workflow:
 
 - Create a topic branch from where to base the contribution.
 - Make commits of logical units.
-- Make sure your code is clean and follows the [code style and logging guidelines](#code-style).
-- Make sure the commit messages are in the [proper format](#commit-and-pull-request-message).
-- Make sure the changes are covered by [reasonable amount of testing](#testing).
+- Make sure your code is clean and follows the [code style and logging guidelines](<#code-style>).
+- Make sure the commit messages are in the [proper format](<#commit-and-pull-request-message>).
+- Make sure the changes are covered by [reasonable amount of testing](<#testing>).
 - Push changes in a topic branch to a personal fork of the repository.
 - Submit a pull request to k8gb-io/k8gb GitHub repository.
 - Resolve review comments.
@@ -87,14 +90,14 @@ Following is a rough outline for the contributor's workflow:
 
 ## Building from source
 
-k8gb is written in Go. The Go version and all library dependencies are pinned in [`go.mod`](https://github.com/k8gb-io/k8gb/blob/master/go.mod), and [`DEPENDENCY.md`](https://github.com/k8gb-io/k8gb/blob/master/DEPENDENCY.md) describes how dependencies are managed. The tools needed to build and test locally (Go, yq v4, Git, Docker, kubectl, Helm and k3d) are listed in the [environment prerequisites](https://www.k8gb.io/latest/local/#environment-prerequisites) of the local playground guide.
+k8gb is written in Go. The Go version and all library dependencies are pinned in [`go.mod`](<https://github.com/k8gb-io/k8gb/blob/master/go.mod>), and [`DEPENDENCY.md`](<https://github.com/k8gb-io/k8gb/blob/master/DEPENDENCY.md>) describes how dependencies are managed. The tools needed to build and test locally (Go, yq v4, Git, Docker, kubectl, Helm and k3d) are listed in the [environment prerequisites](<https://www.k8gb.io/latest/local/index.md#environment-prerequisites>) of the local playground guide.
 
 From the repository root:
 
 - `make test` generates code and CRD manifests and runs the unit tests.
 - `make lint` installs the pinned golangci-lint version and runs it.
 - `make release-images` builds the k8gb binaries and container image locally with GoReleaser, as a snapshot that publishes nothing.
-- `make upgrade-candidate` builds an image from your working tree and deploys it to the local test clusters, see [Local setup](#local-setup).
+- `make upgrade-candidate` builds an image from your working tree and deploys it to the local test clusters, see [Local setup](<#local-setup>).
 
 ## Local setup
 
@@ -135,9 +138,9 @@ Overrides done this way can persist between terminal sessions and can be used as
 
 ## Testing
 
-- Any functional GSLB controller code change should be secured by the corresponding [unit tests](https://github.com/k8gb-io/k8gb/tree/master/controllers/gslb_controller_reconciliation_test.go).
-- Integration terratest suite is located [here](https://github.com/k8gb-io/k8gb/tree/master/terratest). These tests are updated only if the change is substantial enough to affect the main end-to-end flow.
-- See the [local playground guide](https://github.com/k8gb-io/k8gb/blob/master/docs/local.md) for local testing environment setup and integration test execution.
+- Any functional GSLB controller code change should be secured by the corresponding [unit tests](<https://github.com/k8gb-io/k8gb/tree/master/controllers/gslb_controller_reconciliation_test.go>).
+- Integration terratest suite is located [here](<https://github.com/k8gb-io/k8gb/tree/master/terratest>). These tests are updated only if the change is substantial enough to affect the main end-to-end flow.
+- See the [local playground guide](<https://github.com/k8gb-io/k8gb/blob/master/docs/local.md>) for local testing environment setup and integration test execution.
 
 ### Unit testing
 
@@ -165,21 +168,19 @@ make terratest
 
 ## Debugging
 
-1. Install Delve debugger first. Follow the [installation instructions](https://github.com/go-delve/delve/tree/master/Documentation/installation) for specific platforms from Delve's website.
-
-1. Run delve with options specific to IDE of choice. There is a dedicated make target available for Goland:
+1. Install Delve debugger first. Follow the [installation instructions](<https://github.com/go-delve/delve/tree/master/Documentation/installation>) for specific platforms from Delve's website.
+2. Run delve with options specific to IDE of choice. There is a dedicated make target available for Goland:
 
    ```
    make debug-idea
    ```
 
-   [This article](https://dev4devs.com/2019/05/04/operator-framework-how-to-debug-golang-operator-projects/) describes possible option examples for Goland and VS Code.
-
-1. Attach debugger of your IDE to port `2345`.
+   [This article](<https://dev4devs.com/2019/05/04/operator-framework-how-to-debug-golang-operator-projects/>) describes possible option examples for Goland and VS Code.
+3. Attach debugger of your IDE to port `2345`.
 
 ## Metrics
 
-More info about k8gb metrics can be found in the [metrics.md](https://github.com/k8gb-io/k8gb/blob/master/docs/metrics.md) document. If you need to check and query the k8gb metrics locally, you can install a Prometheus in the local clusters using the `make deploy-prometheus` command.
+More info about k8gb metrics can be found in the [metrics.md](<https://github.com/k8gb-io/k8gb/blob/master/docs/metrics.md>) document. If you need to check and query the k8gb metrics locally, you can install a Prometheus in the local clusters using the `make deploy-prometheus` command.
 
 The deployed Prometheus scrapes metrics from the dedicated k8gb operator endpoint and makes them accessible via Prometheus web UI:
 
@@ -192,21 +193,21 @@ Optionally, you can also install Grafana that will have the datasources configur
 
 ## Code style
 
-k8gb project is using the coding style suggested by the Golang community. See the [golang-style-doc](https://github.com/golang/go/wiki/CodeReviewComments) for details.
+k8gb project is using the coding style suggested by the Golang community. See the [golang-style-doc](<https://github.com/golang/go/wiki/CodeReviewComments>) for details.
 
 Please follow this style to make k8gb easy to review, maintain and develop. Run `make check` to automatically check if your code is compliant.
 
 ### Logging
 
-k8gb project is using the [zerolog](https://github.com/rs/zerolog) library for logging.
+k8gb project is using the [zerolog](<https://github.com/rs/zerolog>) library for logging.
 
 - Please make sure to follow the zerolog library concepts and conventions in the code.
-- Try to use [contextual logging](https://github.com/rs/zerolog#contextual-logging) whenever possible.
-- Pay attention to [error logging](https://github.com/rs/zerolog#error-logging) recommendations.
+- Try to use [contextual logging](<https://github.com/rs/zerolog#contextual-logging>) whenever possible.
+- Pay attention to [error logging](<https://github.com/rs/zerolog#error-logging>) recommendations.
 
 ### Error handling
 
-See [effective go errors](https://golang.org/doc/effective_go.html#errors) first. Do not discard errors using `_` variables except tests, or, in truly exceptional situations. If a function returns an error, check it to make sure the function succeeded. If the function fails, consider logging the error and recording errors in metrics (see: [logging recommendations](#logging)).
+See [effective go errors](<https://golang.org/doc/effective_go.html#errors>) first. Do not discard errors using `_` variables except tests, or, in truly exceptional situations. If a function returns an error, check it to make sure the function succeeded. If the function fails, consider logging the error and recording errors in metrics (see: [logging recommendations](<#logging>)).
 
 The following example demonstrates error handling inside the reconciliation loop:
 
@@ -255,7 +256,7 @@ This convention is useful when several minimalistic commit messages are going to
 
 ### Signature
 
-As a CNCF project, k8gb must comply with [Developer Certificate of Origin (DCO)](https://developercertificate.org/) requirement. [DCO GitHub Check](https://github.com/apps/dco) automatically enforces DCO for all commits. Contributors are required to ensure that every commit message contains the following signature:
+As a CNCF project, k8gb must comply with [Developer Certificate of Origin (DCO)](<https://developercertificate.org/>) requirement. [DCO GitHub Check](<https://github.com/apps/dco>) automatically enforces DCO for all commits. Contributors are required to ensure that every commit message contains the following signature:
 
 ```
 Signed-off-by: NAME SURNAME <email@address.example.org>
@@ -268,11 +269,11 @@ The best way to achieve this automatically for local development is to create th
 ci = commit -s
 ```
 
-When a commit is created in GitHub UI as a result of [accepted suggested change](https://docs.github.com/en/github/collaborating-with-issues-and-pull-requests/incorporating-feedback-in-your-pull-request#applying-suggested-changes), the signature should be manually added to the "optional extended description" field.
+When a commit is created in GitHub UI as a result of [accepted suggested change](<https://docs.github.com/en/github/collaborating-with-issues-and-pull-requests/incorporating-feedback-in-your-pull-request#applying-suggested-changes>), the signature should be manually added to the "optional extended description" field.
 
 ### Changelog
 
-GitHub release notes are automatically generated from merged pull requests during release. Publishing the release triggers a pull request that prepends the same notes to the offline [CHANGELOG](https://github.com/k8gb-io/k8gb/blob/master/CHANGELOG.md). Use dedicated [keywords](https://docs.github.com/en/github/managing-your-work-on-github/linking-a-pull-request-to-an-issue#linking-a-pull-request-to-an-issue-using-a-keyword) in the pull request description or [link issues manually](https://docs.github.com/en/github/managing-your-work-on-github/linking-a-pull-request-to-an-issue#manually-linking-a-pull-request-to-an-issue) so resolved issues remain visible from the pull request and release notes. Pull requests should also use the appropriate project labels ("bug", "enhancement", "wontfix", etc.) so generated release notes are categorized correctly.
+GitHub release notes are automatically generated from merged pull requests during release. Publishing the release triggers a pull request that prepends the same notes to the offline [CHANGELOG](<https://github.com/k8gb-io/k8gb/blob/master/CHANGELOG.md>). Use dedicated [keywords](<https://docs.github.com/en/github/managing-your-work-on-github/linking-a-pull-request-to-an-issue#linking-a-pull-request-to-an-issue-using-a-keyword>) in the pull request description or [link issues manually](<https://docs.github.com/en/github/managing-your-work-on-github/linking-a-pull-request-to-an-issue#manually-linking-a-pull-request-to-an-issue>) so resolved issues remain visible from the pull request and release notes. Pull requests should also use the appropriate project labels ("bug", "enhancement", "wontfix", etc.) so generated release notes are categorized correctly.
 
 ## Documentation
 
@@ -297,7 +298,7 @@ make docs-linkcheck
 make docs-build-strict
 ```
 
-`docs-linkcheck` uses [lychee](https://github.com/lycheeverse/lychee) with `lychee.toml`. `docs-build-strict` runs `mkdocs build --strict` so nav orphans and missing relative links fail locally.
+`docs-linkcheck` uses [lychee](<https://github.com/lycheeverse/lychee>) with `lychee.toml`. `docs-build-strict` runs `mkdocs build --strict` so nav orphans and missing relative links fail locally.
 
 ## k8gb.io website
 
@@ -307,8 +308,8 @@ k8gb.io website is a Jekyll-based static website generated from project markdown
 
 These instructions will help you to set up and use local website authoring and testing environment:
 
-- Check-out the [`gh-pages`](https://github.com/k8gb-io/k8gb/tree/gh-pages) branch
-- Create dedicated [GitHub Personal Access Token](https://github.com/settings/tokens/new) with `public_repo` permission and assign it to the `JEKYLL_GITHUB_TOKEN` environment variable:
+- Check-out the [`gh-pages`](<https://github.com/k8gb-io/k8gb/tree/gh-pages>) branch
+- Create dedicated [GitHub Personal Access Token](<https://github.com/settings/tokens/new>) with `public_repo` permission and assign it to the `JEKYLL_GITHUB_TOKEN` environment variable:
 
 ```
 export JEKYLL_GITHUB_TOKEN=<your-github-token>
@@ -370,7 +371,7 @@ The happy path will look like:
 [Thu May 27 15:35:36 UTC 2021] ...
 ```
 
-The sources for demo helper images can be found [here](https://github.com/k8gb-io/k8gb/tree/master/deploy/test-apps/curldemo/)
+The sources for demo helper images can be found [here](<https://github.com/k8gb-io/k8gb/tree/master/deploy/test-apps/curldemo/>)
 
 To enable verbose debug output declare `DEMO_DEBUG=1` like
 
@@ -380,35 +381,29 @@ make demo DEMO_URL=https://failover.cloud.example.com DEMO_DEBUG=1
 
 ## Release process
 
-- Bump the version in `Chart.yaml`, see [example PR](https://github.com/k8gb-io/k8gb/pull/749). Make sure the commit message starts with `RELEASE:`.
-
+- Bump the version in `Chart.yaml`, see [example PR](<https://github.com/k8gb-io/k8gb/pull/749>). Make sure the commit message starts with `RELEASE:`.
 - In addition, bump the version in `chart/k8gb/README.md` to reflect correct version tags in artifacthub after release, e.g.
 
   ```
   chart/k8gb/README.md:![Version: v0.13.0](https://img.shields.io/badge/Version-v0.13.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.13.0](https://img.shields.io/badge/AppVersion-v0.13.0-informational?style=flat-square)
   ```
-
 - Ensure `stable` become `next`. Update `deploy/helm/stable.yaml` with `deploy/helm/next.yaml`.
-
 - Merge the Pull Request after the review approval (make sure the squash or rebase is used, merge commit will not trigger the release pipeline)
-
-- At this point a DRAFT release will be created on GitHub. After the [automatic tag](https://github.com/k8gb-io/k8gb/actions/workflows/cut_release.yaml) & [release pipeline](https://github.com/k8gb-io/k8gb/actions/workflows/release.yaml) have been successfully completed, you check the [release DRAFT](https://github.com/k8gb-io/k8gb/releases) and if it is OK, you click on the **"Publish release"** button.
-
-- Check the [helm publish pipeline](https://github.com/k8gb-io/k8gb/actions/workflows/helm_publish.yaml) status
-
-- Check the [offline changelog](https://github.com/k8gb-io/k8gb/actions/workflows/changelog_pr.yaml) status. This pipeline creates a pull request with an offline changelog. Do a review and if everything is ok, merge it.
+- At this point a DRAFT release will be created on GitHub. After the [automatic tag](<https://github.com/k8gb-io/k8gb/actions/workflows/cut_release.yaml>) & [release pipeline](<https://github.com/k8gb-io/k8gb/actions/workflows/release.yaml>) have been successfully completed, you check the [release DRAFT](<https://github.com/k8gb-io/k8gb/releases>) and if it is OK, you click on the **"Publish release"** button.
+- Check the [helm publish pipeline](<https://github.com/k8gb-io/k8gb/actions/workflows/helm_publish.yaml>) status
+- Check the [offline changelog](<https://github.com/k8gb-io/k8gb/actions/workflows/changelog_pr.yaml>) status. This pipeline creates a pull request with an offline changelog. Do a review and if everything is ok, merge it.
 
 Congratulations, the release is complete!
 
 ### Signed releases
 
-During the release process we generate SLSA (Supply-chain Levels for Software Artifacts) Level 3 provenance attestations using the official [slsa-framework/slsa-github-generator](https://github.com/slsa-framework/slsa-github-generator).
+During the release process we generate SLSA (Supply-chain Levels for Software Artifacts) Level 3 provenance attestations using the official [slsa-framework/slsa-github-generator](<https://github.com/slsa-framework/slsa-github-generator>).
 
-This provenance file is signed itself and attached with the signature to the release artifacts. For signing the artifacts we use [`cosign`](https://github.com/sigstore/cosign) tool and private key stored as the repository secret. Public key is available in the repository itself in file [`cosign.pub`](https://github.com/k8gb-io/k8gb/blob/master/cosign.pub). This way anybody can verify the origin of arbitrary artifact. In order to regenerate the keys for cosign, one can run `cosign generate-key-pair`, use some passphrase and update the `COSIGN_{PRIVATE,PUBLIC}_KEY` & `COSIGN_PASSWORD` repo secret and also the content of [`cosign.pub`](https://github.com/k8gb-io/k8gb/blob/master/cosign.pub) file.
+This provenance file is signed itself and attached with the signature to the release artifacts. For signing the artifacts we use [`cosign`](<https://github.com/sigstore/cosign>) tool and private key stored as the repository secret. Public key is available in the repository itself in file [`cosign.pub`](<https://github.com/k8gb-io/k8gb/blob/master/cosign.pub>). This way anybody can verify the origin of arbitrary artifact. In order to regenerate the keys for cosign, one can run `cosign generate-key-pair`, use some passphrase and update the `COSIGN_{PRIVATE,PUBLIC}_KEY` & `COSIGN_PASSWORD` repo secret and also the content of [`cosign.pub`](<https://github.com/k8gb-io/k8gb/blob/master/cosign.pub>) file.
 
 #### SLSA Provenance
 
-The release artifacts include a `multiple.intoto.jsonl` file that contains SLSA provenance attestations compliant with the [in-toto Attestation Framework](https://in-toto.io/Statement/v0.1). This file provides:
+The release artifacts include a `multiple.intoto.jsonl` file that contains SLSA provenance attestations compliant with the [in-toto Attestation Framework](<https://in-toto.io/Statement/v0.1>). This file provides:
 
 - **Build metadata**: Information about the GitHub Actions workflow that built the artifacts
 - **Material provenance**: Source code repository, commit SHA, and build environment details
@@ -417,11 +412,7 @@ The release artifacts include a `multiple.intoto.jsonl` file that contains SLSA 
 
 #### Artifact Signing
 
-For signing the artifacts we use [`cosign`](https://github.com/sigstore/cosign) tool with:
-
-- **Private key**: Stored as repository secret (`COSIGN_PRIVATE_KEY`)
-- **Public key**: Available in [`cosign.pub`](https://github.com/k8gb-io/k8gb/blob/master/cosign.pub) file
-- **Passphrase**: Stored as repository secret (`COSIGN_PASSWORD`)
+For signing the artifacts we use [`cosign`](<https://github.com/sigstore/cosign>) tool with: - **Private key**: Stored as repository secret (`COSIGN_PRIVATE_KEY`) - **Public key**: Available in [`cosign.pub`](<https://github.com/k8gb-io/k8gb/blob/master/cosign.pub>) file - **Passphrase**: Stored as repository secret (`COSIGN_PASSWORD`)
 
 To regenerate signing keys:
 
@@ -433,17 +424,13 @@ cosign generate-key-pair
 
 #### Container Image Signatures
 
-All container images are signed with `cosign` and signatures are pushed to registries:
-
-- **Signature location**: OCI format under predictable names
-- **Discovery**: `cosign triangulate $IMAGE`
-- **Verification**: `cosign verify --key cosign.pub $IMAGE`
+All container images are signed with `cosign` and signatures are pushed to registries: - **Signature location**: OCI format under predictable names - **Discovery**: `cosign triangulate $IMAGE` - **Verification**: `cosign verify --key cosign.pub $IMAGE`
 
 #### Verification Instructions
 
 To verify release artifacts using the new SLSA provenance:
 
-**1. Install slsa-verifier:**
+**1\. Install slsa-verifier:**
 
 ```
 # Download from https://github.com/slsa-framework/slsa-verifier/releases
@@ -451,7 +438,7 @@ wget https://github.com/slsa-framework/slsa-verifier/releases/latest/download/sl
 chmod +x slsa-verifier-linux-amd64
 ```
 
-**2. Download artifacts:**
+**2\. Download artifacts:**
 
 ```
 # Download the binary and provenance from GitHub release
@@ -459,7 +446,7 @@ wget https://github.com/k8gb-io/k8gb/releases/download/v0.15.0/k8gb_0.15.0_linux
 wget https://github.com/k8gb-io/k8gb/releases/download/v0.15.0/multiple.intoto.jsonl
 ```
 
-**3. Verify SLSA provenance:**
+**3\. Verify SLSA provenance:**
 
 ```
 ./slsa-verifier-linux-amd64 verify-artifact \
@@ -468,7 +455,7 @@ wget https://github.com/k8gb-io/k8gb/releases/download/v0.15.0/multiple.intoto.j
   k8gb_0.15.0_linux_amd64.tar.gz
 ```
 
-**4. Verify container images:**
+**4\. Verify container images:**
 
 ```
 TAG=v0.15.0
@@ -489,7 +476,7 @@ INDEX_DIGEST=$(docker buildx imagetools inspect "${IMG}" | awk '/Digest:/ {print
 cosign verify --key cosign.pub --insecure-ignore-tlog=true "ghcr.io/k8gb-io/k8gb@${INDEX_DIGEST}"
 ```
 
-**5. Verify container provenance:**
+**5\. Verify container provenance:**
 
 ```
 TAG=v0.15.0
@@ -512,11 +499,7 @@ for D in $(docker buildx imagetools inspect --raw "${IMG}" \
 done
 ```
 
-The verification confirms that artifacts were:
-
-- Built by the official GitHub Actions workflow
-- From the expected source repository (github.com/k8gb-io/k8gb)
-- Without tampering during the build process
+The verification confirms that artifacts were: - Built by the official GitHub Actions workflow - From the expected source repository (github.com/k8gb-io/k8gb) - Without tampering during the build process
 
 ### Helm Chart Verification
 
@@ -539,7 +522,7 @@ cosign version
 
 #### Verifying Helm Charts
 
-**1. Verify chart signature before installation:**
+**1\. Verify chart signature before installation:**
 
 ```
 # Verify specific release version (replace v0.16.0 with desired version)
@@ -549,14 +532,14 @@ cosign verify ghcr.io/k8gb-io/charts/k8gb@$DIGEST \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
 ```
 
-**2. Install verified chart:**
+**2\. Install verified chart:**
 
 ```
 # After successful verification, install the chart
 helm install k8gb oci://ghcr.io/k8gb-io/charts/k8gb --version v0.16.0
 ```
 
-**3. Verify using digest:**
+**3\. Verify using digest:**
 
 ```
 # Get chart digest
@@ -570,25 +553,18 @@ cosign verify oci://ghcr.io/k8gb-io/charts/k8gb@sha256:abc123... \
 
 #### Understanding the Verification
 
-The verification confirms that:
-
-- **Chart authenticity**: The chart was built and signed by the official k8gb GitHub Actions workflow
-- **Source integrity**: The chart originates from the official k8gb-io/k8gb repository
-- **Supply chain security**: No tampering occurred between build and distribution
+The verification confirms that: - **Chart authenticity**: The chart was built and signed by the official k8gb GitHub Actions workflow - **Source integrity**: The chart originates from the official k8gb-io/k8gb repository - **Supply chain security**: No tampering occurred between build and distribution
 
 **Certificate Identity**: Matches the exact Github Actions workflow that signed the chart **OIDC Issuer**: Github token service that issued the signing certificate
 
 #### Troubleshooting Verification
 
-If verification fails:
-
-- **Check chart version exists**: `helm show chart oci://ghcr.io/k8gb-io/charts/k8gb:VERSION`
-- **Verify cosign version**: Ensure you're using cosign v2.0+ for keyless verification (recommended to have v3.0)
+If verification fails: - **Check chart version exists**: `helm show chart oci://ghcr.io/k8gb-io/charts/k8gb:VERSION` - **Verify cosign version**: Ensure you're using cosign v2.0+ for keyless verification (recommended to have v3.0)
 
 ### Software bill of materials
 
-For each container image we also create Software bill of materials (SBOM) file + its signature that ends up as part of the release. These files follows this naming pattern: `k8gb_{version}_{os}_{arch}.tar.gz.sbom.json` and are generated using [Syft](https://github.com/anchore/syft)tool.
+For each container image we also create Software bill of materials (SBOM) file + its signature that ends up as part of the release. These files follows this naming pattern: `k8gb_{version}_{os}_{arch}.tar.gz.sbom.json` and are generated using [Syft](<https://github.com/anchore/syft>)tool.
 
-______________________________________________________________________
+---
 
 Thanks for contributing!

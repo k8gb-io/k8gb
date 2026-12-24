@@ -1,5 +1,7 @@
 # Dynamic GeoTags
 
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 ***Note:** Dynamic GeoTags discovery currently works only with Infoblox. ExternalDNS based providers are not supported because their TXT ownership model prevents reliable GeoTag discovery across clusters.*
 
 ### What is a GeoTag?
@@ -20,8 +22,7 @@ k8gb:
   extGslbClustersGeoTags: "eu,us"
 ```
 
-- `clusterGeoTag`: This value must be unique for each cluster. It identifies this k8gb instance.
-- `extGslbClustersGeoTags`: This is a comma-separated list of all external k8gb clusters’ GeoTags.
+\- `clusterGeoTag`: This value must be unique for each cluster. It identifies this k8gb instance. - `extGslbClustersGeoTags`: This is a comma-separated list of all external k8gb clusters’ GeoTags.
 
 Both values are set in values.yaml and are automatically passed to the k8gb Pod as environment variables by the Helm chart.
 
@@ -47,14 +48,14 @@ k8gb:
 
 ## Why ExternalDNS providers cannot use Dynamic GeoTags yet
 
-Investigation tracked in [#2464](https://github.com/k8gb-io/k8gb/issues/2464). Summary:
+Investigation tracked in [\#2464](<https://github.com/k8gb-io/k8gb/issues/2464>). Summary:
 
 ### How static GeoTags work with ExternalDNS today
 
 Each cluster embeds ExternalDNS with a unique `txtOwnerId` (for example `k8gb-eu`, `k8gb-us`). Zone delegation is published as a `DNSEndpoint` that contains:
 
 1. One shared NS RRset for the load-balanced zone (for example `cloud.example.com`), listing every known `gslb-ns-<geotag>-...` target.
-1. One glue A record for *this* cluster’s NS name only.
+2. One glue A record for *this* cluster’s NS name only.
 
 Because every cluster is configured with the full static peer list, the cluster that first owns the shared NS RRset already publishes the complete target set. Peer clusters only need to own their own glue A records. Content converges even though ownership of the NS RRset is single-writer.
 
@@ -67,13 +68,13 @@ The in-tree Infoblox provider does a WAPI read-modify-write on the delegated zon
 If `extGslbClustersGeoTags` is empty:
 
 1. Cluster `eu` starts alone and publishes NS targets `[gslb-ns-eu-...]`. Its ExternalDNS instance owns that NS RRset.
-1. Cluster `us` joins and can publish its glue A (`gslb-ns-us-...`) under its own owner id.
-1. Cluster `us` cannot append `gslb-ns-us-...` to the shared NS RRset owned by `k8gb-eu`.
-1. Cluster `eu`’s next dynamic dig still only sees `[eu]`, so it never learns about `us`.
+2. Cluster `us` joins and can publish its glue A (`gslb-ns-us-...`) under its own owner id.
+3. Cluster `us` cannot append `gslb-ns-us-...` to the shared NS RRset owned by `k8gb-eu`.
+4. Cluster `eu`’s next dynamic dig still only sees `[eu]`, so it never learns about `us`.
 
 Result: peer discovery never converges. This is an ExternalDNS multi-owner limitation, not a missing dig in k8gb.
 
-Related upstream attempt: [kubernetes-sigs/external-dns#5619](https://github.com/kubernetes-sigs/external-dns/pull/5619) (`merge-strategy: merge-targets`) — closed without merge (design hold on deletes/updates / multi-ownership). Also noted in [#1967](https://github.com/k8gb-io/k8gb/issues/1967).
+Related upstream attempt: [kubernetes-sigs/external-dns\#5619](<https://github.com/kubernetes-sigs/external-dns/pull/5619>) (`merge-strategy: merge-targets`) — closed without merge (design hold on deletes/updates / multi-ownership). Also noted in [\#1967](<https://github.com/k8gb-io/k8gb/issues/1967>).
 
 ### What would unblock ExternalDNS support
 
@@ -96,15 +97,10 @@ Dynamic GeoTags provide convenience and flexibility, but it’s important to und
 
 If you experience high DNS query load or see signs of DNS server saturation, you can mitigate the issue as follows:
 
-**1. Increase the number of DNS servers:** Add more DNS servers to the list `.Values.k8gb.edgeDNSServers` in your `values.yaml`. k8gb will choose one DNS server at random (round-robin) for each reconciliation, distributing the load.
+**1\. Increase the number of DNS servers:** Add more DNS servers to the list `.Values.k8gb.edgeDNSServers` in your `values.yaml`. k8gb will choose one DNS server at random (round-robin) for each reconciliation, distributing the load.
 
-**2. Increase the reconciliation interval** Raise the value of `.Values.k8gb.reconcileRequeueSeconds` in your `values.yaml`. By increasing this interval, you reduce how often k8gb triggers reconciliations, which directly decreases the DNS query rate. You can also set it to `0`—in this case, reconciliation will only occur in response to changes in GSLB, Ingress, DNSEndpoint, or during initial bootstrap.
+**2\. Increase the reconciliation interval** Raise the value of `.Values.k8gb.reconcileRequeueSeconds` in your `values.yaml`. By increasing this interval, you reduce how often k8gb triggers reconciliations, which directly decreases the DNS query rate. You can also set it to `0`—in this case, reconciliation will only occur in response to changes in GSLB, Ingress, DNSEndpoint, or during initial bootstrap.
 
-**3. Revert to static external GeoTags** If dynamic GeoTags are not suitable for your environment, you can switch back to using the `.Values.k8gb.extGslbClustersGeoTags` to explicitly define the list of remote cluster tags, disabling dynamic discovery.
+**3\. Revert to static external GeoTags** If dynamic GeoTags are not suitable for your environment, you can switch back to using the `.Values.k8gb.extGslbClustersGeoTags` to explicitly define the list of remote cluster tags, disabling dynamic discovery.
 
-**In summary:**
-
-- Dynamic GeoTags simplify configuration but come with extra DNS queries per GSLB.
-- For most environments, this is not an issue.
-- For very large-scale or highly sensitive environments, use the mitigations above to prevent DNS overload.
-- For ExternalDNS-based edge DNS, Dynamic GeoTags are not supported; set `extGslbClustersGeoTags` explicitly.
+**In summary:** - Dynamic GeoTags simplify configuration but come with extra DNS queries per GSLB. - For most environments, this is not an issue. - For very large-scale or highly sensitive environments, use the mitigations above to prevent DNS overload. - For ExternalDNS-based edge DNS, Dynamic GeoTags are not supported; set `extGslbClustersGeoTags` explicitly.

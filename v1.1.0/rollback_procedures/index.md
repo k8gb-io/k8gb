@@ -1,17 +1,19 @@
 # K8GB Rollback Procedures
 
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 > NOTE: by rollback, we mean downgrading to a previous chart/app version (typically `helm upgrade --version …`), not specifically `helm rollback`, unless noted.
 
 ## Rollback Compatibility
 
-| From     | To      | Method                             | Status                                                                                                                                               |
-| -------- | ------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| v0.20.x  | v0.19.x | `helm upgrade`                     | ⚠️ Chart OK if no ZoneDelegation / TLSRoute / new features in use; see [API-group caveats](#rolling-back-across-the-k8gbio-api-group-migration-v019) |
-| v0.19.x  | v0.18.x | `helm upgrade`                     | ❌ Unsupported once objects were migrated to `k8gb.io` (one-way); restore from backup if you must leave v0.19                                        |
-| v0.18.x  | v0.17.x | `helm upgrade`                     | ✅ Usually works (no API-group change); verify CRDs / values                                                                                         |
-| v0.17.0  | v0.16.0 | `helm rollback`                    | ✅ Works                                                                                                                                             |
-| v0.16.0+ | v0.15.0 | `helm upgrade` + values file       | ⚠️ Needs CoreDNS fix                                                                                                                                 |
-| v0.15.0+ | v0.14.0 | `helm upgrade` + schema conversion | ⚠️ Needs dnsZones conversion                                                                                                                         |
+| From | To | Method | Status |
+| --- | --- | --- | --- |
+| v0.20.x | v0.19.x | `helm upgrade` | ⚠️ Chart OK if no ZoneDelegation / TLSRoute / new features in use; see [API-group caveats](<#rolling-back-across-the-k8gbio-api-group-migration-v019>) |
+| v0.19.x | v0.18.x | `helm upgrade` | ❌ Unsupported once objects were migrated to `k8gb.io` (one-way); restore from backup if you must leave v0.19 |
+| v0.18.x | v0.17.x | `helm upgrade` | ✅ Usually works (no API-group change); verify CRDs / values |
+| v0.17.0 | v0.16.0 | `helm rollback` | ✅ Works |
+| v0.16.0+ | v0.15.0 | `helm upgrade` + values file | ⚠️ Needs CoreDNS fix |
+| v0.15.0+ | v0.14.0 | `helm upgrade` + schema conversion | ⚠️ Needs dnsZones conversion |
 
 ## v0.20.x → v0.19.x Rollback
 
@@ -32,14 +34,14 @@ Do not delete active `ZoneDelegation` objects just to prepare a downgrade: v0.20
 
 ## Rolling back across the `k8gb.io` API-group migration (v0.19+)
 
-v0.19 introduced the vendor-neutral canonical API group `k8gb.io/v1beta1` alongside legacy `k8gb.absa.oss/v1beta1`. Migration is **one-way** and **label-triggered**. See [Controlled legacy migration model](https://www.k8gb.io/latest/service_upgrade/#controlled-legacy-migration-model) and [ADR-0002](https://github.com/k8gb-io/k8gb/blob/master/adr/0002-migrate-gslb-api-group-to-vendor-neutral-k8gb-io.md).
+v0.19 introduced the vendor-neutral canonical API group `k8gb.io/v1beta1` alongside legacy `k8gb.absa.oss/v1beta1`. Migration is **one-way** and **label-triggered**. See [Controlled legacy migration model](<https://www.k8gb.io/latest/service_upgrade/index.md#controlled-legacy-migration-model>) and [ADR-0002](<https://github.com/k8gb-io/k8gb/blob/master/adr/0002-migrate-gslb-api-group-to-vendor-neutral-k8gb-io.md>).
 
 ### Labels and finalizer
 
-| Label / finalizer                     | Meaning                                                                                                                            |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `k8gb.io/migration-requested=true`    | Operator requested migration for this legacy object; legacy runtime reconcile pauses for that object                               |
-| `k8gb.io/migrated-to-k8gb-io=true`    | Migration finished; edit the canonical `k8gb.io` Gslb going forward                                                                |
+| Label / finalizer | Meaning |
+| --- | --- |
+| `k8gb.io/migration-requested=true` | Operator requested migration for this legacy object; legacy runtime reconcile pauses for that object |
+| `k8gb.io/migrated-to-k8gb-io=true` | Migration finished; edit the canonical `k8gb.io` Gslb going forward |
 | `k8gb.io/legacy-migration-protection` | Finalizer on the legacy object during/after migration for safe ownerReference cleanup (`controllers/gslb_migration_controller.go`) |
 
 Trigger (for reference — do **not** use this as a rollback step):
@@ -50,19 +52,19 @@ kubectl label gslb.k8gb.absa.oss -n <ns> <name> k8gb.io/migration-requested=true
 
 ### What is unsupported
 
-| Situation                                                                        | Rollback guidance                                                                                                                                          |
-| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Still on legacy only (`k8gb.absa.oss`, no migration labels)                      | Downgrade v0.19 → v0.18 may work; verify pods and `kubectl get gslb.k8gb.absa.oss -A`                                                                      |
+| Situation | Rollback guidance |
+| --- | --- |
+| Still on legacy only (`k8gb.absa.oss`, no migration labels) | Downgrade v0.19 → v0.18 may work; verify pods and `kubectl get gslb.k8gb.absa.oss -A` |
 | Migration requested or completed (`migration-requested` / `migrated-to-k8gb-io`) | **Do not** expect a supported in-place rollback to a pre-migration world. Canonical `k8gb.io` objects and ownership changes are not automatically reversed |
-| Need pre-migration state                                                         | Restore Gslb/Ingress/DNSEndpoint objects (and CRDs if needed) from a backup taken **before** setting `k8gb.io/migration-requested=true`                    |
+| Need pre-migration state | Restore Gslb/Ingress/DNSEndpoint objects (and CRDs if needed) from a backup taken **before** setting `k8gb.io/migration-requested=true` |
 
 There is no supported “un-migrate” controller path that recreates a writable legacy object from a canonical `k8gb.io` Gslb.
 
 ### If you must leave v0.19+ after migration
 
 1. Prefer staying on a v0.19+ release and fixing forward.
-1. If a downgrade is unavoidable, restore from backup rather than inventing a reverse conversion.
-1. After restore, confirm which API group your automation applies (`k8gb.io` vs `k8gb.absa.oss`) before starting the operator again.
+2. If a downgrade is unavoidable, restore from backup rather than inventing a reverse conversion.
+3. After restore, confirm which API group your automation applies (`k8gb.io` vs `k8gb.absa.oss`) before starting the operator again.
 
 ## v0.18.x → v0.17.x Rollback
 
@@ -75,7 +77,7 @@ kubectl get pods -n k8gb
 kubectl get gslb -A
 ```
 
-If Helm refuses to adopt existing CRDs, see the CRD ownership notes under [v0.15.0+ → v0.14.0](#v0150-v0140-rollback).
+If Helm refuses to adopt existing CRDs, see the CRD ownership notes under [v0.15.0+ → v0.14.0](<#v0150-v0140-rollback>).
 
 ## v0.16.0+ → v0.15.0 Rollback
 

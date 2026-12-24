@@ -1,0 +1,62 @@
+# K8GB - Kubernetes Global Balancer
+
+> Cloud native global load balancing solution for Kubernetes
+
+k8gb is a cloud native Global Server Load Balancing (GSLB) solution for Kubernetes. It is a Kubernetes operator that reconciles Gslb resources, updates DNS through ExternalDNS and DNS provider integrations, and serves authoritative answers through an embedded CoreDNS instance, so one hostname resolves to healthy clusters across regions.
+
+## Documentation
+
+- [Home](https://www.k8gb.io/v0.18.0/index.md)
+- [Getting Started](https://www.k8gb.io/v0.18.0/intro/index.md)
+- [Installation & Configuration](https://www.k8gb.io/v0.18.0/tutorials/index.md)
+- [Components](https://www.k8gb.io/v0.18.0/components/index.md)
+- [Load Balancing Strategy](https://www.k8gb.io/v0.18.0/strategy/index.md)
+
+## DNS Providers
+
+- [AWS Route53](https://www.k8gb.io/v0.18.0/deploy_route53/index.md)
+- [Azure DNS](https://www.k8gb.io/v0.18.0/deploy_azuredns/index.md)
+- [Google Cloud DNS](https://www.k8gb.io/v0.18.0/provider_gcp/index.md)
+- [Infoblox](https://www.k8gb.io/v0.18.0/deploy_infoblox/index.md)
+- [NS1](https://www.k8gb.io/v0.18.0/deploy_ns1/index.md)
+- [Windows DNS](https://www.k8gb.io/v0.18.0/deploy_windowsdns/index.md)
+- [Cloudflare](https://www.k8gb.io/v0.18.0/deploy_cloudflare/index.md)
+- [RFC2136/Bind9](https://www.k8gb.io/v0.18.0/provider_rfc2136/index.md)
+
+## Configuration
+
+- [Resource References](https://www.k8gb.io/v0.18.0/resource_ref/index.md)
+- [Address Discovery](https://www.k8gb.io/v0.18.0/address_discovery/index.md)
+- [Dynamic Geotags](https://www.k8gb.io/v0.18.0/dynamic_geotags/index.md)
+- [Multi-zone Setup](https://www.k8gb.io/v0.18.0/multizone/index.md)
+- [Exposing DNS](https://www.k8gb.io/v0.18.0/exposing_dns/index.md)
+
+## Development & Testing
+
+- [Local Setup](https://www.k8gb.io/v0.18.0/local/index.md)
+- [Local with Kuar](https://www.k8gb.io/v0.18.0/local-kuar/index.md)
+- [Rollback Process](https://www.k8gb.io/v0.18.0/rollback_procedures/index.md)
+
+## Monitoring and Observability
+
+- [Metrics](https://www.k8gb.io/v0.18.0/metrics/index.md)
+- [Traces](https://www.k8gb.io/v0.18.0/traces/index.md)
+
+## Platform Integrations
+
+- [Admiralty](https://www.k8gb.io/v0.18.0/admiralty/index.md)
+- [Liqo](https://www.k8gb.io/v0.18.0/liqo/index.md)
+- [Rancher](https://www.k8gb.io/v0.18.0/rancher/index.md)
+- [Crossplane Global Control Plane](https://www.k8gb.io/v0.18.0/crossplane_globalapp/index.md)
+- [Load Balancer](https://www.k8gb.io/v0.18.0/lbservice-integration/index.md)
+
+## Advanced
+
+- [Service Upgrade](https://www.k8gb.io/v0.18.0/service_upgrade/index.md)
+- [WRR Caveats](https://www.k8gb.io/v0.18.0/wrr_caveats/index.md)
+- [External DNS Proxy](https://www.k8gb.io/v0.18.0/proxy_externaldns/index.md)
+
+## Community
+
+- [Contributing](https://www.k8gb.io/v0.18.0/CONTRIBUTING/index.md)
+- [Adopters](https://www.k8gb.io/v0.18.0/ADOPTERS/index.md)

@@ -1,5 +1,7 @@
 # Resilient Multiregion Global Control Planes With Crossplane and K8gb
 
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 This example demonstrates how to build resilient, scalable multicluster environments using Crossplane's declarative infrastructure provisioning integrated with k8gb for DNS-based failover.
 
 ## Overview
@@ -22,9 +24,13 @@ This reference architecture showcases a Crossplane-based Global Control Plane wi
 
 ### Crossplane Function Health Monitoring Flow
 
+![Crossplane Function Health Monitoring](<https://www.k8gb.io/latest/examples/crossplane/globalapp/assets/crossplane-function-health-monitoring.png>)
+
 This diagram illustrates how the Crossplane function dynamically monitors GSLB health status and adjusts management policies. The function observes the GSLB resource status and conditionally sets management policies - when active and healthy, it enables full management (`managementPolicies: ["*"]`), otherwise it switches to observe-only mode (`managementPolicies: ["Observe"]`).
 
 ### Active/Passive Cluster Management Policies
+
+![Active Passive Cluster Policies](<https://www.k8gb.io/latest/examples/crossplane/globalapp/assets/active-passive-cluster-policies.png>)
 
 This diagram shows the management policy differences between Active and Passive clusters. The Active cluster (with green checkmark) has full management policies including Create, Delete, Observe, and Update capabilities. The Passive cluster (with red X) is restricted to Observe-only mode, ensuring it monitors health without making changes until it needs to become active during failover.
 
@@ -32,8 +38,8 @@ This diagram shows the management policy differences between Active and Passive 
 
 This reference PoC architecture was presented at **KubeCon China in Hong Kong 2025**:
 
-- **Presentation Deck**: [Resilient Multiregion Global Control Planes With Crossplane and K8gb](https://docs.google.com/presentation/d/1lCO5k4tTWFTbRdPcx9WzjCS_4aapt116/edit?usp=sharing&ouid=103406682887003571641&rtpof=true&sd=true)
-- **Recording**: [Watch on YouTube](https://www.youtube.com/watch?v=L9mRWljLnzw)
+- **Presentation Deck**: [Resilient Multiregion Global Control Planes With Crossplane and K8gb](<https://docs.google.com/presentation/d/1lCO5k4tTWFTbRdPcx9WzjCS_4aapt116/edit?usp=sharing&ouid=103406682887003571641&rtpof=true&sd=true>)
+- **Recording**: [Watch on YouTube](<https://www.youtube.com/watch?v=L9mRWljLnzw>)
 
 ## Files
 
@@ -143,9 +149,9 @@ kubectl apply -f xr-passive.yaml
 The KCL function implements the core failover monitoring logic:
 
 1. **Observe GSLB**: Creates Kubernetes Object to monitor GSLB resource health
-1. **Health Assessment**: Extracts serviceHealth status from k8gb
-1. **Status Propagation**: Updates XR status to reflect regional control plane health (Healthy/UNHEALTHY)
-1. **Failover Enablement**: Provides health data for automated Active/Passive transitions
+2. **Health Assessment**: Extracts serviceHealth status from k8gb
+3. **Status Propagation**: Updates XR status to reflect regional control plane health (Healthy/UNHEALTHY)
+4. **Failover Enablement**: Provides health data for automated Active/Passive transitions
 
 The composition uses `managementPolicies: ["Observe"]` for read-only health monitoring without modifying the underlying GSLB resources, enabling safe observation across multiple regions.
 

@@ -1,5 +1,7 @@
 # Using K8GB with a GSS-TSIG compatible DNS provider
 
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 ## Sample solution: Azure based private deployment with Windows DNS integration
 
 In this sample solution we will create a common hub and spoke architecture with two private AKS clusters in different regions. The same pattern can be used with any other Kubernetes distribution and any other DNS provider that supports GSS-TSIG.
@@ -10,7 +12,9 @@ Here we provide an example of k8gb deployment in Azure environment with Windows 
 
 The reference setup includes two private AKS clusters that can be deployed on two different regions for load balancing or to provide a failover solution.
 
-The solution design can be found [here](https://github.com/k8gb-io/k8gb/tree/master/docs/examples/windowsdns/).
+![GSLB with K8gb on Windows DNS](<https://www.k8gb.io/latest/examples/windowsdns/images/k8gb_solution.png>)
+
+The solution design can be found [here](<https://github.com/k8gb-io/k8gb/tree/master/docs/examples/windowsdns/>).
 
 Configurable resources:
 
@@ -25,14 +29,14 @@ Configurable resources:
 - This lab requires a running AD Domain Controller with DNS and KDC services working
 
   - There are several tutorials available online, but this Microsoft Learn article will probably help you out
-  - [Microsoft Learn](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100- "Install Active Directory")
-
-- To run the provided sample, please use the provided Makefile [here](https://github.com/k8gb-io/k8gb/tree/master/docs/examples/windowsdns/).
+  - [Microsoft Learn](<https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-> "Install Active Directory")
+- To run the provided sample, please use the provided Makefile [here](<https://github.com/k8gb-io/k8gb/tree/master/docs/examples/windowsdns/>).
 
   - Deploys all the required infrastructure and configurations
   - Before executing, please fill all the local variables in the scripts with the correct naming for the resources in order to avoid having problems with your Azure policies
   - Scripts will use Az CLI, please ensure that it is installed and logged when trying to execute the command
-    - [Microsoft Learn](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli "Install Az CLI")
+
+    - [Microsoft Learn](<https://learn.microsoft.com/en-us/cli/azure/install-azure-cli> "Install Az CLI")
 
 ### Deploy infrastructure
 
@@ -58,9 +62,15 @@ Before deploying K8GB and the demo workload, ensure required configurations on W
 
 - Ensure that the Network Security is configured only for AES256
 
+![Network Policy - Kerberos auth](<https://www.k8gb.io/latest/examples/windowsdns/images/LocalSecuryPolicyNetworkKerberos.png>)
+
 - Ensure that the DNS Zone has only Secure updates option enabled
 
+![DNS Secure Updates](<https://www.k8gb.io/latest/examples/windowsdns/images/DNSSecureUpdates.png>)
+
 - Ensure that the DNS Zone has the option "Allow zone transfers" check with the option "To any server" under the tab Zone Transfers on the zone properties
+
+![DNS Zone Transfers](<https://www.k8gb.io/latest/examples/windowsdns/images/DNSZoneTransfers.png>)
 
 - Create a new Active Directory user
 
@@ -71,10 +81,13 @@ Before deploying K8GB and the demo workload, ensure required configurations on W
 #### K8GB / ExternalDNS configuration
 
 - ExternalDNS configuration
+
   - For communication with WindowsDNS, ExternalDNS should be configured with the RFC2136 provider with GSS-TSIG option
-  - [External DNS - RFC2126](https://github.com/kubernetes-sigs/external-dns/blob/master/docs/tutorials/rfc2136.md "RFC2136 documentation")
-  - A sample values.yaml for K8GB configuration can be found [here](https://github.com/k8gb-io/k8gb/tree/master/docs/examples/windowsdns/k8gb/).
+  - [External DNS - RFC2126](<https://github.com/kubernetes-sigs/external-dns/blob/master/docs/tutorials/rfc2136.md> "RFC2136 documentation")
+  - A sample values.yaml for K8GB configuration can be found [here](<https://github.com/k8gb-io/k8gb/tree/master/docs/examples/windowsdns/k8gb/>).
+
     - Ensure that the following properties are updated with your values:
+
       - `k8gb.dnsZones[].loadBalancedZone` / `k8gb.dnsZones[].parentZone` (preferred; replaces legacy `dnsZone` / `edgeDNSZone`)
       - `k8gb.edgeDNSServers`
       - `extdns.extraArgs` host — always use FQDN with GSS-TSIG, not IP address (`rfc2136-host`)
@@ -83,7 +96,7 @@ Before deploying K8GB and the demo workload, ensure required configurations on W
 
 ### Install K8gb
 
-This action will install K8gb in both clusters using the provided [sample](https://github.com/k8gb-io/k8gb/tree/master/docs/examples/windowsdns/k8gb/) values.yaml for each cluster. Please ensure that the are correctly updated before execution
+This action will install K8gb in both clusters using the provided [sample](<https://github.com/k8gb-io/k8gb/tree/master/docs/examples/windowsdns/k8gb/>) values.yaml for each cluster. Please ensure that the are correctly updated before execution
 
 ```
 make deploy-k8gb
@@ -91,7 +104,7 @@ make deploy-k8gb
 
 ### Install demo app
 
-Deploys the sample Podinfo workload with failover GSLB. The demo Ingress samples still use the deprecated `k8gb.io/strategy` annotation ([ADR-0001](https://github.com/k8gb-io/k8gb/blob/master/adr/0001-deprecate-configuration-of-gslb-resources-via-annotations.md)); for new installs prefer an explicit `Gslb` + `resourceRef` ([Resource References](https://www.k8gb.io/latest/resource_ref/index.md)). Samples: [docs/examples/windowsdns/demo/](https://github.com/k8gb-io/k8gb/tree/master/docs/examples/windowsdns/demo/). Ensure that the hosts on the samples are correctly updated before execution
+Deploys the sample Podinfo workload with failover GSLB. The demo Ingress samples still use the deprecated `k8gb.io/strategy` annotation ([ADR-0001](<https://github.com/k8gb-io/k8gb/blob/master/adr/0001-deprecate-configuration-of-gslb-resources-via-annotations.md>)); for new installs prefer an explicit `Gslb` + `resourceRef` ([Resource References](<https://www.k8gb.io/latest/resource_ref/index.md>)). Samples: [docs/examples/windowsdns/demo/](<https://github.com/k8gb-io/k8gb/tree/master/docs/examples/windowsdns/demo/>). Ensure that the hosts on the samples are correctly updated before execution
 
 ```
 make deploy-demo

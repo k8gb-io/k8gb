@@ -1,13 +1,15 @@
 # Partial Deployment Troubleshooting
 
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 ## What happens when a Gslb resource is missing from a cluster
 
 When `ZoneDelegation` is present in cluster **Y** but a `Gslb` resource for `app.cloud.example.com` is absent:
 
 1. Cluster **Y** remains authoritative for the configured load-balanced zone because `ZoneDelegation` continues to publish its NS and glue records.
-1. Cluster **Y** does not publish application or `localtargets-*` records for `app.cloud.example.com`.
-1. The edge DNS continues to delegate queries for the load-balanced zone to cluster **Y** because the NS and glue records published by `ZoneDelegation` are unaffected. Queries for `app.cloud.example.com` that reach cluster **Y**'s CoreDNS receive NXDOMAIN or an empty answer because no records for that hostname were ever published.
-1. Cluster **X** cannot discover healthy application targets from cluster **Y**, so those targets are not included in responses produced by cluster **X**.
+2. Cluster **Y** does not publish application or `localtargets-*` records for `app.cloud.example.com`.
+3. The edge DNS continues to delegate queries for the load-balanced zone to cluster **Y** because the NS and glue records published by `ZoneDelegation` are unaffected. Queries for `app.cloud.example.com` that reach cluster **Y**'s CoreDNS receive NXDOMAIN or an empty answer because no records for that hostname were ever published.
+4. Cluster **X** cannot discover healthy application targets from cluster **Y**, so those targets are not included in responses produced by cluster **X**.
 
 Clients can therefore receive inconsistent DNS responses depending on which authoritative cluster answers the query. A partial `Gslb` deployment should not be treated as a safe way to exclude a cluster.
 
@@ -15,11 +17,11 @@ Application participation is configured per hostname through `Gslb`, while DNS d
 
 ## Common Causes
 
-| Cause                        | Description                                                                                                                      |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **Incomplete rollout**       | `Gslb` resources were deployed to some clusters but not all.                                                                     |
-| **Wrong Kubernetes context** | The `Gslb` manifest was applied to a different cluster than intended.                                                            |
-| **Hostname drift**           | `Gslb` deployments use different application hostnames across clusters, for example because of a typo in one cluster's manifest. |
+| Cause | Description |
+| --- | --- |
+| **Incomplete rollout** | `Gslb` resources were deployed to some clusters but not all. |
+| **Wrong Kubernetes context** | The `Gslb` manifest was applied to a different cluster than intended. |
+| **Hostname drift** | `Gslb` deployments use different application hostnames across clusters, for example because of a typo in one cluster's manifest. |
 
 ## How to Detect
 

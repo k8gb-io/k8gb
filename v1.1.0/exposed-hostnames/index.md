@@ -1,5 +1,7 @@
 # Exposed Hostnames Annotation
 
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 The `k8gb.io/exposed-hostnames` annotation allows GSLB resources to dynamically resolve IP addresses from hostnames instead of using static IPs.
 
 ## Problem
@@ -33,8 +35,8 @@ spec:
 ## How It Works
 
 1. On each reconciliation, k8gb reads the `k8gb.io/exposed-hostnames` annotation
-1. Each hostname is resolved to its current IP address(es) using the configured DNS servers
-1. The resolved IPs are written to the generated `DNSEndpoint` records responsible for publishing the `localtargets-*` and final `Gslb` DNS A records.
+2. Each hostname is resolved to its current IP address(es) using the configured DNS servers
+3. The resolved IPs are written to the generated `DNSEndpoint` records responsible for publishing the `localtargets-*` and final `Gslb` DNS A records.
 
 This works across all supported resource types: Ingress, LoadBalancer Service, Istio VirtualService, and Gateway API.
 
@@ -43,8 +45,8 @@ This works across all supported resource types: Ingress, LoadBalancer Service, I
 When determining exposed IPs, k8gb checks annotations in this order:
 
 1. `k8gb.io/exposed-hostnames` — resolve hostnames dynamically
-1. `k8gb.io/exposed-ip-addresses` — use static IP addresses
-1. Resource status — fall back to IPs from the resource's `.status.loadBalancer`
+2. `k8gb.io/exposed-ip-addresses` — use static IP addresses
+3. Resource status — fall back to IPs from the resource's `.status.loadBalancer`
 
 If `exposed-hostnames` is set, it takes precedence over `exposed-ip-addresses`.
 

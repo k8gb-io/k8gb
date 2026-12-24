@@ -1,6 +1,8 @@
 # Integration with Liqo
 
-You can provide powerful global multi-cluster capabilities by combining k8gb and [liqo.io](https://docs.liqo.io).
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
+You can provide powerful global multi-cluster capabilities by combining k8gb and [liqo.io](<https://docs.liqo.io>).
 
 In this tutorial, you will learn how to leverage Liqo and K8GB to deploy and expose a multi-cluster application through a *global ingress*. More in detail, this enables improved load balancing and distribution of the external traffic towards the application replicated across multiple clusters.
 
@@ -8,11 +10,13 @@ Liqo will globally schedule workloads and provide east-west connectivity, while 
 
 The figure below outlines the high-level scenario, with a client consuming an application from either cluster 1 (e.g., located in EU) or cluster 2 (e.g., located in the US), based on the endpoint returned by the DNS server.
 
+![Global Ingress Overview](<https://www.k8gb.io/latest/images/gslb-liqo-integration.drawio.svg>)
+
 ## Setup Environment
 
-The commands below assume k8gb and Liqo 1.x are installed in both clusters. See [Local playground for testing and development](https://www.k8gb.io/latest/local/index.md) for k8gb setup and the [Liqo installation guide](https://docs.liqo.io/en/stable/installation/install.html) for Liqo. Use a `liqoctl` version that matches the installed Liqo version.
+The commands below assume k8gb and Liqo 1.x are installed in both clusters. See [Local playground for testing and development](<https://www.k8gb.io/latest/local/index.md>) for k8gb setup and the [Liqo installation guide](<https://docs.liqo.io/en/stable/installation/install.html>) for Liqo. Use a `liqoctl` version that matches the installed Liqo version.
 
-The Liqo [global-ingress example](https://github.com/liqotech/liqo/tree/master/examples/global-ingress) (`examples/global-ingress/setup.sh`) can create the k3d clusters used by the k8gb playground.
+The Liqo [global-ingress example](<https://github.com/liqotech/liqo/tree/master/examples/global-ingress>) (`examples/global-ingress/setup.sh`) can create the k3d clusters used by the k8gb playground.
 
 After the script finishes, export kubeconfigs (names match the Liqo example clusters):
 
@@ -30,7 +34,7 @@ To proceed, establish a peering from the *gslb-eu* cluster (consumer) to the *gs
 liqoctl peer --kubeconfig "$KUBECONFIG" --remote-kubeconfig "$KUBECONFIG_US"
 ```
 
-`liqoctl` needs the kubeconfigs of both clusters: it applies resources on both sides and connects them. See the [Liqo peering docs](https://docs.liqo.io/en/stable/usage/peer.html) for details.
+`liqoctl` needs the kubeconfigs of both clusters: it applies resources on both sides and connects them. See the [Liqo peering docs](<https://docs.liqo.io/en/stable/usage/peer.html>) for details.
 
 When the command returns successfully, check the peering status:
 
@@ -41,7 +45,7 @@ kubectl get node --selector=liqo.io/type=virtual-node
 
 ## Deploy an application
 
-First, create a hosting namespace in the *gslb-eu* cluster, and offload it to the remote cluster through Liqo ([namespace offloading](https://docs.liqo.io/en/latest/usage/namespace-offloading.html)):
+First, create a hosting namespace in the *gslb-eu* cluster, and offload it to the remote cluster through Liqo ([namespace offloading](<https://docs.liqo.io/en/latest/usage/namespace-offloading.html>)):
 
 ```
 kubectl create namespace podinfo

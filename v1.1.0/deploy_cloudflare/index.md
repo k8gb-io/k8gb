@@ -1,12 +1,14 @@
 # General deployment with Cloudflare integration
 
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 In this guide, we will demonstrate how to configure k8gb to integrate with Cloudflare for automated zone delegation configuration.
 
 ## Initial setup
 
 As a prerequisite, we will need two Kubernetes clusters where you want to deploy k8gb and enable global load balancing between them.
 
-You can reuse local clusters from the [Infoblox tutorial](https://www.k8gb.io/latest/deploy_infoblox/index.md), the EKS-based setup from [Route53 tutorial](https://www.k8gb.io/latest/deploy_route53/index.md) or any Kubernetes deployment method that is convenient to you.
+You can reuse local clusters from the [Infoblox tutorial](<https://www.k8gb.io/latest/deploy_infoblox/index.md>), the EKS-based setup from [Route53 tutorial](<https://www.k8gb.io/latest/deploy_route53/index.md>) or any Kubernetes deployment method that is convenient to you.
 
 The specific Kubernetes deployment method is not essential for the focus of this documentation guide.
 
@@ -20,7 +22,7 @@ Use `helm` to deploy a stable release from the Helm repo.
 helm repo add k8gb https://www.k8gb.io
 ```
 
-Example `values.yaml` configuration files can be found [here](https://github.com/k8gb-io/k8gb/tree/master/docs/examples/cloudflare)
+Example `values.yaml` configuration files can be found [here](<https://github.com/k8gb-io/k8gb/tree/master/docs/examples/cloudflare>)
 
 Remember to change the zone-related values to point configuration to your own DNS zone.
 
@@ -46,7 +48,7 @@ extdns:
     cloudflare-dns-records-per-page: "5000"
 ```
 
-For additional configuration options please refer to [External DNS's documentation](https://kubernetes-sigs.github.io/external-dns/latest/docs/tutorials/cloudflare/)
+For additional configuration options please refer to [External DNS's documentation](<https://kubernetes-sigs.github.io/external-dns/latest/docs/tutorials/cloudflare/>)
 
 To find your `zoneID` follow: https://developers.cloudflare.com/fundamentals/setup/find-account-and-zone-ids/
 
@@ -135,6 +137,8 @@ spec:
 ```
 
 On the Cloudflare dashboard side, you should observe that NS and glue A records are automatically created:
+
+![Cloudflare dashboard with Zone Delegation records](<https://www.k8gb.io/latest/images/k8gb-cloudflare.png>)
 
 ## Troubleshooting
 

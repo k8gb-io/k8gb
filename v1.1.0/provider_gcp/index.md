@@ -1,10 +1,12 @@
 # Google Cloud DNS Provider
 
+> For AI agents: the complete k8gb documentation index is at [https://www.k8gb.io/latest/llms.txt](<https://www.k8gb.io/latest/llms.txt>).
+
 This document describes how to configure K8GB with Google Cloud DNS as the DNS provider.
 
 ## Overview
 
-K8GB integrates with Google Cloud DNS through the [external-dns](https://github.com/kubernetes-sigs/external-dns) project using the upstream Helm chart. This integration uses a hybrid DNS architecture where:
+K8GB integrates with Google Cloud DNS through the [external-dns](<https://github.com/kubernetes-sigs/external-dns>) project using the upstream Helm chart. This integration uses a hybrid DNS architecture where:
 
 - **Google Cloud DNS** manages the parent zone and NS delegation records
 - **CoreDNS** (in K8GB clusters) hosts and serves the actual load-balanced zones
@@ -32,17 +34,17 @@ app.example.com (CoreDNS hosted zone - not in Cloud DNS)
 ### Key Components
 
 1. **External-DNS**: Creates NS delegation records in Google Cloud DNS
-1. **CoreDNS**: Hosts the actual load-balanced DNS zones
-1. **K8GB Controller**: Manages DNS records in CoreDNS and coordinates between clusters
+2. **CoreDNS**: Hosts the actual load-balanced DNS zones
+3. **K8GB Controller**: Manages DNS records in CoreDNS and coordinates between clusters
 
 ## Prerequisites
 
 ### Google Cloud Platform Setup
 
 1. **GCP Project**: A GCP project with the Cloud DNS API enabled
-1. **Parent DNS Zone**: A Cloud DNS managed zone for your parent domain (e.g., `example.com`)
-1. **Service Account**: A Google Service Account with DNS admin permissions
-1. **GKE Clusters** (recommended): GKE clusters with Workload Identity enabled
+2. **Parent DNS Zone**: A Cloud DNS managed zone for your parent domain (e.g., `example.com`)
+3. **Service Account**: A Google Service Account with DNS admin permissions
+4. **GKE Clusters** (recommended): GKE clusters with Workload Identity enabled
 
 #### Initial GCP Setup Commands
 
@@ -74,9 +76,7 @@ gcloud dns managed-zones describe $ZONE_NAME \
 
 ### Required Permissions
 
-The service account used by external-dns needs:
-
-- `roles/dns.admin` - To create NS delegation records in the parent Cloud DNS zone
+The service account used by external-dns needs: - `roles/dns.admin` - To create NS delegation records in the parent Cloud DNS zone
 
 ## Authentication Methods
 
@@ -91,16 +91,14 @@ The service account used by external-dns needs:
      --display-name="K8GB External DNS" \
      --project=DNS_PROJECT_ID
    ```
-
-1. **Grant DNS permissions:**
+2. **Grant DNS permissions:**
 
    ```
    gcloud projects add-iam-policy-binding DNS_PROJECT_ID \
      --member="serviceAccount:k8gb-external-dns@DNS_PROJECT_ID.iam.gserviceaccount.com" \
      --role="roles/dns.admin"
    ```
-
-1. **Create Workload Identity binding:**
+3. **Create Workload Identity binding:**
 
    ```
    gcloud iam service-accounts add-iam-policy-binding \
@@ -125,8 +123,7 @@ The service account used by external-dns needs:
    gcloud iam service-accounts keys create credentials.json \
      --iam-account=k8gb-external-dns@DNS_PROJECT_ID.iam.gserviceaccount.com
    ```
-
-1. **Create Kubernetes secret:**
+2. **Create Kubernetes secret:**
 
    ```
    kubectl create secret generic external-dns-gcp-sa \
@@ -255,11 +252,11 @@ extdns:
 ## How It Works
 
 1. **Deployment**: When K8GB starts, external-dns detects the CoreDNS service LoadBalancer
-1. **NS Record Creation**: External-dns automatically creates NS records in the Cloud DNS parent zone pointing to nameserver names (e.g., `gslb-ns-us-central1.example.com`)
-1. **Glue Record Creation**: External-dns creates A records (glue records) for the nameserver names pointing to CoreDNS LoadBalancer IPs
-1. **Zone Hosting**: CoreDNS hosts the `app.example.com` zone and responds to DNS queries
-1. **Load Balancing**: K8GB manages A records within CoreDNS based on cluster health and strategy
-1. **Coordination**: Multiple K8GB clusters coordinate through DNS queries to each other's CoreDNS
+2. **NS Record Creation**: External-dns automatically creates NS records in the Cloud DNS parent zone pointing to nameserver names (e.g., `gslb-ns-us-central1.example.com`)
+3. **Glue Record Creation**: External-dns creates A records (glue records) for the nameserver names pointing to CoreDNS LoadBalancer IPs
+4. **Zone Hosting**: CoreDNS hosts the `app.example.com` zone and responds to DNS queries
+5. **Load Balancing**: K8GB manages A records within CoreDNS based on cluster health and strategy
+6. **Coordination**: Multiple K8GB clusters coordinate through DNS queries to each other's CoreDNS
 
 ## Verification
 
@@ -315,36 +312,25 @@ kubectl logs -l app.kubernetes.io/name=coredns -n k8gb -f
    ```
    Error: Failed to create NS record
    ```
-
-1. Verify service account has `roles/dns.admin` in the DNS project
-
-1. Check that `domainFilters` matches the parent zone name
-
-1. Ensure CoreDNS LoadBalancer has external IPs assigned
-
-1. **CoreDNS not reachable:**
+2. Verify service account has `roles/dns.admin` in the DNS project
+3. Check that `domainFilters` matches the parent zone name
+4. Ensure CoreDNS LoadBalancer has external IPs assigned
+5. **CoreDNS not reachable:**
 
    ```
    Error: DNS resolution timeout
    ```
-
-1. Verify CoreDNS service type is LoadBalancer
-
-1. Check that firewall rules allow UDP/53 traffic to CoreDNS
-
-1. Confirm LoadBalancer provisioning completed successfully
-
-1. **Cross-cluster coordination fails:**
+6. Verify CoreDNS service type is LoadBalancer
+7. Check that firewall rules allow UDP/53 traffic to CoreDNS
+8. Confirm LoadBalancer provisioning completed successfully
+9. **Cross-cluster coordination fails:**
 
    ```
    Warning: Could not resolve peer cluster
    ```
-
-1. Verify NS delegation is working from both clusters
-
-1. Check that both clusters can reach each other's CoreDNS services
-
-1. Confirm `extGslbClustersGeoTags` configuration matches
+10. Verify NS delegation is working from both clusters
+11. Check that both clusters can reach each other's CoreDNS services
+12. Confirm `extGslbClustersGeoTags` configuration matches
 
 ### Debug Commands
 
@@ -370,15 +356,15 @@ You can test the GCP Cloud DNS integration locally using k3d clusters without pr
 ### Prerequisites
 
 1. **Local tools:**
-1. k3d >= 5.1.0
-1. kubectl
-1. helm
-1. gcloud CLI
-1. yq (install via `brew install yq`)
-1. **GCP setup:**
-1. A GCP project with Cloud DNS API enabled
-1. A Cloud DNS managed zone created
-1. Service account with `roles/dns.admin` and downloaded key file (credentials.json)
+2. k3d \>= 5.1.0
+3. kubectl
+4. helm
+5. gcloud CLI
+6. yq (install via `brew install yq`)
+7. **GCP setup:**
+8. A GCP project with Cloud DNS API enabled
+9. A Cloud DNS managed zone created
+10. Service account with `roles/dns.admin` and downloaded key file (credentials.json)
 
 ### Quick Start
 
@@ -390,13 +376,7 @@ make deploy-gcp-local-setup \
   GCP_CREDENTIALS_FILE=credentials.json
 ```
 
-This command will:
-
-- Create two k3d clusters (test-gslb1, test-gslb2) with geo tags
-- Generate values configuration from the template
-- Deploy K8GB with GCP Cloud DNS provider
-- Create Kubernetes secrets with GCP credentials
-- Configure external-dns to manage records in your Cloud DNS zone
+This command will: - Create two k3d clusters (test-gslb1, test-gslb2) with geo tags - Generate values configuration from the template - Deploy K8GB with GCP Cloud DNS provider - Create Kubernetes secrets with GCP credentials - Configure external-dns to manage records in your Cloud DNS zone
 
 ### Verification
 
@@ -435,7 +415,7 @@ gcloud dns record-sets delete k3d-test.k8gb-test.io. \
   --zone="k8gb-test-io" --type=NS
 ```
 
-### Alternative: Using VALUES_YAML Override
+### Alternative: Using VALUES\_YAML Override
 
 If you prefer to customize the configuration beyond the command-line parameters, you can edit the reference values file directly:
 
@@ -454,43 +434,43 @@ make deploy-full-local-setup
 ### DNS Configuration
 
 1. **Use meaningful geo tags** that reflect actual geographic regions
-1. **Configure appropriate TTLs** for your failover requirements
-1. **Monitor DNS propagation** especially during initial setup
+2. **Configure appropriate TTLs** for your failover requirements
+3. **Monitor DNS propagation** especially during initial setup
 
 ### Security
 
 1. **Prefer Workload Identity** over static service account keys
-1. **Use zone-level permissions** when possible instead of project-level
-1. **Monitor DNS changes** through Cloud Audit Logs
-1. **Secure CoreDNS endpoints** with appropriate network policies
+2. **Use zone-level permissions** when possible instead of project-level
+3. **Monitor DNS changes** through Cloud Audit Logs
+4. **Secure CoreDNS endpoints** with appropriate network policies
 
 ### Performance
 
 1. **Deploy CoreDNS with anti-affinity** to ensure high availability
-1. **Use regional load balancers** for CoreDNS services when possible
-1. **Monitor DNS query latency** and optimize based on usage patterns
-1. **Consider private zones** for internal-only applications
+2. **Use regional load balancers** for CoreDNS services when possible
+3. **Monitor DNS query latency** and optimize based on usage patterns
+4. **Consider private zones** for internal-only applications
 
 ### Cost Optimization
 
 1. **Minimize Cloud DNS usage** - only NS records are stored in Cloud DNS
-1. **Use appropriate LoadBalancer tiers** for CoreDNS services
-1. **Monitor cross-region traffic** costs between clusters
+2. **Use appropriate LoadBalancer tiers** for CoreDNS services
+3. **Monitor cross-region traffic** costs between clusters
 
 ## Examples
 
-Complete working examples are available in the [docs/examples/gcp](https://www.k8gb.io/latest/examples/gcp/index.md) directory:
+Complete working examples are available in the [docs/examples/gcp](<https://www.k8gb.io/latest/examples/gcp/index.md>) directory:
 
-- [k8gb-cluster-gcp-europe-west1.yaml](https://www.k8gb.io/latest/examples/gcp/k8gb-cluster-gcp-europe-west1.yaml)
-- [k8gb-cluster-gcp-us-central1.yaml](https://www.k8gb.io/latest/examples/gcp/k8gb-cluster-gcp-us-central1.yaml)
-- [test-gslb-failover.yaml](https://www.k8gb.io/latest/examples/gcp/test-gslb-failover.yaml)
-- [test-gslb-roundrobin.yaml](https://www.k8gb.io/latest/examples/gcp/test-gslb-roundrobin.yaml)
+- [k8gb-cluster-gcp-europe-west1.yaml](<https://www.k8gb.io/latest/examples/gcp/k8gb-cluster-gcp-europe-west1.yaml>)
+- [k8gb-cluster-gcp-us-central1.yaml](<https://www.k8gb.io/latest/examples/gcp/k8gb-cluster-gcp-us-central1.yaml>)
+- [test-gslb-failover.yaml](<https://www.k8gb.io/latest/examples/gcp/test-gslb-failover.yaml>)
+- [test-gslb-roundrobin.yaml](<https://www.k8gb.io/latest/examples/gcp/test-gslb-roundrobin.yaml>)
 
-See the [README](https://www.k8gb.io/latest/examples/gcp/index.md) in the examples directory for a complete setup walkthrough.
+See the [README](<https://www.k8gb.io/latest/examples/gcp/index.md>) in the examples directory for a complete setup walkthrough.
 
 ## References
 
-- [Google Cloud DNS Documentation](https://cloud.google.com/dns/docs)
-- [External-DNS Google Provider](https://kubernetes-sigs.github.io/external-dns/latest/docs/tutorials/gke/)
-- [GKE Workload Identity](https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity)
-- [K8GB Architecture Documentation](https://www.k8gb.io/latest/intro/index.md)
+- [Google Cloud DNS Documentation](<https://cloud.google.com/dns/docs>)
+- [External-DNS Google Provider](<https://kubernetes-sigs.github.io/external-dns/latest/docs/tutorials/gke/>)
+- [GKE Workload Identity](<https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity>)
+- [K8GB Architecture Documentation](<https://www.k8gb.io/latest/intro/index.md>)
