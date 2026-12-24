@@ -32,7 +32,57 @@ Join the [Zoom Meeting](https://zoom-lfx.platform.linuxfoundation.org/meeting/92
 - [Issue Review](https://github.com/k8gb-io/k8gb/issues)
 - [PR Reviews](https://github.com/k8gb-io/k8gb/pulls)
 
-<details open><summary><strong>December 9, 2026 #106</strong></summary>
+<details open><summary><strong>December 23, 2026 #107</strong></summary>
+
+## December 23, 2026 #107
+
+**Attendees**
+
+- Aditya Mishra 
+- [@ankushkhakale](https://github.com/ankushkhakale)
+- [@itsfarhan](https://github.com/itsfarhan)
+- [@ytsarev](https://github.com/ytsarev)
+- [@elohmrow](https://github.com/elohmrow)
+
+[**Zoom Recording**](https://zoom.us/rec/share/Z1UL1raJy7ewdu_TQGwu7h1j5vdrUeDGB8vveSMWcYtWrXzAgR1Qr9KXNUcNgh1X.k_03L0iP0wL5mbk8) | [**On YouTube**](https://youtu.be/qkiQ5gnIspk)
+
+<u>PR cleanup</u>
+
+<u>Socials</u>
+- blog posts
+- linkedin posts
+
+<u>KubeCon Barcelona</u>
+
+Lots going on!
+
+- **Lightning Talk** [What’s New in k8gb: Global Resilience for Kubernetes and AI Inference]() Monday, 15 March 12.31-12.36 Level 0 | Hall 8.0 | F3
+- **Contribfest** [Extending k8gb: Custom Health Checks]() Tuesday, 16 March 15.20-16.40 Upper Floor | CC8 | 8.31
+- **Maintainer Track** [k8gb: Global Load Balancing and Failover Across Kubernetes Clusters]() Thursday, 18 March 14.20-14.50 Level 0 | Hall 8.0 | D4
+- Sovereign DR: Stateful Kubernetes Failover Without the Public Cloud - Nutanix joint talk: k8gb + Crossplane+ velero - stateful multiregion failover with zero public cloud dependencies.
+
+<u>WIP Reference Architectures / Demos</u>
+  - [NeoNephos](https://github.com/k8gb-io/k8gb/issues/2535)
+  - [KEDA](https://github.com/k8gb-io/k8gb/issues/2536)
+  - [Add opt-in NVIDIA Dynamo routing and failover demo](https://github.com/k8gb-io/k8gb/pull/2579)
+    - Related FOSDEM talk accepted https://fosdem.org/2027/schedule/event/fosdem-2027-11952-when-inference-becomes-mission-critical-cut-the-fibre-keep-serving/
+  - [Zero-Traffic Region Upgrades with GitOps](https://github.com/k8gb-io/k8gb/issues/2618)
+
+<u>Website refresh</u>
+
+<details><summary>Actions</summary>
+
+- [docs PRs](https://github.com/k8gb-io/k8gb/pulls?q=is%3Apr+state%3Aopen+docs%3A)
+- some [old, forgotten actions](#old-actions) 😭
+- figure out FOSSA failure (looks good in workflows, but badge on site shows failure)... need access / ping LF - FOSSA looks green now
+- https://github.com/k8gb-io/k8gb/actions/runs/38555953119/job/115825003921 - scorecard workflow/job to fix in master
+- figure out how to run the same scanner as artifact hub before the release https://artifacthub.io/packages/helm/k8gb/k8gb?modal=security-report to catch issues early
+
+</details>
+
+</details>
+
+<details><summary><strong>December 9, 2026 #106</strong></summary>
 
 ## December 9, 2026 #106
 
