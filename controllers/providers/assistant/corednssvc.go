@@ -82,7 +82,7 @@ func (r *CoreDNSService) GetExposedIPs() ([]string, *corev1.Service, error) {
 		return coreDNSService.Spec.ClusterIPs, nil, nil
 	}
 	if len(coreDNSService.Status.LoadBalancer.Ingress) == 0 {
-		return nil, nil, fmt.Errorf("no LoadBalancer ExternalIPs are found")
+		return nil, nil, fmt.Errorf("%w: service %s has no LoadBalancer ingress yet", ErrNoExposedIPs, coreDNSService.Name)
 	}
 	var ipList []string
 	for _, ingressStatusIP := range coreDNSService.Status.LoadBalancer.Ingress {

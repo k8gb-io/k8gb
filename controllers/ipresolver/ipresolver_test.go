@@ -446,3 +446,69 @@ func TestClusterExposedIPsOverride(t *testing.T) {
 	// String() must be nil-safe when svc/ing are absent.
 	assert.Contains(t, bootstrap.String(), "Operator override")
 }
+
+// TestGetExposedIPsNotAssignedYet verifies that a CoreDNS Service or Ingress without an
+// assigned IP returns assistant.ErrNoExposedIPs, so the CoreDNS reconciler can wait for it,
+// while other failures are reported as ordinary errors and retried.
+func TestGetExposedIPsNotAssignedYet(t *testing.T) {
+	coreDNSService := func(serviceType corev1.ServiceType) *corev1.Service {
+		return &corev1.Service{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "k8gb-coredns",
+				Namespace: "k8gb",
+				Labels: map[string]string{
+					assistant.CoreDNSServiceLabelName: assistant.CoreDNSServiceLabelValue,
+				},
+			},
+			Spec: corev1.ServiceSpec{Type: serviceType, ClusterIPs: []string{"10.43.0.10"}},
+		}
+	}
+	ingress := &netv1.Ingress{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      "coredns-ingress",
+			Namespace: "k8gb",
+			Labels:    map[string]string{assistant.IngressLabelName: assistant.IngressLabelValue},
+		},
+	}
+
+	tests := []struct {
+		name        string
+		serviceType corev1.ServiceType
+		objects     []client.Object
+		wantNoIPs   bool
+	}{
+		{
+			name:        "load balancer service without ingress status",
+			serviceType: corev1.ServiceTypeLoadBalancer,
+			objects:     []client.Object{coreDNSService(corev1.ServiceTypeLoadBalancer)},
+			wantNoIPs:   true,
+		},
+		{
+			name:        "ingress without load balancer status",
+			serviceType: corev1.ServiceTypeClusterIP,
+			objects:     []client.Object{coreDNSService(corev1.ServiceTypeClusterIP), ingress},
+			wantNoIPs:   true,
+		},
+		{
+			name:        "missing ingress is not a wait condition",
+			serviceType: corev1.ServiceTypeClusterIP,
+			objects:     []client.Object{coreDNSService(corev1.ServiceTypeClusterIP)},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			config := &resolver.Config{K8gbNamespace: "k8gb", CoreDNSServiceType: test.serviceType}
+			cl := fake.NewClientBuilder().WithScheme(scheme.Scheme).WithObjects(test.objects...).Build()
+
+			resolved, err := NewResolver(config, cl, nil).GetExposedIPs(context.TODO())
+
+			assert.Nil(t, resolved)
+			assert.Error(t, err)
+			if test.wantNoIPs {
+				assert.ErrorIs(t, err, assistant.ErrNoExposedIPs)
+			} else {
+				assert.NotErrorIs(t, err, assistant.ErrNoExposedIPs)
+			}
+		})
+	}
+}

@@ -56,7 +56,7 @@ func (r *Ingress) GetResource() (*netv1.Ingress, error) {
 func (r *Ingress) GetExposedIPs() (ips []string, ingress *netv1.Ingress, err error) {
 	ingress, err = r.GetResource()
 	if err != nil {
-		return nil, nil, fmt.Errorf("finding ingress (%s)", err)
+		return nil, nil, fmt.Errorf("finding ingress: %w", err)
 	}
 	for _, lb := range ingress.Status.LoadBalancer.Ingress {
 		if lb.IP != "" {
