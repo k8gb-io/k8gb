@@ -1,0 +1,268 @@
+---
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: coredns-gateway
+spec:
+  # Serial execution protects the shared k8gb Deployment.
+  concurrent: false
+  namespace: coredns-gateway
+  steps:
+    - name: CoreDNS addresses read and updated from a Gateway
+      description: >-
+        verify that COREDNS_GATEWAY makes k8gb wait for a Gateway without
+        usable IPv4 addresses, publish the assigned Gateway address, and
+        propagate address replacements via watch events when periodic
+        ZoneDelegation reconciliation is disabled
+      cluster: eu
+      bindings:
+        - name: localNsName
+          value: gslb-ns-eu-cloud.example.com
+      try:
+        - apply:
+            file: ../../testdata/namespace.yaml
+        - apply:
+            file: ./testdata/gateway.yaml
+
+        - script:
+            timeout: 90s
+            content: |
+              set -eu
+
+              deploy="$(kubectl get deployment k8gb -n k8gb -o json)"
+              override="$(
+                printf '%s' "$deploy" \
+                  | jq -r '
+                      .spec.template.spec.containers[] | select(.name == "k8gb")
+                      | [.env[]? | select(.name == "CLUSTER_EXPOSED_IPS") | .value][0] // ""
+                    '
+              )"
+              if [ -n "$override" ]; then
+                echo "CLUSTER_EXPOSED_IPS is set ($override); it would hide the Gateway" >&2
+                exit 1
+              fi
+
+              svc="$(kubectl get service k8gb-coredns -n k8gb -o json)"
+              ips="$(
+                printf '%s' "$svc" \
+                  | jq -ce '
+                      [.status.loadBalancer.ingress[]?.ip // empty] | unique
+                      | if length >= 2 then {first: .[0], second: .[-1]}
+                        else error("Expected at least two discovered CoreDNS IPv4 addresses")
+                        end
+                    '
+              )"
+
+              snapshot="$(
+                printf '%s' "$deploy" \
+                  | jq -ce '
+                      (.spec.template.spec.containers[] | select(.name == "k8gb").env // []) as $env
+                      | {
+                          gw: ([$env[] | select(.name == "COREDNS_GATEWAY") | "COREDNS_GATEWAY=" + .value][0] // "COREDNS_GATEWAY-"),
+                          requeue: ([$env[] | select(.name == "ZONE_DELEGATION_RECONCILE_REQUEUE_SECONDS") | "ZONE_DELEGATION_RECONCILE_REQUEUE_SECONDS=" + .value][0] // "ZONE_DELEGATION_RECONCILE_REQUEUE_SECONDS-")
+                        }
+                    '
+              )"
+              kubectl annotate deployment k8gb -n k8gb \
+                "chainsaw.k8gb.io/coredns-gateway-snapshot=$snapshot" \
+                --overwrite >/dev/null
+              kubectl set env deployment/k8gb -n k8gb \
+                COREDNS_GATEWAY="$NAMESPACE/k8gb-coredns-gateway" \
+                ZONE_DELEGATION_RECONCILE_REQUEUE_SECONDS=0 >/dev/null
+              kubectl rollout status deployment/k8gb -n k8gb \
+                --timeout=75s >&2
+
+              printf '%s\n' "$ips"
+            outputs:
+              - name: gatewayIPs
+                value: (json_parse($stdout))
+
+        - script:
+            timeout: 75s
+            content: |
+              set -eu
+
+              for _ in $(seq 1 30); do
+                if kubectl logs deployment/k8gb -n k8gb --since=5m \
+                  | grep -q "Waiting for CoreDNS exposed IPs"; then
+                  echo "k8gb waits for the Gateway address"
+                  exit 0
+                fi
+                sleep 2
+              done
+
+              echo "k8gb did not report that it waits for the Gateway address"
+              exit 1
+
+        - script:
+            timeout: 30s
+            content: |
+              set -eu
+
+              kubectl patch gateway k8gb-coredns-gateway -n "$NAMESPACE" \
+                --subresource=status --type=merge -p "$(
+                  jq -cn --arg ip "$FIRST_IP" '{status: {addresses: [
+                    {type: "IPAddress", value: $ip},
+                    {type: "example.com/ServedHostname",
+                     value: "k8gb-coredns-gateway.coredns-gateway.cluster.example.com"}
+                  ]}}'
+                )" >/dev/null
+            env:
+              - name: FIRST_IP
+                value: ($gatewayIPs.first)
+
+        - assert:
+            resource:
+              apiVersion: k8gb.io/v1beta1
+              kind: ZoneDelegation
+              metadata:
+                name: cloud-example-com
+              status:
+                (dnsServers[?name == $localNsName]):
+                  - name: ($localNsName)
+                    address: ($gatewayIPs.first)
+            timeout: 120s
+
+        - assert:
+            resource:
+              apiVersion: externaldns.k8s.io/v1alpha1
+              kind: DNSEndpoint
+              metadata:
+                name: k8gb-ns-extdns-cloud-example-com
+                namespace: k8gb
+              spec:
+                (endpoints[?dnsName == $localNsName]):
+                  - dnsName: ($localNsName)
+                    recordType: A
+                    (length(targets)): 1
+                    targets:
+                      - ($gatewayIPs.first)
+            timeout: 120s
+
+        # Let any 10s pending-address retry scheduled before firstIP arrived drain
+        # so the replacement below can only be triggered by the Gateway watch event.
+        - script:
+            timeout: 30s
+            content: |
+              set -eu
+
+              sleep 12
+              kubectl patch gateway k8gb-coredns-gateway -n "$NAMESPACE" \
+                --subresource=status --type=merge -p "$(
+                  jq -cn --arg ip "$SECOND_IP" '{status: {addresses: [
+                    {type: "IPAddress", value: $ip},
+                    {type: "example.com/ServedHostname",
+                     value: "k8gb-coredns-gateway.coredns-gateway.cluster.example.com"}
+                  ]}}'
+                )" >/dev/null
+            env:
+              - name: SECOND_IP
+                value: ($gatewayIPs.second)
+
+        - assert:
+            resource:
+              apiVersion: k8gb.io/v1beta1
+              kind: ZoneDelegation
+              metadata:
+                name: cloud-example-com
+              status:
+                (dnsServers[?name == $localNsName]):
+                  - name: ($localNsName)
+                    address: ($gatewayIPs.second)
+            timeout: 60s
+
+        - assert:
+            resource:
+              apiVersion: externaldns.k8s.io/v1alpha1
+              kind: DNSEndpoint
+              metadata:
+                name: k8gb-ns-extdns-cloud-example-com
+                namespace: k8gb
+              spec:
+                (endpoints[?dnsName == $localNsName]):
+                  - dnsName: ($localNsName)
+                    recordType: A
+                    (length(targets)): 1
+                    targets:
+                      - ($gatewayIPs.second)
+            timeout: 60s
+
+      catch:
+        - get:
+            apiVersion: gateway.networking.k8s.io/v1
+            kind: Gateway
+            namespace: ($namespace)
+            format: yaml
+            timeout: 10s
+
+      finally:
+        - script:
+            timeout: 150s
+            content: |
+              set -eu
+
+              deploy="$(kubectl get deployment k8gb -n k8gb -o json)"
+              snapshot="$(
+                printf '%s' "$deploy" \
+                  | jq -r '.metadata.annotations["chainsaw.k8gb.io/coredns-gateway-snapshot"] // empty'
+              )"
+              if [ -z "$snapshot" ]; then
+                echo "No CoreDNS gateway snapshot found; nothing to restore"
+                exit 0
+              fi
+
+              gw_arg="$(printf '%s' "$snapshot" | jq -r '.gw')"
+              requeue_arg="$(printf '%s' "$snapshot" | jq -r '.requeue')"
+              kubectl set env deployment/k8gb -n k8gb \
+                "$gw_arg" "$requeue_arg" >/dev/null
+              kubectl annotate deployment k8gb -n k8gb \
+                "chainsaw.k8gb.io/coredns-gateway-snapshot-" >/dev/null
+              kubectl rollout status deployment/k8gb -n k8gb \
+                --timeout=75s
+
+              # Skip Service IP check if COREDNS_GATEWAY was already set before the test.
+              if [ "$gw_arg" != "COREDNS_GATEWAY-" ]; then
+                echo "Restored $gw_arg"
+                exit 0
+              fi
+
+              expected_ips="$(
+                kubectl get service k8gb-coredns -n k8gb -o json \
+                  | jq -r '.status.loadBalancer.ingress[]?.ip // empty' \
+                  | sort -u
+              )"
+
+              for _ in $(seq 1 60); do
+                actual_ips="$(
+                  kubectl get dnsendpoint \
+                    k8gb-ns-extdns-cloud-example-com \
+                    -n k8gb -o json \
+                    | jq -r '
+                        .spec.endpoints[]
+                        | select(
+                            .dnsName == "gslb-ns-eu-cloud.example.com"
+                            and .recordType == "A"
+                          )
+                        | .targets[]?
+                      ' \
+                    | sort -u
+                )"
+
+                if [ -n "$expected_ips" ] \
+                  && [ "$actual_ips" = "$expected_ips" ]; then
+                  echo "Original EU NS-glue targets restored"
+                  exit 0
+                fi
+
+                echo "Waiting for original EU NS-glue targets"
+                sleep 2
+              done
+
+              echo "Original EU NS-glue targets were not restored"
+              echo "Expected targets:"
+              printf '%s\n' "$expected_ips"
+              kubectl get deployment k8gb -n k8gb -o yaml
+              kubectl get dnsendpoint \
+                k8gb-ns-extdns-cloud-example-com \
+                -n k8gb -o yaml
+              exit 1

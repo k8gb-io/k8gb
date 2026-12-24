@@ -41,6 +41,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	extdns "sigs.k8s.io/external-dns/apis/v1alpha1"
 	"sigs.k8s.io/external-dns/endpoint"
+	gatewayapiv1 "sigs.k8s.io/gateway-api/apis/v1"
 )
 
 func TestZoneDelegationReconcileCoreDNSAddresses(t *testing.T) {
@@ -170,4 +171,65 @@ func TestZoneDelegationReconcileCoreDNSAddresses(t *testing.T) {
 			require.Equal(t, []v1beta1io.DNSServer{localDNS}, zone.Status.DNSServers)
 		})
 	}
+}
+
+func TestZoneDelegationReconcileCoreDNSGatewayAddressReplacement(t *testing.T) {
+	ctx := t.Context()
+	scheme := runtime.NewScheme()
+	require.NoError(t, corev1.AddToScheme(scheme))
+	require.NoError(t, v1beta1io.AddToScheme(scheme))
+	require.NoError(t, extdns.AddToScheme(scheme))
+	require.NoError(t, gatewayapiv1.Install(scheme))
+
+	ipType := gatewayapiv1.IPAddressType
+	gateway := &gatewayapiv1.Gateway{
+		ObjectMeta: metav1.ObjectMeta{Name: "k8gb-coredns-gateway", Namespace: "k8gb"},
+		Status: gatewayapiv1.GatewayStatus{
+			Addresses: []gatewayapiv1.GatewayStatusAddress{{Type: &ipType, Value: "203.0.113.10"}},
+		},
+	}
+	zone := &v1beta1io.ZoneDelegation{
+		ObjectMeta: metav1.ObjectMeta{Name: "cloud-example-com"},
+		Spec: v1beta1io.ZoneDelegationSpec{
+			LoadBalancedZone: "cloud.example.com", ParentZone: "example.com", DNSZoneNegTTL: 30,
+		},
+	}
+	config := resolver.Config{
+		K8gbNamespace: "k8gb", CoreDNSGateway: "k8gb/k8gb-coredns-gateway",
+		ClusterGeoTag: "eu", GlueAPrefix: "gslb-ns-", EdgeDNSType: resolver.DNSTypeExternal,
+		ZoneDelegationReconcileRequeueSeconds: 0,
+	}
+
+	kube := fake.NewClientBuilder().WithScheme(scheme).WithStatusSubresource(zone, gateway).WithObjects(gateway, zone).Build()
+	ips := ipresolver.NewResolver(&config, kube, mocks.NewMockDNSQueryService(gomock.NewController(t)))
+	logger := zerolog.Nop()
+	reconciler := &ZoneDelegationReconciler{
+		Client: kube, Config: &config, Logger: &logger, IPResolver: ips,
+		ZoneService: zones.NewZoneDelegationImpl(kube, kube, &config, ips),
+		DNSProvider: dns.NewExternalDNS(ctx, kube, config),
+	}
+
+	zoneKey := client.ObjectKeyFromObject(zone)
+	endpointKey := client.ObjectKey{Namespace: config.K8gbNamespace, Name: zone.GetExternalDNSEndpointName()}
+	localNS := config.GetClusterNSName(*zone)
+
+	_, err := reconciler.Reconcile(ctx, ctrl.Request{NamespacedName: zoneKey})
+	require.NoError(t, err)
+
+	gateway.Status.Addresses = []gatewayapiv1.GatewayStatusAddress{{Type: &ipType, Value: "203.0.113.20"}}
+	require.NoError(t, kube.Status().Update(ctx, gateway))
+
+	reqs := reconciler.enqueueZoneDelegations(ctx, gateway)
+	require.Equal(t, []ctrl.Request{{NamespacedName: zoneKey}}, reqs)
+
+	for _, req := range reqs {
+		_, err = reconciler.Reconcile(ctx, req)
+		require.NoError(t, err)
+	}
+
+	published := &extdns.DNSEndpoint{}
+	require.NoError(t, kube.Get(ctx, endpointKey, published))
+	require.NoError(t, kube.Get(ctx, zoneKey, zone))
+	require.Contains(t, published.Spec.Endpoints, &endpoint.Endpoint{DNSName: localNS, RecordType: "A", Targets: []string{"203.0.113.20"}})
+	require.Equal(t, []v1beta1io.DNSServer{{Name: localNS, Address: "203.0.113.20"}}, zone.Status.DNSServers)
 }

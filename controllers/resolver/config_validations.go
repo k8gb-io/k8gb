@@ -22,9 +22,11 @@ import (
 	"fmt"
 	"net"
 	"reflect"
+	"strings"
 	"unicode"
 
 	"github.com/go-playground/validator/v10"
+	k8svalidation "k8s.io/apimachinery/pkg/util/validation"
 )
 
 func onlyLettersDigitsDash(fl validator.FieldLevel) bool {
@@ -72,6 +74,16 @@ func isIPOrHostnameOrHostPort(fl validator.FieldLevel) bool {
 		return true
 	}
 	return false
+}
+
+// isNamespacedName checks for a "<namespace>/<name>" reference to a Kubernetes object.
+func isNamespacedName(fl validator.FieldLevel) bool {
+	parts := strings.Split(fl.Field().String(), "/")
+	if len(parts) != 2 {
+		return false
+	}
+	return len(k8svalidation.IsDNS1123Label(parts[0])) == 0 &&
+		len(k8svalidation.IsDNS1123Subdomain(parts[1])) == 0
 }
 
 // cross field specValidator
