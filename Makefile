@@ -899,10 +899,10 @@ endef
 
 DOCS_BUILD := python3 hack/docs_build.py
 # hack/docs_build.py rewrites the links in the files behind the docs/ symlinks
-# before a build and puts the files back afterwards. Tags released with Material
-# for MkDocs don't have it, and the deploy targets leave those versions as they are.
+# before a build and puts the files back afterwards.
 
-.PHONY: docs-linkcheck docs-test docs-build-strict docs-serve docs-list docs-deploy docs-deploy-master docs-deploy-last-3 docs-sync-blog
+.PHONY: docs-linkcheck docs-test docs-build-strict docs-serve docs-list docs-deploy docs-deploy-master docs-deploy-last-3
+.PHONY: docs-build-version docs-rebuild-versions
 
 docs-linkcheck: ## Check documentation links with lychee (requires lychee: https://lychee.cli.rs)
 	lychee --config lychee.toml --root-dir . --exclude-path 'docs/index.md' --exclude-path 'docs/CONTRIBUTING.md' --exclude-path 'docs/crossplane_globalapp.md' README.md CONTRIBUTING.md ADOPTERS.md GOVERNANCE.md DEPENDENCY.md 'docs/**/*.md' 'adr/**/*.md'
@@ -927,8 +927,12 @@ docs-serve: ## Preview the docs site at http://localhost:8000 with live reload
 docs-list: ## List deployed versions
 	mike list
 
-docs-sync-blog: ## Sync blog posts to all deployed documentation versions (requires GHPAGES_DIR)
-	@hack/docs-sync-blog.sh "$(GHPAGES_DIR)"
+docs-build-version: ## Preview one release with the current site design (requires VERSION)
+	python3 hack/docs_versions.py --version "$(VERSION)"
+
+docs-rebuild-versions: ## Rebuild all releases listed in the gh-pages worktree
+	@test -n "$(GHPAGES_DIR)" || { echo "GHPAGES_DIR is required"; exit 1; }
+	python3 hack/docs_versions.py --gh-pages "$(GHPAGES_DIR)"
 
 docs-deploy: ## Deploy docs with mike for VERSION (requires VERSION)
 	@if [ -z "$(VERSION)" ]; then \
@@ -951,7 +955,7 @@ docs-deploy: ## Deploy docs with mike for VERSION (requires VERSION)
 		exit 1; \
 	fi; \
 	if ! git cat-file -e "$$VERSION:hack/docs_build.py" 2>/dev/null; then \
-		echo "ERROR: $$VERSION was released with Material for MkDocs; its deployed docs are kept as they are"; \
+		echo "ERROR: $$VERSION was released with Material for MkDocs; use docs-build-version to preview it"; \
 		exit 1; \
 	fi; \
 	git checkout --quiet "$$VERSION"; \
@@ -1015,7 +1019,7 @@ docs-deploy-last-3: ## Deploy docs for the latest 3 release tags that aren't dep
 	LATEST_VERSION=$$(printf '%s\n' $$DEPLOYABLE_VERSIONS | sort -V | tail -n 1); \
 	for version in $$DEPLOYABLE_VERSIONS; do \
 		if printf '%s\n' "$$DEPLOYED_VERSIONS" | grep -qxF "$$version"; then \
-			echo "Skipping $$version: already deployed, and release tags don't change"; \
+			echo "Skipping $$version: already registered with Mike"; \
 			continue; \
 		fi; \
 		if ! git cat-file -e "$$version:hack/docs_build.py" 2>/dev/null; then \
