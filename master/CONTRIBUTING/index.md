@@ -300,6 +300,27 @@ To preview the site while you edit, run `make docs-serve` and open http://localh
 
 ### Theme and layout
 
+Each published version keeps the Markdown, navigation and examples from its release tag. A docs deployment from `master` rebuilds these pages with the current theme and blog. Mike manages the version list and the `latest` alias.
+
+To preview a release, install the docs dependencies above and [yq](<https://github.com/mikefarah/yq>), then run
+
+```
+git fetch --tags
+make docs-build-version VERSION=v1.1.0
+python3 -m http.server 8000 --bind 127.0.0.1 --directory site
+```
+
+Open [the local release site](<http://127.0.0.1:8000/v1.1.0/>). The build uses a disposable Git worktree. To test the version switcher and compare the rebuilt pages against published URLs, use a separate checkout of `gh-pages`.
+
+```
+git fetch origin gh-pages
+git worktree add --detach ../k8gb-pages origin/gh-pages
+make docs-rebuild-versions GHPAGES_DIR=../k8gb-pages
+python3 -m http.server 8000 --bind 127.0.0.1 --directory ../k8gb-pages
+```
+
+The second target replaces the release directories in that worktree after all builds and checks pass. Neither target pushes changes.
+
 The site uses Zensical's `classic` variant, which keeps the Material for MkDocs look.
 
 - Variant, colors, fonts and features: `theme` in `mkdocs.yml`
