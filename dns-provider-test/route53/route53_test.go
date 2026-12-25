@@ -44,19 +44,6 @@ type ResourceRecordSet struct {
 	ResourceRecords []ResourceRecord `json:"ResourceRecords"`
 }
 
-type RecordSetsOutput struct {
-	ResourceRecordSets []ResourceRecordSet `json:"ResourceRecordSets"`
-}
-
-type ChangeBatchItem struct {
-	Action            string            `json:"Action"`
-	ResourceRecordSet ResourceRecordSet `json:"ResourceRecordSet"`
-}
-
-type ChangeBatch struct {
-	Changes []ChangeBatchItem `json:"Changes"`
-}
-
 type awsCredentials struct {
 	AccessKeyID     string `json:"AccessKeyId"`
 	SecretAccessKey string `json:"SecretAccessKey"`
@@ -111,65 +98,7 @@ func getAWSRegion() string {
 	return "eu-central-1"
 }
 
-func cleanupRoute53Records(t *testing.T, zoneID string) {
-	t.Helper()
-	t.Logf("Cleaning up remaining record sets in Hosted Zone %s...", zoneID)
-	recordsRaw, err := runCmdOutput(
-		"", "aws", "route53", "list-resource-record-sets",
-		"--hosted-zone-id", zoneID, "--output", "json",
-	)
-	if err != nil {
-		t.Errorf("Failed to list Route53 records for cleanup: %v", err)
-		return
-	}
-	if recordsRaw == "" {
-		return
-	}
-	var recordOut RecordSetsOutput
-	if err := json.Unmarshal([]byte(recordsRaw), &recordOut); err != nil {
-		t.Errorf("Failed to unmarshal Route53 records for cleanup: %v", err)
-		return
-	}
-	var toDelete []ResourceRecordSet
-	for _, rr := range recordOut.ResourceRecordSets {
-		nameClean := strings.TrimSuffix(rr.Name, ".")
-		if (rr.Type == "NS" || rr.Type == "SOA") && nameClean == "k8gb.io" {
-			continue
-		}
-		toDelete = append(toDelete, rr)
-	}
-	if len(toDelete) == 0 {
-		return
-	}
-	batch := ChangeBatch{}
-	for _, item := range toDelete {
-		batch.Changes = append(batch.Changes, ChangeBatchItem{
-			Action:            "DELETE",
-			ResourceRecordSet: item,
-		})
-	}
-	batchJSON, err := json.Marshal(batch)
-	if err != nil {
-		t.Errorf("Failed to marshal Route53 cleanup batch: %v", err)
-		return
-	}
-	changeRaw, err := runCmdOutput(
-		"", "aws", "route53", "change-resource-record-sets",
-		"--hosted-zone-id", zoneID, "--change-batch", string(batchJSON),
-		"--query", "ChangeInfo.Id", "--output", "text",
-	)
-	if err != nil {
-		t.Errorf("Failed to delete Route53 records during cleanup: %v", err)
-		return
-	}
-	if changeRaw != "" && changeRaw != "None" {
-		if _, err := runCmdOutput("", "aws", "route53", "wait", "resource-record-sets-changed", "--id", changeRaw); err != nil {
-			t.Errorf("Failed waiting for Route53 record deletion: %v", err)
-		}
-	}
-}
-
-func cleanupTest(t *testing.T, workDir, opentoFuDir, statePath, awsRegion string, zoneID string, tofuApplied, clustersCreated bool) {
+func cleanupTest(t *testing.T, workDir, opentoFuDir, statePath, awsRegion string, tofuApplied, clustersCreated bool) {
 	t.Helper()
 	t.Log("---- Starting Teardown & Cleanup ----")
 	if clustersCreated {
@@ -177,9 +106,6 @@ func cleanupTest(t *testing.T, workDir, opentoFuDir, statePath, awsRegion string
 		if _, err := runCmdOutput(workDir, "make", "destroy-full-local-setup"); err != nil {
 			t.Errorf("Failed to destroy local k3d clusters: %v", err)
 		}
-	}
-	if zoneID != "" {
-		cleanupRoute53Records(t, zoneID)
 	}
 	if tofuApplied {
 		t.Log("Destroying OpenTofu infrastructure...")
@@ -189,7 +115,13 @@ func cleanupTest(t *testing.T, workDir, opentoFuDir, statePath, awsRegion string
 			"-var=dns_zone_name=k8gb.io",
 			fmt.Sprintf("-var=aws_region=%s", awsRegion),
 		); err != nil {
-			t.Errorf("Failed to destroy OpenTofu infrastructure: %v", err)
+			t.Errorf("Failed to destroy OpenTofu infrastructure (state kept at %s): %v", statePath, err)
+		} else if err := os.RemoveAll(filepath.Dir(statePath)); err != nil {
+			t.Errorf("Failed to remove OpenTofu state directory %s: %v", filepath.Dir(statePath), err)
+		}
+	} else if statePath != "" {
+		if err := os.RemoveAll(filepath.Dir(statePath)); err != nil {
+			t.Errorf("Failed to remove OpenTofu state directory %s: %v", filepath.Dir(statePath), err)
 		}
 	}
 	t.Log("---- Teardown Finished ----")
@@ -366,14 +298,17 @@ func TestRoute53Integration(t *testing.T) {
 	awsRegion := getAWSRegion()
 	opentoFuDir := filepath.Join(workDir, "dns-provider-test", "route53", "opentofu")
 	tmpDir := t.TempDir()
-	statePath := filepath.Join(tmpDir, "terraform.tfstate")
+	stateDir, err := os.MkdirTemp(workDir, "k8gb-route53-state-*")
+	require.NoError(t, err)
+	statePath := filepath.Join(stateDir, "terraform.tfstate")
+	t.Logf("OpenTofu state path: %s", statePath)
 
 	var zoneID string
 	var tofuApplied bool
 	var clustersCreated bool
 
 	defer func() {
-		cleanupTest(t, workDir, opentoFuDir, statePath, awsRegion, zoneID, tofuApplied, clustersCreated)
+		cleanupTest(t, workDir, opentoFuDir, statePath, awsRegion, tofuApplied, clustersCreated)
 	}()
 
 	t.Logf("---- Step 1: Provisioning Route53 Zone via OpenTofu (region: %s) ----", awsRegion)

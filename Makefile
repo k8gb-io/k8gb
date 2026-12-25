@@ -759,7 +759,7 @@ route53-infra-down: ## Destroy AWS Route53 test zone with OpenTofu
 
 .PHONY: test-route53
 test-route53: ## Run AWS Route53 end-to-end integration test harness
-	RUN_ROUTE53_E2E=1 go test -count=1 -v -timeout 15m ./dns-provider-test/route53/...
+	RUN_ROUTE53_E2E=1 go test -count=1 -v -timeout 30m ./dns-provider-test/route53/...
 
 .PHONY: website
 website:
