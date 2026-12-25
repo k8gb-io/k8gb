@@ -32,7 +32,7 @@ jobs:
       OCI_REPO: oci://ghcr.io/${{ github.repository_owner }}/charts
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: block
           # Audit: https://github.com/k8gb-io/k8gb/actions/runs/33623974848
@@ -58,7 +58,7 @@ jobs:
       - name: Install Cosign
         uses: sigstore/cosign-installer@ba7bc0a3fef59531c69a25acd34668d6d3fe6f22
         with:
-          cosign-release: 'v3.1.6' 
+          cosign-release: 'v3.1.7' 
 
       - name: Push to OCI Registry and sign with Cosign
         env:
