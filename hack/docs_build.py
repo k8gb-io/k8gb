@@ -3,7 +3,6 @@ Helpers for building the k8gb.io docs with Zensical.
 
     python3 hack/docs_build.py prepare           # before a build
     python3 hack/docs_build.py restore           # after it, even if it failed
-    python3 hack/docs_build.py sync-search BUILD RELEASE
     python3 hack/docs_build.py fix-llmstxt DIR.. # after a build
     python3 hack/docs_build.py check DIR         # smoke checks on a built site
 
@@ -22,7 +21,6 @@ MkDocs. Moving or renaming it means updating them too.
 """
 import argparse
 import difflib
-import json
 import re
 import shutil
 import sys
@@ -173,37 +171,6 @@ def restore(root=ROOT):
     return warnings
 
 
-def material_search_items(docs):
-    """Adapt Material's flat page and section entries for Zensical's search worker."""
-    titles = {doc['location']: doc['title'] for doc in docs if '#' not in doc['location']}
-    for doc in docs:
-        page, fragment, _ = doc['location'].partition('#')
-        yield {
-            **doc,
-            'level': 2 if fragment else 1,
-            'path': [titles.get(page, doc['title'])],
-            'tags': doc.get('tags', []),
-        }
-
-
-def sync_search(build, release):
-    """Replace only the blog results in the index used by the synced pages."""
-    fresh = json.loads((build / 'search.json').read_bytes())
-    blog = [item for item in fresh['items'] if item['location'].startswith('blog/')]
-    target = release / 'search.json'
-    material = release / 'search' / 'search_index.json'
-    if material.is_file():
-        # Material's own pages still use their original index. Always take the
-        # release docs from there, even when a previous sync wrote search.json.
-        index = {'config': fresh['config']}
-        items = material_search_items(json.loads(material.read_bytes())['docs'])
-    else:
-        index = json.loads(target.read_bytes())
-        items = index['items']
-    index['items'] = [item for item in items if not item['location'].startswith('blog/')] + blog
-    write_atomic(target, json.dumps(index, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
-
-
 def fix_llmstxt_links(text):
     return ANGLE_BRACKET_LINK.sub(r'](\1)', text)
 
@@ -236,9 +203,6 @@ def main(argv=None):
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('prepare', help='rewrite links in the files behind the docs/ symlinks')
     commands.add_parser('restore', help='put the files changed by prepare back')
-    search = commands.add_parser('sync-search', help='refresh blog results in a release search index')
-    search.add_argument('build', type=Path)
-    search.add_argument('release', type=Path)
     fix = commands.add_parser('fix-llmstxt', help='unwrap [name](<url>) links in each DIR/llms.txt')
     fix.add_argument('dirs', nargs='+', metavar='DIR')
     check = commands.add_parser('check', help='smoke checks on a built site')
@@ -251,8 +215,6 @@ def main(argv=None):
         elif args.command == 'restore':
             for warning in restore():
                 print(f'docs_build: WARN: {warning}', file=sys.stderr)
-        elif args.command == 'sync-search':
-            sync_search(args.build, args.release)
         elif args.command == 'fix-llmstxt':
             fix_llmstxt(args.dirs)
         elif args.command == 'check':
