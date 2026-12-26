@@ -30,6 +30,8 @@ For controlled migration mode, cases that expect canonical object creation requi
 
 - `k8gb.io/migration-requested=true`
 
+The states a legacy object moves through are drawn in [Controlled legacy migration model](service_upgrade.md#controlled-legacy-migration-model).
+
 ## Prerequisites
 
 - Kubernetes cluster with k8gb installed from the target branch/release candidate

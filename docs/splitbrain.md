@@ -61,6 +61,22 @@ Failover has the most nuanced split-brain behavior because it introduces the con
 | **Secondary cannot reach edge DNS** | Unaffected. Returns own IPs as primary. | Cannot discover primary → returns **own IPs** (premature failover). Clients resolved by this cluster receive secondary IPs when they should receive primary IPs. |
 | **Edge DNS down for all** | Returns own IPs if healthy, empty if unhealthy. | Returns own IPs (premature failover). Both clusters serve traffic independently. |
 
+A secondary cluster picks its answer like this on every reconcile. It cannot tell a primary without ready Pods from a primary it cannot reach:
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 1000}} }%%
+flowchart TD
+    accTitle: How a secondary cluster picks its failover answer
+    accDescr: On every reconcile a secondary cluster asks the primary's CoreDNS for its localtargets record. If it gets the primary's IPs it answers with them. If it gets none, it answers with its own healthy IPs and those of any other cluster. That is a correct failover when the primary has no ready Pods, and a premature failover when the primary is healthy but unreachable from this cluster.
+    classDef focal fill:#DC00321A,stroke:#DC0032
+    r["secondary's Gslb reconcile,<br/>every 30s"] --> q("primary's localtargets<br/>returned IPs?")
+    q -->|yes| p["answers with the<br/>primary's IPs"]
+    q -->|no| own["answers with its own IPs<br/>and other clusters' IPs"]
+    own -->|"primary Pods not ready"| ok["correct failover"]
+    own -->|"primary healthy, but<br/>unreachable from here"| bad["premature failover"]
+    class bad focal
+```
+
 !!! danger "Critical: Premature failover"
     The most impactful split-brain scenario for failover is when the **secondary cluster loses connectivity to the edge DNS** while the primary is still healthy. The secondary will start serving its own IPs, effectively splitting traffic between primary and secondary. This is a **false failover**.
 

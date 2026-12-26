@@ -9,6 +9,9 @@ When `ZoneDelegation` is present in cluster **Y** but a `Gslb` resource for `app
 3. The edge DNS continues to delegate queries for the load-balanced zone to cluster **Y** because the NS and glue records published by `ZoneDelegation` are unaffected. Queries for `app.cloud.example.com` that reach cluster **Y**'s CoreDNS receive NXDOMAIN or an empty answer because no records for that hostname were ever published.
 4. Cluster **X** cannot discover healthy application targets from cluster **Y**, so those targets are not included in responses produced by cluster **X**.
 
+![Cluster X has a Gslb for app.cloud.example.com and cluster Y does not. The client's resolver follows the edge DNS referral to cluster X, which answers with cluster X's Ingress addresses. A query that reaches cluster Y gets no answer.](images/intro-single-cluster.svg#gh-light-mode-only)
+![Cluster X has a Gslb for app.cloud.example.com and cluster Y does not. The client's resolver follows the edge DNS referral to cluster X, which answers with cluster X's Ingress addresses. A query that reaches cluster Y gets no answer.](images/intro-single-cluster-dark.svg#gh-dark-mode-only)
+
 Clients can therefore receive inconsistent DNS responses depending on which authoritative cluster answers the query. A partial `Gslb` deployment should not be treated as a safe way to exclude a cluster.
 
 Application participation is configured per hostname through `Gslb`, while DNS delegation is configured separately per load-balanced zone through `ZoneDelegation`. Operators should deploy the `Gslb` resource consistently across every delegated cluster expected to serve the hostname.
