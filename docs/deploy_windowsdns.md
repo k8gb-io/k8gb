@@ -10,7 +10,8 @@ Here we provide an example of k8gb deployment in Azure environment with Windows 
 
 The reference setup includes two private AKS clusters that can be deployed on two different regions for load balancing or to provide a failover solution.
 
-![GSLB with K8gb on Windows DNS](examples/windowsdns/images/k8gb_solution.png "GSLB with K8gb on Windows DNS")
+![k8gb with Windows DNS on Azure, hub and spoke. Private DNS zones privatelink.uksouth.azmk8s.io and privatelink.francecentral.azmk8s.io have a network link to the hub VNet in westeurope, which holds the DC Windows DNS server (VM dc, 10.10.0.6, zone k8gb.local). The hub is peered with spoke 1 in uksouth (private AKS aks1) and spoke 2 in francecentral (private AKS aks2). In each cluster's k8gb namespace, ExternalDNS (rfc2136, GSS-TSIG) sends secure updates to the DC and the DC delegates global.k8gb.local to CoreDNS. The k8gb controller writes two DNSEndpoints: extdns with NS and glue A records, read by ExternalDNS, and local with the healthy IPs, read by CoreDNS. In the application namespace a failover Gslb points at the podinfo Ingress, whose Service leads to four Pods; the controller watches the Gslb.](images/windowsdns-solution.svg#gh-light-mode-only)
+![k8gb with Windows DNS on Azure, hub and spoke. Private DNS zones privatelink.uksouth.azmk8s.io and privatelink.francecentral.azmk8s.io have a network link to the hub VNet in westeurope, which holds the DC Windows DNS server (VM dc, 10.10.0.6, zone k8gb.local). The hub is peered with spoke 1 in uksouth (private AKS aks1) and spoke 2 in francecentral (private AKS aks2). In each cluster's k8gb namespace, ExternalDNS (rfc2136, GSS-TSIG) sends secure updates to the DC and the DC delegates global.k8gb.local to CoreDNS. The k8gb controller writes two DNSEndpoints: extdns with NS and glue A records, read by ExternalDNS, and local with the healthy IPs, read by CoreDNS. In the application namespace a failover Gslb points at the podinfo Ingress, whose Service leads to four Pods; the controller watches the Gslb.](images/windowsdns-solution-dark.svg#gh-dark-mode-only)
 
 The solution design can be found [here](https://github.com/k8gb-io/k8gb/tree/master/docs/examples/windowsdns/).
 
@@ -52,7 +53,22 @@ make setup-clusters
 
 ### Configure GSS-TSIG authentication for DNS updates
 
-Before deploying K8GB and the demo workload, ensure required configurations on Windows DNS
+Before deploying K8GB and the demo workload, ensure required configurations on Windows DNS. Each setting below is needed by one step of the secure update that ExternalDNS makes:
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 1000}} }%%
+flowchart TD
+    accTitle: How ExternalDNS makes a GSS-TSIG secure update to Windows DNS
+    accDescr: ExternalDNS logs in to the Kerberos realm K8GB.LOCAL as the Active Directory user. The KDC on dc.k8gb.local issues an AES256 ticket for the DNS server. ExternalDNS reads zone k8gb.local with a zone transfer, then sends the NS and glue A records as a GSS-TSIG signed update to dc.k8gb.local by its FQDN. The zone accepts secure updates only. If the user is in DnsAdmins or has Write, Create and Delete child objects on the zone, the records are written and global.k8gb.local is delegated to CoreDNS; otherwise the update is refused.
+    classDef focal fill:#DC00321A,stroke:#DC0032
+    login["ExternalDNS logs in to realm K8GB.LOCAL as the AD user<br/>(rfc2136-kerberos-username, -password, -realm)"] --> ticket["the KDC on dc.k8gb.local issues a ticket for DNS/dc.k8gb.local<br/>(AES256 only, on the DC and on the user)"]
+    ticket --> axfr["ExternalDNS reads zone k8gb.local with AXFR<br/>(zone transfers allowed to any server)"]
+    axfr --> update["ExternalDNS sends NS and glue A records as a GSS-TSIG<br/>signed update to dc.k8gb.local (the FQDN, not the IP)"]
+    update --> check["Windows DNS (secure updates only) checks the user:<br/>in DnsAdmins, or Write and Create/Delete all child objects"]
+    check -->|allowed| done["records written:<br/>global.k8gb.local is delegated to CoreDNS"]
+    check -->|not allowed| refused["update refused"]
+    class done focal
+```
 
 #### Domain Controller config
 

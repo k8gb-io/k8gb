@@ -25,6 +25,23 @@ cp chart/k8gb/values.yaml ~/k8gb/eu-cluster.yaml
 
 > **Migration note:** use `k8gb.dnsZones` with `loadBalancedZone` and `parentZone` in the current chart. The legacy `k8gb.dnsZone` / `k8gb.edgeDNSZone` keys are no longer supported. See [Multizone Support](multizone.md) for the array syntax.
 
+With `infoblox.enabled: true`, k8gb writes the zone delegation to Infoblox itself, without ExternalDNS:
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 1000}} }%%
+flowchart TD
+    accTitle: How k8gb writes the zone delegation, with Infoblox or with ExternalDNS
+    accDescr: The k8gb controller reconciles each zone in k8gb.dnsZones. With infoblox.enabled it calls the Infoblox WAPI itself, using the username and password from the infoblox secret, and updates this cluster's gslb-ns name and CoreDNS IPs in the delegated zone while keeping the other clusters' entries. With extdns.enabled it writes the DNSEndpoint k8gb-ns-extdns with NS and glue A records, and ExternalDNS writes them into the parent zone.
+    classDef focal fill:#DC00321A,stroke:#DC0032
+    zone["k8gb controller reconciles<br/>each zone in k8gb.dnsZones"] -->|"infoblox.enabled: true"| wapi["k8gb calls the Infoblox WAPI<br/>(credentials: infoblox secret)"]
+    wapi --> del["delegated zone: own gslb-ns name<br/>and CoreDNS IPs updated,<br/>other clusters' entries kept"]
+    zone -->|"extdns.enabled: true"| ep["DNSEndpoint k8gb-ns-extdns<br/>(NS + glue A)"]
+    ep --> ext["ExternalDNS writes NS and<br/>glue A into parentZone"]
+    class wapi focal
+```
+
+With neither enabled there is no zone delegation, which is enough for local testing. With both enabled, k8gb rejects the configuration and does not start.
+
 The other parameters do not need to be modified unless you want to do something special. E.g. to use images from private registry
 
   * Export Infoblox related information in the shell.
