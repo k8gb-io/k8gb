@@ -72,6 +72,22 @@ If `extGslbClustersGeoTags` is empty:
 
 Result: peer discovery never converges. This is an ExternalDNS multi-owner limitation, not a missing dig in k8gb.
 
+The same join with each provider:
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 1000}} }%%
+flowchart TD
+    accTitle: Why dynamic GeoTags converge with Infoblox and not with ExternalDNS
+    accDescr: With extGslbClustersGeoTags empty, cluster eu runs alone and its NS record set holds only gslb-ns-eu. Cluster us joins. With Infoblox, us reads the delegated zone, adds gslb-ns-us and writes the union back, so eu's next NS query finds us. With ExternalDNS, if k8gb allowed dynamic GeoTags there, us could publish its own glue A record, but the NS record set is owned by eu's txtOwnerId k8gb-eu, so the NS set stays eu only and eu never learns about us.
+    classDef focal fill:#DC00321A,stroke:#DC0032
+    eu["extGslbClustersGeoTags empty:<br/>eu runs alone, NS = gslb-ns-eu-..."] --> us["cluster us joins"]
+    us -->|Infoblox| ib["us reads the delegated zone, adds<br/>gslb-ns-us-... and writes the union back"]
+    ib --> ok["NS = eu + us:<br/>eu's next NS query finds us"]
+    us -->|"ExternalDNS, if allowed"| ed["us publishes its glue A, but the<br/>NS record set is owned by k8gb-eu"]
+    ed --> stuck["NS stays eu only:<br/>eu never learns about us"]
+    class stuck focal
+```
+
 Related upstream attempt: [kubernetes-sigs/external-dns#5619](https://github.com/kubernetes-sigs/external-dns/pull/5619) (`merge-strategy: merge-targets`) — closed without merge (design hold on deletes/updates / multi-ownership). Also noted in [#1967](https://github.com/k8gb-io/k8gb/issues/1967).
 
 ### What would unblock ExternalDNS support

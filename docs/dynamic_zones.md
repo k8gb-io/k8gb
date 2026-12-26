@@ -67,6 +67,20 @@ When a `ZoneDelegation` is reconciled, k8gb updates the `k8gb-zone-delegation` C
 configuration for the delegated `loadBalancedZone`. This ConfigMap is mounted into the k8gb CoreDNS pods and imported 
 by the CoreDNS configuration.
 
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 1000}} }%%
+flowchart TD
+    accTitle: What k8gb does when it reconciles a ZoneDelegation
+    accDescr: A ZoneDelegation is created or changed, directly or generated from k8gb.dnsZones. Until this cluster's CoreDNS IPs are known, k8gb tries again every 10 seconds. Then it adds the zone to the k8gb-zone-delegation ConfigMap, which the k8gb CoreDNS imports, writes every cluster's gslb-ns name and IP into status.dnsServers, and saves the delegation at the edge DNS, through the Infoblox WAPI or through the delegation DNSEndpoint for ExternalDNS.
+    classDef focal fill:#DC00321A,stroke:#DC0032
+    zd["ZoneDelegation created or changed<br/>(directly, or generated from k8gb.dnsZones)"] --> ips("this cluster's CoreDNS<br/>IPs known?")
+    ips -->|"no: again in 10s"| ips
+    ips -->|yes| cm["zone added to the k8gb-zone-delegation ConfigMap,<br/>which the k8gb CoreDNS imports"]
+    cm --> st["status.dnsServers: every cluster's<br/>gslb-ns name and IP"]
+    st --> edge["delegation saved at the edge DNS: Infoblox WAPI,<br/>or the delegation DNSEndpoint for ExternalDNS"]
+    class cm focal
+```
+
 > **Important:** When using the ExternalDNS provider, configure `extdns.domainFilters` explicitly and include every 
 > `parentZone` that ExternalDNS is expected to manage.
 >  ```yaml
@@ -99,6 +113,23 @@ status:
 ## ZoneDelegation Cleanup (WIP)
 Use `doFinalize: false` when k8gb should not modify the parent DNS delegation during deletion; the controller only removes this cluster's local CoreDNS configuration.
 Use `doFinalize: true` when k8gb is allowed to remove the delegated zone from the parent DNS during cleanup.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 1000}} }%%
+flowchart TD
+    accTitle: What happens when a ZoneDelegation is deleted
+    accDescr: When a ZoneDelegation is deleted, its zone is removed from the k8gb-zone-delegation ConfigMap. With doFinalize false the finalizer is removed and the parent DNS delegation is left alone. With doFinalize true, k8gb checks whether status.dnsServers lists only this cluster. If so, this is the last cluster and the delegated zone is removed from the parent DNS: Infoblox deletes it, and with ExternalDNS the delegation DNSEndpoint is deleted. Otherwise only this cluster's NS target and glue A are removed. With Infoblox the finalizer is then removed; with ExternalDNS the finalizer stays and the check runs again on the next reconcile.
+    classDef focal fill:#DC00321A,stroke:#DC0032
+    del["ZoneDelegation deleted: zone removed from<br/>the k8gb-zone-delegation ConfigMap"] --> fin("doFinalize?")
+    fin -->|false| gone["finalizer removed"]
+    fin -->|true| last("status.dnsServers lists<br/>only this cluster?")
+    last -->|"yes: last cluster"| zone["delegated zone removed<br/>from the parent DNS (Infoblox:<br/>zone deleted; ExternalDNS:<br/>DNSEndpoint deleted)"]
+    zone --> gone
+    last -->|no| glue["only this cluster's NS<br/>target and glue A removed"]
+    glue -->|Infoblox| gone
+    glue -->|ExternalDNS| wait["finalizer kept; checked<br/>again on the next reconcile"]
+    class zone focal
+```
 
 ### Delayed Finalization
 When `doFinalize` is enabled, deleting a `ZoneDelegation` may not remove the object immediately. The object can remain in
