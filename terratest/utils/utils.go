@@ -42,6 +42,10 @@ import (
 const DefaultRetries = 120
 const canonicalGslbResource = "gslbs.k8gb.io"
 
+// podinfoChartVersion must be 5.2.0 or newer. The probes call localhost, and older images
+// look it up in DNS before /etc/hosts, so Harden Runner blocks it and the pods never get ready.
+const podinfoChartVersion = "5.2.0"
+
 // GetIngressIPs returns slice of IP's related to ingress
 func GetIngressIPs(t *testing.T, options *k8s.KubectlOptions, ingressName string) []string {
 	var ingressIPs []string
@@ -131,7 +135,7 @@ func InstallPodinfo(t *testing.T, options *k8s.KubectlOptions, settings TestSett
 	shell.RunCommand(t, helmRepoUpdate)
 	helmOptions := helm.Options{
 		KubectlOptions: options,
-		Version:        "5.2.0",
+		Version:        podinfoChartVersion,
 		SetValues: map[string]string{
 			"image.repository": settings.PodinfoImage,
 		},
