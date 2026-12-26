@@ -1,8 +1,4 @@
-{#- Rules for the header and footer partials, inlined in every page's head (main.html, block
-    extrahead). They sit here rather than in extra.css because hack/docs-sync-blog.sh rebuilds the
-    blog of every deployed version from master's templates but copies only blog/, so those pages
-    render this header and footer next to their own version's older extra.css. Colours come from
-    the theme variables in extra.css; where those are missing, the theme's own colours show. -#}
+{#- Header and footer styles shared by all documentation versions. -#}
 <style>
   /* The one-bar header (partials/header.html): site name and version, then Documentation and Blog. The
      name sizes to its text so the sections can follow it. Phones have no room for the name, so they show

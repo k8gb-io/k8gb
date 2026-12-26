@@ -21,7 +21,9 @@ ports:
     nodeFilters:
       - loadbalancer
   # Nginx Ingress Controller - HTTPS
-  - port: 443:443
+  # CI binds to 127.0.0.1 to avoid the runner proxy on 127.0.0.2:443
+  # (actions/runner-images#15496). Locally the prefix is empty.
+  - port: "${K8GB_HTTPS_BIND_PREFIX}443:443"
     nodeFilters:
       - agent:0:direct
   # Grafana

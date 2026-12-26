@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: block
           # Python installer/tool-cache misses, PyPI packages, and git publication.
@@ -45,7 +45,7 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.12'
+          python-version: '3.15'
 
       - name: Install Zensical and mike
         run: |
@@ -100,9 +100,9 @@ jobs:
             fi
           done
 
-      - name: Sync blog posts to all versions
+      - name: Rebuild published releases with the current theme and blog
         if: github.ref == 'refs/heads/master'
-        run: make docs-sync-blog
+        run: make docs-rebuild-versions
 
       - name: Update v0.20.0 documentation from Sandbox to Incubating
         if: github.ref == 'refs/heads/master'
