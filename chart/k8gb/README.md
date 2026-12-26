@@ -36,7 +36,7 @@ Kubernetes: `>= 1.32.0-0`
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://coredns.github.io/helm | coredns | 1.50.8 |
+| https://coredns.github.io/helm | coredns | 1.50.10 |
 | https://kubernetes-sigs.github.io/external-dns | extdns(external-dns) | 1.24.0 |
 
 #### Tested Environment Configurations:
@@ -155,4 +155,4 @@ first. Security remediation and release verification are tracked in
 | tracing.samplingRatio | string | `nil` | float representing the ratio of how often the span should be kept/dropped (env var `TRACING_SAMPLING_RATIO`) if not specified, the AlwaysSample will be used which is the same as 1.0. `0.1` would mean that 10% of samples will be kept |
 | tracing.sidecarImage.pullPolicy | string | `"Always"` |  |
 | tracing.sidecarImage.repository | string | `"otel/opentelemetry-collector"` | OpenTelemetry collector into which the k8gb operator sends the spans. It can be further configured to send its data to somewhere else using exporters (Jaeger for instance) |
-| tracing.sidecarImage.tag | string | `"0.166.0"` |  |
+| tracing.sidecarImage.tag | string | `"0.167.0"` |  |
