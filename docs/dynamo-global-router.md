@@ -157,6 +157,12 @@ kubectl --context k3d-test-gslb1 get nodes -o wide
 kubectl --context k3d-test-gslb2 get nodes -o wide
 ```
 
+Recheck these addresses after restarting the Docker VM. If they change,
+wait for the Kubernetes node IPs to agree with the Docker network, then
+update both configurations and rerun the render and apply steps. Restart
+`deployment/dynamo-global-router` in both demo namespaces to load the
+new ConfigMaps. The router reads its configuration at startup.
+
 If a baseline DGD is still running, stop its frontend and workers before
 applying the federation profile. Check operator upgrade compatibility separately
 before changing the installed operator.
@@ -199,8 +205,8 @@ tokenizer revisions identical so cache domains compare equal. Do not put
 unrelated graphs into these dedicated namespaces.
 
 The default is one worker per region. Use `--worker-replicas 2` on both renders
-to retain the baseline's four-worker topology; allow at least 32 GiB for that
-playground. Wait for both DGDs and HTTP entries to become ready. Relay uses the
+to retain the baseline's four-worker topology. Budget 32 GiB for startup
+headroom. Wait for both DGDs and HTTP entries to become ready. Relay uses the
 DGD's operator-created discovery service account. No GPU, etcd, NATS or Grove
 is required.
 
@@ -241,6 +247,32 @@ The entry health poll should remove US and serve new requests locally. For a
 metadata outage, scale the US `dynamo-relay` Deployment to zero: its hints must
 become ineligible immediately on stream closure, or within five seconds for
 a silent connection loss. Restore the replica counts after testing.
+
+### Check both directions with two workers per region
+
+Run the check above several times. Compare the `prefill_worker_id` in
+the warm and forwarded responses on each run. To warm EU and enter US,
+forward the other two services in separate terminals.
+
+```sh
+kubectl --context k3d-test-gslb1 -n dynamo-demo \
+  port-forward svc/dynamo-demo-frontend 18001:8000
+kubectl --context k3d-test-gslb2 -n dynamo-demo \
+  port-forward svc/dynamo-global-router 18082:8080
+```
+
+Run the reverse check with a fresh prefix each time.
+
+```sh
+python deploy/dynamo-demo/federation/check.py \
+  --warm-url http://127.0.0.1:18001 --entry-url http://127.0.0.1:18082 \
+  --expect-region eu
+```
+
+Use the direct frontend's `/health?instances=true` response to identify
+the two backend `generate` instances in each region. Count a worker as
+covered only after an unpinned request reaches that same warm worker
+and reports positive cached tokens.
 
 ### Compare upstream placement
 
@@ -436,18 +468,40 @@ runtime 1.8.0, vLLM CPU 0.34.0 and one Qwen worker per region.
 
 Both workers kept their pod identities and had zero restarts during these
 exercises. The timings include DNS caching and polling. Both clusters share
-one VM. Independent host failures, production WAN performance, four-worker
-federation and x86-64 inference remain untested.
+one VM. Independent host failures, production WAN performance and x86-64
+inference remain untested.
 
 The playground stayed up for six days. The EU worker and US entry each
-restarted once outside the exercises. The cause is unknown. On December 26,
-the cache check and link cut passed again. The stream ended after 11.1 s
-and both connections and the US prefix returned within 4.7 s of restoring
-the link.
+restarted once outside the exercises. Both clusters logged probe timeouts
+around that time. The cause is unknown. On December 26, the cache check
+and link cut passed again. The stream ended after 11.1 s and both
+connections and the US prefix returned within 4.7 s of restoring the link.
+
+### Four-worker federation
+
+On December 26 we added one worker at a time to the same 24 GiB VM.
+About 2 GiB remained available after all four workers became ready.
+With two workers per region we ran the [bidirectional check](#check-both-directions-with-two-workers-per-region)
+four times in each direction, using a fresh prompt each time. The eight
+HTTP requests reached their original prefill workers and reused 992 tokens
+each. All eight streams reported cache reuse and reached `[DONE]`. Both
+workers in each region served warmed prefixes without worker pinning.
+
+We also tested a one-way service failure. On the US nodes we dropped TCP
+traffic from the EU nodes to the US frontend and Relay NodePorts (30800 and
+30551). EU marked US unhealthy within 2.6 s of applying the last rule.
+EU answered a US-warmed prompt locally. In the other direction, the US
+entry still reached an EU worker and reused 992 tokens. EU saw a healthy
+US frontend and an eligible pool 8.3 s after the rules were removed.
+
+Repeating the [two-way cut](#cut-the-link-while-streaming) interrupted
+the stream after 11.2 s. Both regions served locally. EU saw the US
+prefix again 4.7 s after reconnection, and the next check reused 992
+tokens in US and completed its stream.
 
 ### Sessionless placement comparison
 
-We ran four trials per policy on the same pair of Qwen workers. Each trial
+With one worker per region we ran four trials per policy. Each trial
 warmed a new prefix directly in US, then sent the same chat through an EU
 entry without session or worker affinity headers. Before forwarding, the
 prototype saw 992 matching tokens in US and zero in EU. We identified the

@@ -383,11 +383,13 @@ makes the per-request pool and worker decisions. Keep the integration opt-in und
    Relay consumer once the replacement passes, retaining manifests, configuration
    and the manual walkthrough. Reuse upstream load and latency policies as they
    become available.
-4. **Extend resilience coverage.** Test cache eviction, delayed publications,
-   multiple workers, runtime upgrades, independent hosts and asymmetric WAN
-   partitions. Preserve compatible model, tokenizer, hash and block
-   semantics. Verify request-routing fallback and DNS entry failover independently;
-   record regions/workers, HTTP outcomes and recovery times, including
+4. **Extend resilience coverage.** Build on the
+   [four-worker checks](dynamo-global-router.md#four-worker-federation)
+   by testing cache eviction, delayed publications, runtime upgrades,
+   independent hosts and asymmetric WAN partitions. Keep the model,
+   tokenizer, hash and block settings compatible. Verify request-routing
+   fallback and DNS entry failover independently. Record the chosen regions
+   and workers, HTTP outcomes and recovery times, including
    [split-brain behavior](splitbrain.md).
 5. **Measure the benefit.** Compare cache-aware routing with load-only placement
    using actual cache reuse, time to first token and router overhead under WAN
