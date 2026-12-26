@@ -5,6 +5,7 @@ block_size: 32
 freshness_seconds: 5
 remote_penalty_tokens: 32
 request_timeout_seconds: 180
+stream_idle_seconds: 10
 regions:
 - name: eu
   frontend: http://dynamo-demo-frontend.federation-eu.svc:8000

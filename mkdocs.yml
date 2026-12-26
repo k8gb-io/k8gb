@@ -184,6 +184,8 @@ plugins:
           - local.md
           - local-kuar.md
           - ai-inference-demo.md
+          - dynamo-demo.md
+          - dynamo-global-router.md
           - rollback_procedures.md
         Monitoring and Observability:
           - metrics.md

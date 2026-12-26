@@ -2,7 +2,7 @@
 
 This opt-in extension to the [Dynamo demo](dynamo-demo.md) adds an HTTP entry
 router in each region. k8gb selects a reachable entry through DNS. The entry
-uses Dynamo KV Relay cache hints to choose a regional Dynamo frontend, which
+uses Dynamo Pool Relay cache hints to choose a regional Dynamo frontend, which
 then selects a local worker. A request can enter EU and execute in US when US
 has a longer cached prefix. Model KV tensors stay in the selected region.
 
@@ -34,32 +34,35 @@ flowchart TD
     style DNS fill:#ddf4ff,stroke:#0969da,stroke-width:2px,color:#0a3069
 ```
 
-**k8gb keeps the global hostname available; Dynamo routes each request toward reusable cache.**
+**k8gb selects the entry. The prototype picks a region using cache hints.
+Dynamo selects a worker in that region.**
 
 Solid arrows show the inference request path; dashed arrows show DNS and Relay
 metadata. This example enters through EU and reuses a warmed cache in US.
 
-The implementation lives in `deploy/dynamo-demo/federation`. It is a standalone
-prototype, separate from `python -m dynamo.global_router`. It does not change
-the k8gb controller or require shared Dynamo discovery between regions.
+The implementation lives in `deploy/dynamo-demo/federation`. It runs a custom
+entry that consumes the Pool Relay's Cuckoo filters. The Python
+`dynamo.global_router` and Rust `global-frontend` are separate
+[upstream components](dynamo-demo.md#upstream-routing-options).
+The demo requires no changes to the k8gb controller or shared discovery
+between regions.
 
 ## Versions and scope
 
-The CPU runtime is pinned to `ai-dynamo==1.7.0.dev20261026` and vLLM CPU 0.31.0.
-The Relay WAN API required here is newer than the baseline 1.6 demo. The copied
-Apache-2.0 `relay.proto`, CBI1 parser, CKF addressing and text hash pipeline
-follow [Dynamo commit 6b5b6459e21d](https://github.com/ai-dynamo/dynamo/tree/6b5b6459e21df07c1a5f5dfd9e5981bd66e783a5/lib/llm/src/kv_dc_relay).
-Generated Python stubs are built from that schema. Protocol version, marker,
-producer generation, hash format, block size and indexer domain are checked.
+The CPU runtime is pinned to `ai-dynamo==1.8.0` and vLLM CPU 0.34.0.
+The [Pool Relay](https://github.com/ai-dynamo/dynamo/tree/v1.8.0/components/src/dynamo/pool_relay)
+runs as `python3 -m dynamo.pool_relay --cluster-id <region>`. The vendored
+Apache-2.0 [Relay schema](https://github.com/ai-dynamo/dynamo/blob/v1.8.0/lib/global/pool-relay/src/wan/grpc/protocol/relay.proto)
+matches the 1.8.0 release byte for byte. The entry builds its Python stubs from
+that schema and checks the protocol version, marker,
+producer generation, hash format, block size and indexer domain.
 Retest this extension when changing the runtime or protocol revision.
 
-The operator can remain at 1.6.0: the renderer uses existing v1beta1 DGD fields
-and sets `runtimeVersionOverride: 1.7.0` for the nightly image tag. Qwen remains
-the real `Qwen/Qwen3-0.6B` model at revision
+The renderer pins `runtimeVersionOverride` to 1.8.0 for the regional frontend
+and worker. Qwen remains the real `Qwen/Qwen3-0.6B` model at revision
 `c1899de289a04d12100db370d81485cdf75e47ca`, with 32-token blocks and prefix
-caching. Frontends, workers and relays all use the same nightly runtime.
-The frontend also receives a writable `/.cache` volume for the nightly's
-Model Deployment Card artifact cache when running as UID 1000.
+caching. Frontends, workers and relays use the same CPU image. The frontend
+mounts a writable `/.cache` for Model Deployment Card artifacts as UID 1000.
 
 Supported requests are base-model, plain-text `/v1/chat/completions`, including
 SSE streaming, with one aggregated model pool per region. Tools, multimodal
@@ -70,8 +73,10 @@ pinned Qwen chat template as the regional frontend before hashing tokens.
 
 ## Build
 
-Run from the k8gb repository root. Use Python 3.12 or 3.13 for the helper tools
-(the entry image uses Python 3.12):
+Run from the k8gb repository root. Start the [local playground](local.md)
+before importing images. Use fresh, dedicated clusters. Skip the baseline
+operator and DGD installation. Use Python 3.12 or 3.13 for the helper tools
+(the entry image uses Python 3.12).
 
 ```sh
 python3.13 -m venv /tmp/k8gb-federation-venv
@@ -82,20 +87,20 @@ python -m grpc_tools.protoc -I deploy/dynamo-demo/federation \
   --grpc_python_out=deploy/dynamo-demo/federation \
   deploy/dynamo-demo/federation/relay.proto
 
-docker build -t k8gb-dynamo-cpu:1.7.0.dev20261026 \
-  --build-arg DYNAMO_VERSION=1.7.0.dev20261026 \
-  --build-arg CPU_ARM64_IMAGE=vllm/vllm-openai-cpu:v0.31.0-arm64@sha256:045fb648a61cfcd32d4b9ca5d0c391013afadae0178d2e23ac292597f2f64036 \
-  --build-arg CPU_AMD64_IMAGE=vllm/vllm-openai-cpu:v0.31.0-x86_64@sha256:8024248339dc6878daa5349344ed29d49c8a6732f6bdf7400fda32ce33e4b30b \
+docker build -t k8gb-dynamo-cpu:1.8.0 \
+  --build-arg DYNAMO_VERSION=1.8.0 \
+  --build-arg CPU_ARM64_IMAGE=vllm/vllm-openai-cpu:v0.34.0-arm64@sha256:b520027f79d524e7254b7cb652efbf8f8e05fa792df650c3f3e382a708f889f9 \
+  --build-arg CPU_AMD64_IMAGE=vllm/vllm-openai-cpu:v0.34.0-x86_64@sha256:b14c3a46a4b08852b32528643e070d57f3731cccb0fa33ef86d4f3b3f8ac36c4 \
   -f deploy/dynamo-demo/Dockerfile deploy/dynamo-demo
-docker build -t k8gb-dynamo-global-router:prototype deploy/dynamo-demo/federation
+docker build -t k8gb-dynamo-global-router:prototype-1.8.0 deploy/dynamo-demo/federation
 ```
 
 The second image packages only the HTTP entry, tokenizer and gRPC consumer.
 Import both images into both playground clusters:
 
 ```sh
-k3d image import k8gb-dynamo-cpu:1.7.0.dev20261026 k8gb-dynamo-global-router:prototype -c test-gslb1
-k3d image import k8gb-dynamo-cpu:1.7.0.dev20261026 k8gb-dynamo-global-router:prototype -c test-gslb2
+k3d image import --mode=direct k8gb-dynamo-cpu:1.8.0 k8gb-dynamo-global-router:prototype-1.8.0 -c test-gslb1
+k3d image import --mode=direct k8gb-dynamo-cpu:1.8.0 k8gb-dynamo-global-router:prototype-1.8.0 -c test-gslb2
 ```
 
 For other clusters, publish them to your registry and adjust `CPU_IMAGE` /
@@ -103,9 +108,19 @@ For other clusters, publish them to your registry and adjust `CPU_IMAGE` /
 
 ## Two clusters with k8gb
 
-Start with the two k3d playground clusters and Dynamo operator installation
-from the baseline demo. Allow space for CPU images on every k3d node; a 120 GiB
-Docker VM disk provides room for the builds, imports and model files. Disk
+Use Helm 3 to install the matching operator in each cluster. This installs
+cluster-wide CRDs and admission webhooks.
+
+```sh
+for context in k3d-test-gslb1 k3d-test-gslb2; do
+  helm --kube-context "$context" upgrade --install dynamo-platform \
+    https://helm.ngc.nvidia.com/nvidia/ai-dynamo/charts/dynamo-platform-1.8.0.tgz \
+    --namespace dynamo-system --create-namespace --wait --timeout 5m
+done
+```
+
+Allow space for CPU images on every k3d node. A 120 GiB Docker VM disk
+provides room for the builds, imports and model files. Disk
 pressure can garbage-collect unused imported images and prevent replacement
 pods from starting.
 
@@ -142,8 +157,9 @@ kubectl --context k3d-test-gslb1 get nodes -o wide
 kubectl --context k3d-test-gslb2 get nodes -o wide
 ```
 
-When upgrading a running baseline demo, stop its frontend and workers before
-applying the new profile to avoid loading old and new models simultaneously:
+If a baseline DGD is still running, stop its frontend and workers before
+applying the federation profile. Check operator upgrade compatibility separately
+before changing the installed operator.
 
 ```sh
 for context in k3d-test-gslb1 k3d-test-gslb2; do
@@ -199,32 +215,68 @@ Port-forward the EU entry and the direct US frontend in two terminals:
 
 ```sh
 kubectl --context k3d-test-gslb1 -n dynamo-demo \
-  port-forward svc/dynamo-global-router 18080:8080
+  port-forward svc/dynamo-global-router 18081:8080
 kubectl --context k3d-test-gslb2 -n dynamo-demo \
-  port-forward svc/dynamo-demo-frontend 18001:8000
+  port-forward svc/dynamo-demo-frontend 18002:8000
 ```
 
 Then run:
 
 ```sh
 python deploy/dynamo-demo/federation/check.py \
-  --warm-url http://localhost:18001 --entry-url http://localhost:18080 \
+  --warm-url http://localhost:18002 --entry-url http://localhost:18081 \
   --expect-region us
-curl -s http://localhost:18080/debug/state
+curl -s http://localhost:18081/debug/state
 ```
 
 The check warms a long prefix directly in US, waits for a fresh remote CKF
 match of at least 512 tokens, sends the same request through EU, and asserts
-`X-Dynamo-Selected-Region: us` plus positive
-`usage.prompt_tokens_details.cached_tokens`. It also checks SSE reaches
-`data: [DONE]`. Each run generates a fresh prefix so previously warmed EU caches
-do not affect the demonstration.
+`X-Dynamo-Selected-Region: us`, the warm-up prefill worker ID and positive
+`usage.prompt_tokens_details.cached_tokens`. It also checks SSE reports
+cache reuse and reaches `data: [DONE]`. Each run generates a fresh prefix
+so previously warmed EU caches do not affect the demonstration.
 
 For a frontend failure, set the US Frontend's `replicas` to zero in its DGD.
 The entry health poll should remove US and serve new requests locally. For a
 metadata outage, scale the US `dynamo-relay` Deployment to zero: its hints must
 become ineligible immediately on stream closure, or within five seconds for
 a silent connection loss. Restore the replica counts after testing.
+
+### Compare upstream placement
+
+The optional comparison uses the [Dynamo 1.8.0 Global Frontend](https://github.com/ai-dynamo/dynamo/tree/v1.8.0/lib/global/frontend).
+Run its `global-frontend` binary on a machine or container that can reach
+both NodePorts. From the Dynamo v1.8.0 source tree, build with
+`cargo build --locked -p dynamo-global-frontend --bin global-frontend`.
+Set `EU_IP` and `US_IP` to the same node IPs as the regional configs. Make
+the comparison port reachable only from the local test client.
+
+```sh
+target/debug/global-frontend --port 8000 --region eu --router-policy affinity \
+  --pool "eu/dynamo-demo/dynamo-demo=Qwen/Qwen3-0.6B@http://${EU_IP}:30800" \
+  --pool "us/dynamo-demo/dynamo-demo=Qwen/Qwen3-0.6B@http://${US_IP}:30800" \
+  --pool-relay "eu/dynamo-demo/dynamo-demo=http://${EU_IP}:30551" \
+  --pool-relay "us/dynamo-demo/dynamo-demo=http://${US_IP}:30551"
+```
+
+In the k8gb checkout, keep the same port-forwards as above. With the
+comparison listener mapped to localhost port 18091, wait for `/health`
+and run the comparison.
+
+```sh
+curl -fsS --retry 8 --retry-all-errors --retry-delay 2 http://127.0.0.1:18091/health
+python deploy/dynamo-demo/federation/check.py \
+  --warm-url http://127.0.0.1:18002 --entry-url http://127.0.0.1:18081 \
+  --expect-region us --compare-url http://127.0.0.1:18091
+```
+
+After checking the prototype, the helper warms a **different** prefix in
+US, waits for EU to see the hint, then sends the chat to the comparison
+listener. The final JSON reports whether that request reached the warmed
+prefill worker and how many tokens it reused. Repeat with
+`--router-policy least-in-flight` and `--router-policy round-robin`.
+Keep each process running across trials so cursors can advance. A single
+cache hit can happen by chance.
 
 ## Demonstrate DNS entry failover
 
@@ -259,6 +311,67 @@ Repeat curl and dig until the entry header and DNS addresses return to EU.
 Restore the entry even if you stop the walkthrough early. This tests entry
 failure; existing streams are not migrated and DNS caches affect recovery time.
 
+## Rehearse a link cut and a site outage
+
+Use only the dedicated local playground. These exercises disrupt all workloads
+in the two test clusters. The script checks the k3d node names, Docker labels
+and node IPs against the two Kubernetes contexts. It needs the default
+server and agent per cluster, the shared `k3d-action-bridge-network`, Docker,
+kubectl and dig. Run one exercise at a time.
+
+### Cut the link while streaming
+
+Start the EU entry and US frontend port-forwards from
+[the cache check](#prove-forwarding-and-cache-reuse) again if either pod
+was replaced. In a third terminal forward the US entry.
+
+```sh
+kubectl --context k3d-test-gslb2 -n dynamo-demo \
+  port-forward svc/dynamo-global-router 18082:8080
+```
+
+With all three port-forwards active, run the exercise from the repository root.
+
+```sh
+python deploy/dynamo-demo/federation/rehearse.py partition
+```
+
+The exercise warms US directly and waits for EU to see that prefix. As soon
+as the first text arrives through EU from US, it inserts temporary packet
+drops inside the four k3d nodes. These block traffic from peer node IPs on
+`eth0` in both directions. The edge DNS cluster and host remain reachable.
+The stream should end without `[DONE]`. Both entries must withdraw remote
+hints and generate a new answer locally. After removing the rules, the script
+checks that the EU entry can see the US prefix again. Repeat the cache check
+to confirm a fresh request also reuses KV.
+
+### Pause the primary site under load
+
+Stop the port-forwards. Create the [client pod in US](dynamo-demo.md#2-send-a-request-through-the-global-hostname)
+if needed. The client exits after an hour. Repeat the creation steps if its
+status is `Completed`. Wait for the primary DNS answer, then run the second
+exercise.
+
+```sh
+python deploy/dynamo-demo/federation/rehearse.py outage
+```
+
+The script starts two requests through the global hostname and pauses the EU
+server and agent containers. Requests already headed to EU can time out.
+The US client starts a fresh curl process for each request so it can resolve
+the hostname again. Once US answers, the script sends 20 short requests with
+two concurrent clients. It checks generated text, entry and execution region,
+and the delegated BIND9 response. It unpauses EU and waits for primary DNS
+and HTTP service to return. The printed rate includes kubectl and curl
+overhead and reflects this workload only.
+
+Both exercises undo their changes on exit, including a normal Ctrl+C.
+After a hard interruption, inspect `docker ps` and unpause any paused
+`k3d-test-gslb1` nodes with `docker unpause <container>`. Check each test
+node with `docker exec <container> iptables -t raw -S PREROUTING`. For each
+leftover rule marked `k8gb-dynamo-cut`, run the same command with the printed
+rule in place of `-S PREROUTING`, changing its `-A` to `-D`.
+
 ## Routing and failure behavior
 
 Each entry consumes a complete pool catalog, independent serving-readiness
@@ -278,7 +391,13 @@ The selected regional KV router still chooses the actual worker.
 HTTP bodies and SSE chunks are forwarded without rewriting. Client disconnects
 cancel the upstream request. Only connection-establishment failures permit
 trying another region; ambiguous failures or an already-started response are
-never replayed. `/ready` reflects whether the entry has an eligible inference
+never replayed. Allow up to `request_timeout_seconds` (180 by default) for
+the entire request, including prefill. After the first SSE bytes, a gap of
+`stream_idle_seconds` (10 by default) between reads closes the client connection.
+Check for `data: [DONE]` before counting a stream as complete. A client can
+receive a 200 status and still lose part of its answer.
+
+`/ready` reflects whether the entry has an eligible inference
 origin; `/live` only reports process liveness. k8gb continues to handle DNS-level
 entry failover, independently of per-request cache selection.
 With this profile, stopping a local frontend can leave its entry ready when a
@@ -292,14 +411,60 @@ pip install pytest pytest-asyncio
 python -m pytest -q deploy/dynamo-demo/federation/test_router.py
 ```
 
-Tests include CBI1 corruption and partial snapshots, stale hints/readiness,
+Tests include the rendered 1.8.0 resources, CBI1 corruption and partial snapshots, stale hints/readiness,
 incompatible domains, local autonomy, real gRPC producer replacement, and real
 HTTP SSE forwarding, connection failure/timeout fallback, unsupported model
-targets and readiness dependencies, and no replay after partial responses.
+targets and readiness dependencies, interrupted streams without replay,
+and recovery after a partially applied outage.
 
 ## Measured prototype validation
 
-### Two k3d clusters
+### Dynamo 1.8.0 on two k3d clusters
+
+On 2026-12-20 the playground used Linux ARM64 in Colima with 8 CPUs, 24 GiB
+RAM and a 120 GiB disk, k3s v1.37.3-k3s1, k8gb v1.1.0, Dynamo operator and
+runtime 1.8.0, vLLM CPU 0.34.0 and one Qwen worker per region.
+
+| Exercise | Observation from one run |
+| --- | --- |
+| Warm US and enter EU without affinity | EU matched zero tokens, US matched 992. The same US worker reused 992 of 1,013 prompt tokens. SSE reached `[DONE]`. |
+| Stop US Relay, then restore it | EU withdrew US hints and generated a local answer. A fresh snapshot made US eligible again. |
+| Stop US frontend, then restore it | EU excluded US, continued locally and detected recovery. |
+| Stop EU entry, then restore it | BIND9 and HTTP moved to US in about 29 s and back to EU in about 28 s. Both entries streamed from the warm US worker. |
+| Cut traffic both ways during SSE | The client lost the stream after 11.1 s without `[DONE]`. Both regions generated new local answers. EU saw the US prefix again 5.7 s after reconnection. |
+| Pause both EU nodes | Both initial requests timed out. The first successful US answer arrived 15.5 s after pausing. US completed 20/20 subsequent requests in 6.1 s with two clients. Primary DNS and HTTP returned 28.3 s after resuming EU. |
+
+Both workers kept their pod identities and had zero restarts during these
+exercises. The timings include DNS caching and polling. Both clusters share
+one VM. Independent host failures, production WAN performance, four-worker
+federation and x86-64 inference remain untested.
+
+The playground stayed up for six days. The EU worker and US entry each
+restarted once outside the exercises. The cause is unknown. On December 26,
+the cache check and link cut passed again. The stream ended after 11.1 s
+and both connections and the US prefix returned within 4.7 s of restoring
+the link.
+
+### Sessionless placement comparison
+
+We ran four trials per policy on the same pair of Qwen workers. Each trial
+warmed a new prefix directly in US, then sent the same chat through an EU
+entry without session or worker affinity headers. Before forwarding, the
+prototype saw 992 matching tokens in US and zero in EU. We identified the
+actual worker from the response and checked its cached-token count.
+
+| Entry and policy | Requests reaching the warm US worker | Cached tokens per trial |
+| --- | ---: | --- |
+| Dynamo 1.8.0 Global Frontend, affinity | 0/4 | 0, 0, 0, 0 |
+| Dynamo 1.8.0 Global Frontend, least-in-flight | 2/4 | 0, 992, 0, 992 |
+| Dynamo 1.8.0 Global Frontend, round-robin | 2/4 | 0, 992, 0, 992 |
+| Prototype, CKF prefix match | 4/4 | 992, 992, 992, 992 |
+
+This [placement check](#compare-upstream-placement) tests whether an entry
+can find a prefix warmed outside its own request history. It measures
+neither session continuity nor a latency or throughput advantage.
+
+### Historical two-cluster nightly run
 
 On 2026-10-29, the NodePort/Ingress/Gslb profile passed acceptance in the existing
 two-cluster playground on ARM64 Colima: k3s v1.36.2-k3s1, k8gb v1.0.0,
@@ -318,7 +483,7 @@ region. Both clusters share that VM; this does not measure WAN behavior.
 | Restore EU entry | HTTP entry and BIND9 addresses returned to EU; the warmed request still executed in US |
 | Worker continuity | Both worker pod identities and restart counts remained unchanged during the successful run |
 
-The regression suite passes 25 cases, including connection-establishment timeout
+The October regression suite passed 25 cases, including connection-establishment timeout
 fallback and rejection of unknown model targets and readiness dependencies.
 
 ### Initial single-cluster validation

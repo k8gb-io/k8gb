@@ -7,11 +7,14 @@ import asyncio
 import struct
 import time
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from unittest.mock import patch
 
 import aiohttp
+import check
 import grpc
 import pytest
+import rehearse
 import relay_pb2 as pb
 import relay_pb2_grpc as rpc
 import xxhash
@@ -19,6 +22,7 @@ from aiohttp import web
 from aiohttp.test_utils import TestServer
 from ckf import ALT_DOMAIN, HEADER, Format, InvalidPublication, Replica, sequence_hashes
 from relay_client import MARKER, Pool, Region, RelayConsumer, dc_identity
+from render import render
 from router import ROUTER, Config, Router, create_app, validate_payload
 
 TOKENS = list(range(128))
@@ -333,6 +337,123 @@ async def test_failed_upstream_is_not_replayed_after_response_starts():
                 with pytest.raises(aiohttp.ClientPayloadError):
                     await response.read()
             assert local_calls == []
+
+
+@pytest.mark.asyncio
+async def test_silent_stream_aborts_without_replay_and_new_requests_go_local():
+    release = asyncio.Event()
+    calls = []
+
+    async def local(request):
+        calls.append("eu")
+        return web.json_response({"ok": True})
+
+    async def remote(request):
+        calls.append("us")
+        response = web.StreamResponse(headers={"Content-Type": "text/event-stream"})
+        await response.prepare(request)
+        # A long prefill is legitimate even after headers have arrived.
+        await asyncio.sleep(0.15)
+        await response.write(b"data: started\n\n")
+        await release.wait()
+        return response
+
+    async with origin(local) as eu, origin(remote) as us:
+        settings = replace(config(eu, us), stream_idle_seconds=0.1)
+        app = create_app(settings, Tokenizer(), consume_relays=False)
+        async with TestServer(app) as server, aiohttp.ClientSession() as client:
+            await setup_router(app)
+            url = server.make_url("/v1/chat/completions")
+            body = {"model": MODEL, "messages": [{"role": "user", "content": "hi"}]}
+            try:
+                async with client.post(url, json={**body, "stream": True}) as response:
+                    assert await response.content.readline() == b"data: started\n"
+                    app[ROUTER].regions["us"].reset()
+                    with pytest.raises(aiohttp.ClientPayloadError):
+                        await asyncio.wait_for(response.read(), 2)
+                assert calls == ["us"]
+                assert app[ROUTER].regions["us"].inflight == 0
+                async with client.post(url, json=body) as response:
+                    assert response.headers["X-Dynamo-Selected-Region"] == "eu"
+                    assert await response.json() == {"ok": True}
+                assert calls == ["us", "eu"]
+            finally:
+                release.set()
+
+
+def test_federation_uses_stable_pool_relay_and_streaming_ingress():
+    resources = render(config(), "dynamo-demo", with_gslb=True)
+    by_name = {(obj["kind"], obj["metadata"]["name"]): obj for obj in resources}
+    components = by_name["DynamoGraphDeployment", "dynamo-demo"]["spec"]["components"]
+    relay = by_name["Deployment", "dynamo-relay"]["spec"]["template"]["spec"]["containers"][0]
+    assert relay["command"] == ["python3", "-m", "dynamo.pool_relay"]
+    assert relay["args"][:2] == ["--cluster-id", "eu"]
+    for component in components:
+        assert component["runtimeVersionOverride"] == "1.8.0"
+        pod = component["podTemplate"]["spec"]
+        for container in pod["initContainers"] + pod["containers"]:
+            assert container["image"] == relay["image"] == "k8gb-dynamo-cpu:1.8.0"
+    ingress = by_name["Ingress", "dynamo-demo"]
+    assert ingress["metadata"]["annotations"]["nginx.ingress.kubernetes.io/proxy-buffering"] == "off"
+
+
+@pytest.mark.parametrize("value", ["false", "0", "-1", ".inf", ".nan"])
+def test_invalid_stream_idle_limit(tmp_path, value):
+    settings = tmp_path / "entry.yaml"
+    settings.write_text(
+        f"model: {MODEL}\ntokenizer_path: /opt/model\nlocal_region: eu\n"
+        f"regions: [{{name: eu}}, {{name: us}}]\nstream_idle_seconds: {value}\n"
+    )
+    with pytest.raises(ValueError, match="timeouts"):
+        Config.load(settings)
+
+
+def test_outage_rolls_back_first_pause_if_second_fails(monkeypatch):
+    calls = []
+
+    def run(*cmd):
+        if cmd[0] == "dig":
+            return "172.18.0.6"
+        calls.append(cmd)
+        if cmd == ("docker", "pause", "agent"):
+            raise RuntimeError("pause failed")
+
+    monkeypatch.setattr(rehearse, "run", run)
+    monkeypatch.setattr(rehearse, "global_chat", lambda: ("eu", "eu"))
+    with pytest.raises(RuntimeError, match="pause failed"):
+        rehearse.outage({"server": "172.18.0.6", "agent": "172.18.0.7"}, {})
+    assert calls == [
+        ("docker", "pause", "server"),
+        ("docker", "pause", "agent"),
+        ("docker", "unpause", "server"),
+    ]
+
+
+def test_comparison_requires_eligible_cold_local_pool(monkeypatch, capsys):
+    results = iter(
+        [
+            b'{"nvext":{"worker_id":{"prefill_worker_id":1}}}',
+            b'{"entry_region":"eu","region":"us","matched_tokens":992,"candidates":[]}',
+            b'{"entry_region":"eu","region":"us","matched_tokens":992,"candidates":[{"region":"eu","matched_tokens":0}]}',
+            b'{"nvext":{"worker_id":{"prefill_worker_id":2}},"usage":{"prompt_tokens":1010,"prompt_tokens_details":{"cached_tokens":0}}}',
+        ]
+    )
+    urls = []
+
+    def request(url, body):
+        urls.append(url)
+        return {}, next(results)
+
+    monkeypatch.setattr(check, "request", request)
+    monkeypatch.setattr(check.time, "sleep", lambda _: None)
+    check.compare("http://origin", "http://entry", "us", "http://candidate")
+    assert urls == [
+        "http://origin/v1/chat/completions",
+        "http://entry/debug/route",
+        "http://entry/debug/route",
+        "http://candidate/v1/chat/completions",
+    ]
+    assert '"same_prefill_worker": false' in capsys.readouterr().out
 
 
 @pytest.mark.asyncio

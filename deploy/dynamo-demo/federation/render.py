@@ -5,13 +5,15 @@
 
 import argparse
 import copy
+import math
 from pathlib import Path
 
 import yaml
 from router import Config
 
-CPU_IMAGE = "k8gb-dynamo-cpu:1.7.0.dev20261026"
-ROUTER_IMAGE = "k8gb-dynamo-global-router:prototype"
+RUNTIME_VERSION = "1.8.0"
+CPU_IMAGE = f"k8gb-dynamo-cpu:{RUNTIME_VERSION}"
+ROUTER_IMAGE = f"k8gb-dynamo-global-router:prototype-{RUNTIME_VERSION}"
 REVISION = "c1899de289a04d12100db370d81485cdf75e47ca"
 
 
@@ -21,7 +23,7 @@ def render(config, namespace, replicas=1, with_gslb=False):
     dgd["metadata"]["namespace"] = namespace
     for component in dgd["spec"]["components"]:
         component["globalDynamoNamespace"] = True
-        component["runtimeVersionOverride"] = "1.7.0"
+        component["runtimeVersionOverride"] = RUNTIME_VERSION
         if component["type"] == "worker":
             component["replicas"] = replicas
         pod = component["podTemplate"]["spec"]
@@ -81,9 +83,9 @@ def render(config, namespace, replicas=1, with_gslb=False):
         {
             "name": "main",
             "image": CPU_IMAGE,
-            "command": ["python3", "-m", "dynamo.kv_dc_relay"],
+            "command": ["python3", "-m", "dynamo.pool_relay"],
             "args": [
-                "--dc-id",
+                "--cluster-id",
                 config.local_region,
                 "--watch-all",
                 "--expected-unique-blocks",
@@ -160,6 +162,10 @@ def render(config, namespace, replicas=1, with_gslb=False):
         for item in copy.deepcopy(baseline[2:]):
             item["metadata"]["namespace"] = namespace
             if item["kind"] == "Ingress":
+                item["metadata"]["annotations"] = {
+                    "nginx.ingress.kubernetes.io/proxy-buffering": "off",
+                    "nginx.ingress.kubernetes.io/proxy-read-timeout": str(math.ceil(config.request_timeout_seconds)),
+                }
                 backend = item["spec"]["rules"][0]["http"]["paths"][0]["backend"]
                 backend["service"] = {"name": "dynamo-global-router", "port": {"name": "http"}}
             documents.append(item)

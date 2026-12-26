@@ -6,6 +6,7 @@
 import argparse
 import asyncio
 import logging
+import math
 import time
 from dataclasses import dataclass
 from urllib.parse import urlsplit
@@ -30,6 +31,7 @@ class Config:
     freshness_seconds: float = 5
     remote_penalty_tokens: int = 32
     request_timeout_seconds: float = 180
+    stream_idle_seconds: float = 10
 
     @classmethod
     def load(cls, path):
@@ -43,6 +45,9 @@ class Config:
             raise ValueError("configure distinct regions including local_region")
         if config.block_size != 32 or config.freshness_seconds <= 0 or config.remote_penalty_tokens < 0:
             raise ValueError("invalid prototype routing limits")
+        for limit in (config.request_timeout_seconds, config.stream_idle_seconds):
+            if type(limit) not in (int, float) or not math.isfinite(limit) or limit <= 0:
+                raise ValueError("request and stream timeouts must be positive finite seconds")
         for region in config.regions:
             url = urlsplit(region["frontend"])
             if url.scheme not in ("http", "https") or not url.hostname or url.username or url.query or url.fragment:
@@ -271,8 +276,25 @@ async def chat(request):
                 decision["matched_tokens"],
             )
             await response.prepare(request)
-            async for chunk in upstream.content.iter_chunked(65536):
+            # Allow the full request budget for prefill. After the first SSE
+            # bytes, bound silence separately from downstream backpressure.
+            idle = None
+            while True:
+                try:
+                    async with asyncio.timeout(idle):
+                        chunk = await upstream.content.read(65536)
+                except TimeoutError:
+                    LOG.warning("regional response timed out after headers, region=%s", region.name)
+                    # The client already has headers. Abort the incomplete
+                    # response without sending a clean EOF or replaying it.
+                    if request.transport is not None:
+                        request.transport.close()
+                    return response
+                if not chunk:
+                    break
                 await response.write(chunk)
+                if upstream.content_type == "text/event-stream":
+                    idle = router.config.stream_idle_seconds
             await response.write_eof()
             return response
         finally:

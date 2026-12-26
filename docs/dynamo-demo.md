@@ -296,24 +296,20 @@ serving availability; transient queue pressure belongs to Dynamo's request polic
 
 This is the first increment toward the architecture
 [discussed with @sttts](https://gist.github.com/sttts/2db43697d25a1df78167f33b1b714eaf).
-The review used Dynamo main
-[`ee0120922eef`](https://github.com/ai-dynamo/dynamo/tree/ee0120922eef6278a25fe94ad491f02aa8aa038e)
-on 2026-10-25; the image uses release
-[`1.6.0 / 701da25292ec`](https://github.com/ai-dynamo/dynamo/tree/701da25292ecca8f64d770cc0b17d389200019a1).
 
-**Statuses below describe the k8gb integration.** This baseline profile uses
-Dynamo's frontend and local KV router. The optional
-[cross-region prototype](dynamo-global-router.md) adds a real DC KV Relay and a
-custom HTTP entry consuming its Cuckoo-filter summaries. Neither profile deploys
-the upstream `dynamo.global_router` component.
+The baseline deploys [Dynamo 1.6.0](https://github.com/ai-dynamo/dynamo/tree/v1.6.0)
+frontends and local KV routers. The [cross-region profile](dynamo-global-router.md)
+runs Dynamo 1.8.0 with a Pool Relay per cluster and a custom HTTP entry.
+Neither profile deploys the Python `dynamo.global_router` or the Rust
+`global-frontend` binary.
 
 | Integration capability | Status in this demo | Scope and remaining work |
 | --- | --- | --- |
 | Regional DNS failover and failback | Validated with two local clusters | k8gb changes the regional entry addresses when the primary frontend becomes unavailable and recovers; real inference succeeds in the selected region |
 | KV-aware worker selection within a region | Validated in both regions | Dynamo's local KV router selects vLLM workers holding warmed prefixes; `check-kv.py` verifies worker identity and positive cached-token counts |
-| Cache visibility across regions | Optional prototype | A nightly Dynamo Relay publishes CKF summaries to the [federation consumer](dynamo-global-router.md); snapshots, producer identity and freshness gate eligibility |
+| Cache visibility across regions | Optional prototype | A Dynamo 1.8.0 Pool Relay publishes CKF summaries to the [federation consumer](dynamo-global-router.md); snapshots, producer identity and freshness gate eligibility |
 | KV-aware request routing between regions | Optional prototype | A custom HTTP entry selects a regional frontend from cache hints and readiness; that frontend retains local worker selection. The upstream Global Router is not used |
-| Whole-region failure and WAN partition handling | Planned | Verify DNS entry failover and Dynamo's request-routing fallback independently, including stale remote cache state |
+| Link cuts and regional failure | [Rehearsed in two k3d clusters](dynamo-global-router.md#rehearse-a-link-cut-and-a-site-outage) | Both regions served locally during a partition. Pausing the primary nodes moved new requests to the survivor. Independent host loss and production WAN behavior remain untested. |
 | Real inference and cache-reuse performance | CPU inference and cache reuse validated; performance comparison pending | Qwen weights are loaded by vLLM; measure the latency benefit and time to first token separately |
 
 The CKF producer packs four 16-bit fingerprints per bucket and publishes a snapshot
@@ -322,7 +318,7 @@ snapshot. Collisions can give false positives; admission failures can omit entri
 A match is a placement hint, not proof of reusable KV or serving capacity. No KV
 tensors cross this publication boundary.
 
-The [relay deployment guide](https://github.com/ai-dynamo/dynamo/blob/ee0120922eef6278a25fe94ad491f02aa8aa038e/docs/fern/pages/kubernetes/kv-aware-routing/kv-dc-relay.md)
+The [relay deployment guide](https://github.com/ai-dynamo/dynamo/blob/v1.8.0/docs/fern/pages/kubernetes/kv-aware-routing/pool-relay.md)
 requires matching runtime bindings and worker event/recovery endpoints. Kubernetes
 discovery needs DynamoWorkerMetadata CRDs, EndpointSlices and RBAC within one
 Kubernetes namespace. Direct ZMQ avoids NATS. The WAN listener is plaintext gRPC;
@@ -331,9 +327,26 @@ hash/block semantics, stream freshness and serving-ingress resolution still need
 explicit integration; the optional prototype supplies these for its pinned,
 single-model CPU profile.
 
-The [multi-DC routing proposal](https://github.com/ai-dynamo/dynamo/issues/11225)
-and [session-placement proposal](https://github.com/ai-dynamo/dynamo/issues/11403)
-were open at review time. Session continuity across independent routers is not assumed.
+### Upstream routing options
+
+As of December 2026, the [1.8.0 Global Frontend](https://github.com/ai-dynamo/dynamo/blob/v1.8.0/lib/global/frontend/README.md)
+forwards HTTP and SSE requests and selects pools by round-robin, local
+in-flight count or session affinity with regional load and distance. Its
+[Relay subscriptions](https://github.com/ai-dynamo/dynamo/blob/v1.8.0/lib/global/frontend/src/relay.rs)
+cover catalog, readiness and load. KV occupancy tells us how full a pool is.
+It cannot tell us whether that pool holds the prefix of this particular chat.
+
+The [original multi-DC design](https://github.com/ai-dynamo/dynamo/issues/11225)
+proposed tokenizing requests and comparing cache overlap. The newer
+[Global Router design](https://github.com/ai-dynamo/dynamo/issues/19233)
+describes that approach as an alternative. The early [CKF consumer](https://github.com/ai-dynamo/dynamo/pull/15298),
+[router entry](https://github.com/ai-dynamo/dynamo/pull/15338),
+[image](https://github.com/ai-dynamo/dynamo/pull/15341) and
+[token-ID policy](https://github.com/ai-dynamo/dynamo/pull/15459) closed without
+merging. [Sessionless affinity](https://github.com/ai-dynamo/dynamo/pull/17886)
+and [consistent hashing](https://github.com/ai-dynamo/dynamo/pull/20508) may
+keep related requests together. A prompt warmed directly at an arbitrary
+regional origin is a different test, since the entry has never seen it.
 
 The [vLLM CPU installation guide](https://docs.vllm.ai/en/stable/getting_started/installation/cpu/)
 describes CPU architecture and instruction-set requirements. This example uses a
@@ -347,18 +360,13 @@ acceptance checks. k8gb continues to select a healthy entry through DNS; Dynamo
 makes the per-request pool and worker decisions. Keep the integration opt-in under
 `deploy/dynamo-demo/`, reusing the existing clusters and DNS infrastructure.
 
-1. **Track upstream routing and packaging.** Follow the
-   [CKF consumer](https://github.com/ai-dynamo/dynamo/pull/15298),
-   [router entrypoint](https://github.com/ai-dynamo/dynamo/pull/15338) and
-   [CPU router image build](https://github.com/ai-dynamo/dynamo/pull/15341).
-   As reviewed on 2026-10-29, these are draft PRs: the linked HTTP router selects
-   by load, and the image PR provides a build recipe without publishing an image.
-   Require request-prefix CKF selection for plain-text chat before replacing this
-   demo's router. The later
-   [token-ID routing experiment](https://github.com/ai-dynamo/dynamo/pull/15459)
-   and [load/session-affinity work](https://github.com/ai-dynamo/dynamo/pull/17524)
-   cover different request or placement semantics. Evaluate a pinned upstream
-   revision by its capabilities; a 1.7 version label alone is insufficient.
+1. **Recheck upstream placement on upgrades.** Repeat the
+   [1.8.0 comparison](dynamo-global-router.md#sessionless-placement-comparison)
+   with explicit pool addresses. Track [image availability](https://github.com/ai-dynamo/dynamo/issues/20203)
+   and [readiness](https://github.com/ai-dynamo/dynamo/pull/20270).
+   Check retry semantics separately. The [failover change](https://github.com/ai-dynamo/dynamo/pull/18371)
+   on main can try another pool after a request has been sent but before its
+   response headers arrive. The prototype avoids replay in this case.
 2. **Prove equivalent behavior before switching.** Repeat the
    [cache-reuse check](dynamo-global-router.md#prove-forwarding-and-cache-reuse)
    with real Qwen: warm US, enter through EU, and verify US selection and positive
@@ -376,8 +384,8 @@ makes the per-request pool and worker decisions. Keep the integration opt-in und
    and the manual walkthrough. Reuse upstream load and latency policies as they
    become available.
 4. **Extend resilience coverage.** Test cache eviction, delayed publications,
-   multiple workers and runtime upgrades, followed by whole-cluster failures and
-   asymmetric WAN partitions. Preserve compatible model, tokenizer, hash and block
+   multiple workers, runtime upgrades, independent hosts and asymmetric WAN
+   partitions. Preserve compatible model, tokenizer, hash and block
    semantics. Verify request-routing fallback and DNS entry failover independently;
    record regions/workers, HTTP outcomes and recovery times, including
    [split-brain behavior](splitbrain.md).
@@ -410,5 +418,5 @@ but this profile has not been run on x86-64. These checks do not establish
 inference performance or a recovery-time SLO.
 
 An opt-in [cross-region KV routing prototype](dynamo-global-router.md) adds a
-nightly Relay consumer and HTTP entry router. Whole-region failure and production
-WAN behavior need separate validation.
+Dynamo 1.8.0 Pool Relay and a custom HTTP entry. The walkthrough includes a
+two-way link cut and a simulated site outage under load.
