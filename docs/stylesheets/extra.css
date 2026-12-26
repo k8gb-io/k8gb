@@ -1,12 +1,7 @@
 /* k8gb site theme.
 
-   One stylesheet for the docs and the blog. Every deployed docs version (v0.16.0 onwards,
-   built with Material for MkDocs 9.7 to 9.8) already links stylesheets/extra.css, and the
-   rules also cover Zensical's markup, so the same file can later be copied into each
-   version folder. That is why it only relies on markup they all share:
-     - md-* classes and the data-md-color-scheme / data-md-color-primary attributes;
-     - k8gb's own classes (.star-*, .md-header__star*, .disable-logo). The header and footer
-       partials' .k8-bar* and .k8-footer* rules live in overrides/partials/chrome-styles.html.
+   The current templates and this stylesheet are shared by all versions.
+   Header and footer layout rules live in overrides/partials/chrome-styles.html.
    Theme variables come first; component rules only where variables can't reach.
    Selectors pair [data-md-color-scheme] with [data-md-color-primary] so they outrank the
    palette stylesheet whatever primary colour a version was built with. */
