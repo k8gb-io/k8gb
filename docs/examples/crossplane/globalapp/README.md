@@ -22,15 +22,34 @@ This reference architecture showcases a Crossplane-based Global Control Plane wi
 
 ### Crossplane Function Health Monitoring Flow
 
-![Crossplane Function Health Monitoring](assets/crossplane-function-health-monitoring.png)
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 1000}} }%%
+flowchart TD
+    accTitle: How the composition turns Gslb health into a management policy
+    accDescr: The composition creates the Gslb failover-ingress as a provider-kubernetes Object with watch set to true, so Crossplane sees every change to its status. The KCL function in the gslb-monitoring step reads serviceHealth, healthyRecords and loadBalancer.exposedIps. If every serviceHealth entry is Healthy and the healthy records for the hostname equal this cluster's exposed IPs, it recommends the policy star; otherwise it recommends Observe. With spec.autoApplyRecommendedPolicy set to true, the recommendation becomes the managementPolicies of the Azure ResourceGroup and RedisCache; otherwise spec.managementPolicies is used as given, star by default.
+    classDef focal fill:#DC00321A,stroke:#DC0032
+    gslb["Gslb failover-ingress, composed as a provider-kubernetes<br/>Object with watch: true (dynamic watch on its status)"] --> fn["KCL function, step gslb-monitoring:<br/>reads serviceHealth, healthyRecords<br/>and loadBalancer.exposedIps"]
+    fn --> dec("every serviceHealth entry Healthy, and<br/>the healthy records for the hostname<br/>equal this cluster's exposedIps?")
+    dec -->|"yes: active and healthy"| all["recommendedPolicy: *"]
+    dec -->|no| obs["recommendedPolicy: Observe"]
+    all --> auto("spec.autoApplyRecommendedPolicy?")
+    obs --> auto
+    auto -->|true| set["the recommendation becomes the<br/>managementPolicies of the Azure<br/>ResourceGroup and RedisCache"]
+    auto -->|false| manual["spec.managementPolicies<br/>used as given (default *)"]
+    class set focal
+```
 
-This diagram illustrates how the Crossplane function dynamically monitors GSLB health status and adjusts management policies. The function observes the GSLB resource status and conditionally sets management policies - when active and healthy, it enables full management (`managementPolicies: ["*"]`), otherwise it switches to observe-only mode (`managementPolicies: ["Observe"]`).
+The function observes the Gslb status and recommends a management policy: `*` (full management) when the Gslb is healthy and this cluster is the active one, otherwise `Observe`. With `spec.autoApplyRecommendedPolicy: true` (see `examples/xr-auto.yaml`) the recommendation is applied to the Azure ResourceGroup and RedisCache; in manual mode `spec.managementPolicies` is used instead. The podinfo Helm release, the Ingress it creates and the Gslb Object carry no management policy.
 
 ### Active/Passive Cluster Management Policies  
 
-![Active Passive Cluster Policies](assets/active-passive-cluster-policies.png)
+| | Active cluster | Passive cluster |
+|---|---|---|
+| When | every `serviceHealth` entry is `Healthy` and `healthyRecords` for the hostname equal this cluster's `exposedIps` | anything else |
+| `recommendedPolicy` | `*` | `Observe` |
+| What Crossplane may do to the ResourceGroup and RedisCache | Observe, Create, Update, Delete (and LateInitialize) | Observe only |
 
-This diagram shows the management policy differences between Active and Passive clusters. The Active cluster (with green checkmark) has full management policies including Create, Delete, Observe, and Update capabilities. The Passive cluster (with red X) is restricted to Observe-only mode, ensuring it monitors health without making changes until it needs to become active during failover.
+The Active cluster has full management: `*` lets Crossplane observe, create, update and delete the managed resources. The Passive cluster is restricted to `Observe`, so it monitors health without making changes until it becomes active during failover.
 
 ## Conference Presentation
 
@@ -151,7 +170,7 @@ The KCL function implements the core failover monitoring logic:
 3. **Status Propagation**: Updates XR status to reflect regional control plane health (Healthy/UNHEALTHY)
 4. **Failover Enablement**: Provides health data for automated Active/Passive transitions
 
-The composition uses `managementPolicies: ["Observe"]` for read-only health monitoring without modifying the underlying GSLB resources, enabling safe observation across multiple regions.
+The `managementPolicies` value applies to the Azure ResourceGroup and RedisCache only. On a passive cluster it is `["Observe"]`, so Crossplane watches those resources without changing them, which keeps observation across several regions safe. The Gslb Object and the podinfo release carry no management policy.
 
 ## Important Notes
 

@@ -96,6 +96,9 @@ while [test-gslb2](https://github.com/k8gb-io/k8gb/tree/master/k3d/test-gslb2.ya
 Cluster [edgedns](https://github.com/k8gb-io/k8gb/tree/master/k3d/edge-dns.yaml) runs BIND and acts as EdgeDNS holding Delegated Zone for out test setup and answers
 on port `:1053`.
 
+![The local playground: three k3d clusters on the Docker network k3d-action-bridge-network. k3d-edgedns runs BIND for the zone example.com on localhost:1053 and holds the NS records for cloud.example.com pointing to gslb-ns-eu-cloud.example.com and gslb-ns-us-cloud.example.com, their glue A records with each cluster's node IPs, and the ExternalDNS TXT ownership records k8gb-eu-* and k8gb-us-*. In k3d-test-gslb1 (clusterGeoTag eu) and k3d-test-gslb2 (clusterGeoTag us) the k8gb controller writes DNSEndpoints, ExternalDNS sends RFC2136 updates with a TSIG key to BIND, and BIND delegates cloud.example.com to each cluster's CoreDNS, on localhost:5053 and localhost:5054. The two CoreDNS query each other's localtargets records. An NGINX ingress serves frontend-podinfo on localhost:80 and localhost:81.](images/local-playground.svg#gh-light-mode-only)
+![The local playground: three k3d clusters on the Docker network k3d-action-bridge-network. k3d-edgedns runs BIND for the zone example.com on localhost:1053 and holds the NS records for cloud.example.com pointing to gslb-ns-eu-cloud.example.com and gslb-ns-us-cloud.example.com, their glue A records with each cluster's node IPs, and the ExternalDNS TXT ownership records k8gb-eu-* and k8gb-us-*. In k3d-test-gslb1 (clusterGeoTag eu) and k3d-test-gslb2 (clusterGeoTag us) the k8gb controller writes DNSEndpoints, ExternalDNS sends RFC2136 updates with a TSIG key to BIND, and BIND delegates cloud.example.com to each cluster's CoreDNS, on localhost:5053 and localhost:5054. The two CoreDNS query each other's localtargets records. An NGINX ingress serves frontend-podinfo on localhost:80 and localhost:81.](images/local-playground-dark.svg#gh-dark-mode-only)
+
 ```sh
 dig @localhost -p 1053 roundrobin.cloud.example.com +short +tcp
 ```
@@ -247,6 +250,20 @@ Both clusters have [podinfo](https://github.com/stefanprodan/podinfo) installed 
 cluster has been tagged to serve a different region. In this demo we will hit podinfo by `wget -qO - failover.cloud.example.com` and depending
 on whether podinfo is running inside the cluster it returns only **eu** or **us**.
 See [Gslb manifest with failover strategy](https://github.com/k8gb-io/k8gb/tree/master/deploy/gslb/k8gb.io_v1beta1_gslb_cr_failover_ingress.yaml)
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 1000}} }%%
+flowchart TD
+    accTitle: The failover demo, step by step
+    accDescr: make init-failover applies the failover Gslb with primaryGeoTag eu in both clusters. make test-failover runs a busybox Pod in test-gslb1 that asks that cluster's k8gb CoreDNS for failover.cloud.example.com and fetches podinfo; eu answers. make stop-test-app scales podinfo in eu to 0, and after the next reconcile us answers; until then and for the 30 second TTL a 503 from the eu ingress is possible. make start-test-app brings eu podinfo back and eu answers again. make init-round-robin switches back to round robin.
+    classDef focal fill:#DC00321A,stroke:#DC0032
+    init["make init-failover: Gslb failover, primaryGeoTag eu,<br/>applied in both clusters"] --> eu1["make test-failover: a busybox Pod in test-gslb1 asks<br/>its k8gb CoreDNS, then fetches podinfo: eu answers"]
+    eu1 -->|"make stop-test-app:<br/>eu podinfo scaled to 0"| us["us answers (a 503 from the eu ingress is possible<br/>until the next reconcile and the 30s TTL pass)"]
+    us -->|"make start-test-app:<br/>eu podinfo back"| eu2["eu answers again"]
+    eu2 -.->|"optional"| rr["make init-round-robin"]
+    class us focal
+```
+
 
 Switch GSLB to failover mode:
 ```sh

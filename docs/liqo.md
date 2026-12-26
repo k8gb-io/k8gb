@@ -9,7 +9,8 @@ Liqo will globally schedule workloads and provide east-west connectivity, while 
 
 The figure below outlines the high-level scenario, with a client consuming an application from either cluster 1 (e.g., located in EU) or cluster 2 (e.g., located in the US), based on the endpoint returned by the DNS server.
 
-![Global Ingress Overview](images/gslb-liqo-integration.drawio.svg)
+![k8gb with Liqo: a global ingress over two clusters. A client asks the DNS server for liqo.cloud.example.com and gets either cluster's IPs, then sends HTTP to the NGINX ingress in cluster 1 (gslb-eu, EU, Liqo consumer) or cluster 2 (gslb-us, US, Liqo provider). Each cluster runs ExternalDNS, k8gb, NGINX and one podinfo replica behind NGINX. Liqo offloads the namespace podinfo from gslb-eu to gslb-us, so a dashed Liqo boundary spans both clusters around the two podinfo Pods.](images/liqo-global-ingress.svg#gh-light-mode-only)
+![k8gb with Liqo: a global ingress over two clusters. A client asks the DNS server for liqo.cloud.example.com and gets either cluster's IPs, then sends HTTP to the NGINX ingress in cluster 1 (gslb-eu, EU, Liqo consumer) or cluster 2 (gslb-us, US, Liqo provider). Each cluster runs ExternalDNS, k8gb, NGINX and one podinfo replica behind NGINX. Liqo offloads the namespace podinfo from gslb-eu to gslb-us, so a dashed Liqo boundary spans both clusters around the two podinfo Pods.](images/liqo-global-ingress-dark.svg#gh-dark-mode-only)
 
 ## Setup Environment
 

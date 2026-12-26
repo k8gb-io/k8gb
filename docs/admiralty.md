@@ -7,6 +7,9 @@ Admiralty will globally schedule. And k8gb will globally balance.
 
 This tutorial covers local end-to-end integration quick start of two projects.
 
+![Admiralty demo: Gslb propagation to two clusters. In the source cluster kind-cd the podinfo Deployment has 2 replicas and the multicluster.admiralty.io/elect annotation, and its Ingress is annotated k8gb.io/strategy. Admiralty schedules the Pods to the target clusters kind-eu and kind-us, and the Ingress follows with the same annotation, k8gb.io/strategy=roundRobin. k8gb in each target (clusterGeoTag eu with extGslbClustersGeoTags us, and the reverse) watches the Ingress and creates the Gslb podinfo with the roundRobin strategy. Demo only: there is no edge DNS.](images/admiralty-propagation.svg#gh-light-mode-only)
+![Admiralty demo: Gslb propagation to two clusters. In the source cluster kind-cd the podinfo Deployment has 2 replicas and the multicluster.admiralty.io/elect annotation, and its Ingress is annotated k8gb.io/strategy. Admiralty schedules the Pods to the target clusters kind-eu and kind-us, and the Ingress follows with the same annotation, k8gb.io/strategy=roundRobin. k8gb in each target (clusterGeoTag eu with extGslbClustersGeoTags us, and the reverse) watches the Ingress and creates the Gslb podinfo with the roundRobin strategy. Demo only: there is no edge DNS.](images/admiralty-propagation-dark.svg#gh-dark-mode-only)
+
 ## Deploy Admiralty
 
 Just follow https://admiralty.io/docs/quick_start
