@@ -57,13 +57,13 @@ LOG_FORMAT ?= simple
 LOG_LEVEL ?= debug
 CONTROLLER_GEN_VERSION ?= v0.23.0
 GOLIC_VERSION ?= v0.7.2
-GOLANGCI_VERSION ?= v2.15.0
+GOLANGCI_VERSION ?= v2.16.0
 GRAFANA_VERSION ?= 10.5.15
-GATEWAY_API_VERSION ?= v1.7.0
-ISTIO_VERSION ?= v1.32.1
+GATEWAY_API_VERSION ?= v1.7.1
+ISTIO_VERSION ?= v1.32.2
 NGINX_INGRESS_VERSION ?= 4.15.1
-PODINFO_VERSION ?= 6.17.0
-PROMETHEUS_VERSION ?= 31.0.2
+PODINFO_VERSION ?= 7.1.0
+PROMETHEUS_VERSION ?= 31.3.1
 POD_NAMESPACE ?= k8gb
 CLUSTER_GEO_TAG ?= eu
 EXT_GSLB_CLUSTERS_GEO_TAGS ?= us
@@ -895,21 +895,44 @@ define setup-dns-provider-secrets
 	[ -n "$(GCP_CREDENTIALS_FILE)" ] && kubectl -n k8gb create secret generic external-dns-gcp-sa --from-file=credentials.json=$(GCP_CREDENTIALS_FILE) || true
 endef
 
-# Documentation with Mkdocs
+# Documentation, built with Zensical (https://zensical.org) from mkdocs.yml
 
-.PHONY: docs-list docs-deploy docs-deploy-master docs-deploy-last-3 docs-sync-blog
+DOCS_BUILD := python3 hack/docs_build.py
+# hack/docs_build.py rewrites the links in the files behind the docs/ symlinks
+# before a build and puts the files back afterwards.
+
+.PHONY: docs-linkcheck docs-test docs-build-strict docs-serve docs-list docs-deploy docs-deploy-master docs-deploy-last-3
+.PHONY: docs-build-version docs-rebuild-versions
 
 docs-linkcheck: ## Check documentation links with lychee (requires lychee: https://lychee.cli.rs)
 	lychee --config lychee.toml --root-dir . --exclude-path 'docs/index.md' --exclude-path 'docs/CONTRIBUTING.md' --exclude-path 'docs/crossplane_globalapp.md' README.md CONTRIBUTING.md ADOPTERS.md GOVERNANCE.md DEPENDENCY.md 'docs/**/*.md' 'adr/**/*.md'
 
-docs-build-strict: ## Build the mkdocs site with --strict (fails on nav/link warnings)
-	python3 -m mkdocs build --strict
+docs-test: ## Run the unit tests for the docs build helpers in hack/
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s hack -p 'test_docs_*.py'
+
+docs-build-strict: ## Build the docs site with --strict and check the generated files
+	@set -eu; \
+	$(DOCS_BUILD) prepare; \
+	trap '$(DOCS_BUILD) restore' EXIT INT TERM; \
+	zensical build --strict --clean; \
+	$(DOCS_BUILD) fix-llmstxt site; \
+	$(DOCS_BUILD) check site
+
+docs-serve: ## Preview the docs site at http://localhost:8000 with live reload
+	@set -eu; \
+	$(DOCS_BUILD) prepare; \
+	trap '$(DOCS_BUILD) restore' EXIT INT TERM; \
+	zensical serve
 
 docs-list: ## List deployed versions
 	mike list
 
-docs-sync-blog: ## Sync blog posts to all deployed documentation versions (requires GHPAGES_DIR)
-	@hack/docs-sync-blog.sh "$(GHPAGES_DIR)"
+docs-build-version: ## Preview one release with the current site design (requires VERSION)
+	python3 hack/docs_versions.py --version "$(VERSION)"
+
+docs-rebuild-versions: ## Rebuild all releases listed in the gh-pages worktree
+	@test -n "$(GHPAGES_DIR)" || { echo "GHPAGES_DIR is required"; exit 1; }
+	python3 hack/docs_versions.py --gh-pages "$(GHPAGES_DIR)"
 
 docs-deploy: ## Deploy docs with mike for VERSION (requires VERSION)
 	@if [ -z "$(VERSION)" ]; then \
@@ -924,14 +947,19 @@ docs-deploy: ## Deploy docs with mike for VERSION (requires VERSION)
 	fi; \
 	git fetch --force --tags; \
 	ORIGINAL_REF=$$(git symbolic-ref --short -q HEAD || git rev-parse HEAD); \
-	cleanup() { git checkout --quiet -- mkdocs.yml 2>/dev/null || true; git checkout --quiet "$$ORIGINAL_REF"; }; \
+	cleanup() { $(DOCS_BUILD) restore || true; git checkout --quiet -- mkdocs.yml 2>/dev/null || true; git checkout --quiet "$$ORIGINAL_REF"; }; \
 	trap cleanup EXIT INT TERM; \
 	echo "Deploying documentation for $$VERSION"; \
 	if ! git show "$$VERSION:mkdocs.yml" >/dev/null 2>&1; then \
 		echo "ERROR: $$VERSION does not contain mkdocs.yml"; \
 		exit 1; \
 	fi; \
+	if ! git cat-file -e "$$VERSION:hack/docs_build.py" 2>/dev/null; then \
+		echo "ERROR: $$VERSION was released with Material for MkDocs; use docs-build-version to preview it"; \
+		exit 1; \
+	fi; \
 	git checkout --quiet "$$VERSION"; \
+	$(DOCS_BUILD) prepare; \
 	echo "Ensuring mike version provider in mkdocs.yml for $$VERSION"; \
 	yq eval -i '.extra.version.provider = "mike"' mkdocs.yml; \
 	mike deploy --push "$$VERSION"; \
@@ -945,6 +973,7 @@ docs-deploy: ## Deploy docs with mike for VERSION (requires VERSION)
 		mike deploy --push --update-aliases "$$VERSION" latest; \
 		mike set-default --push latest; \
 	fi; \
+	$(DOCS_BUILD) restore; \
 	git checkout --quiet -- mkdocs.yml; \
 	mike list
 
@@ -955,11 +984,12 @@ docs-deploy-master: ## Deploy docs for master branch
 		exit 1; \
 	fi; \
 	echo "Deploying documentation for master branch"; \
+	$(DOCS_BUILD) prepare; \
+	trap '$(DOCS_BUILD) restore || true; git checkout --quiet -- mkdocs.yml' EXIT INT TERM; \
 	yq eval -i '.extra.version.provider = "mike"' mkdocs.yml; \
-	mike deploy --push master; \
-	git checkout --quiet -- mkdocs.yml
+	mike deploy --push master
 
-docs-deploy-last-3: ## Deploy docs for latest 3 release tags
+docs-deploy-last-3: ## Deploy docs for the latest 3 release tags that aren't deployed yet
 	@set -eu; \
 	if ! command -v yq >/dev/null 2>&1; then \
 		echo "ERROR: yq is required (https://github.com/mikefarah/yq)"; \
@@ -980,15 +1010,25 @@ docs-deploy-last-3: ## Deploy docs for latest 3 release tags
 		echo "ERROR: no deployable documentation versions found in latest 3 tags"; \
 		exit 1; \
 	fi; \
+	DEPLOYED_VERSIONS=$$(mike list --json | python3 -c 'import json, sys; print("\n".join(v["version"] for v in json.load(sys.stdin)))'); \
 	ORIGINAL_REF=$$(git symbolic-ref --short -q HEAD || git rev-parse HEAD); \
-	cleanup() { git checkout --quiet -- mkdocs.yml 2>/dev/null || true; git checkout --quiet "$$ORIGINAL_REF"; }; \
+	cleanup() { $(DOCS_BUILD) restore || true; git checkout --quiet -- mkdocs.yml 2>/dev/null || true; git checkout --quiet "$$ORIGINAL_REF"; }; \
 	trap cleanup EXIT INT TERM; \
-	echo "Deploying latest 3 documentation versions:"; \
+	echo "Latest 3 documentation versions:"; \
 	printf '%s\n' $$DEPLOYABLE_VERSIONS; \
 	LATEST_VERSION=$$(printf '%s\n' $$DEPLOYABLE_VERSIONS | sort -V | tail -n 1); \
 	for version in $$DEPLOYABLE_VERSIONS; do \
+		if printf '%s\n' "$$DEPLOYED_VERSIONS" | grep -qxF "$$version"; then \
+			echo "Skipping $$version: already registered with Mike"; \
+			continue; \
+		fi; \
+		if ! git cat-file -e "$$version:hack/docs_build.py" 2>/dev/null; then \
+			echo "WARN: skipping $$version: it was released with Material for MkDocs and isn't deployed"; \
+			continue; \
+		fi; \
 		echo "Deploying $$version"; \
 		git checkout --quiet "$$version"; \
+		$(DOCS_BUILD) prepare; \
 		echo "Ensuring mike version provider in mkdocs.yml for $$version"; \
 		yq eval -i '.extra.version.provider = "mike"' mkdocs.yml; \
 		if [ "$$version" = "$$LATEST_VERSION" ]; then \
@@ -996,7 +1036,12 @@ docs-deploy-last-3: ## Deploy docs for latest 3 release tags
 		else \
 			mike deploy --push "$$version"; \
 		fi; \
+		$(DOCS_BUILD) restore; \
 		git checkout --quiet -- mkdocs.yml; \
 	done; \
+	if mike list --json | python3 -c 'import json, sys; aliases = {v["version"]: v["aliases"] for v in json.load(sys.stdin)}; latest = sys.argv[1]; sys.exit(0 if latest in aliases and "latest" not in aliases[latest] else 1)' "$$LATEST_VERSION"; then \
+		echo "Moving the latest alias to $$LATEST_VERSION, which its release deploy didn't do"; \
+		mike alias --push --update-aliases "$$LATEST_VERSION" latest; \
+	fi; \
 	mike set-default --push latest; \
 	mike list

@@ -142,6 +142,36 @@ func TestGetGslbExposedIPs(t *testing.T) {
 			expectError:          false,
 		},
 		{
+			name:        "LoadBalancer service with mixed IPv4 and IPv6 annotation stays family-neutral",
+			serviceFile: "./testdata/lb_service_multiple_ips.yaml",
+			gslbAnnotations: map[string]string{
+				"k8gb.io/exposed-ip-addresses": "10.0.0.1, 2001:db8::1",
+			},
+			parentZoneDNSServers: utils.DNSList{},
+			expectedIPs:          []string{"10.0.0.1", "2001:db8::1"},
+			expectError:          false,
+		},
+		{
+			name:        "LoadBalancer service with IPv4-mapped IPv6 annotation normalizes to IPv4",
+			serviceFile: "./testdata/lb_service_multiple_ips.yaml",
+			gslbAnnotations: map[string]string{
+				"k8gb.io/exposed-ip-addresses": "::ffff:10.0.0.1",
+			},
+			parentZoneDNSServers: utils.DNSList{},
+			expectedIPs:          []string{"10.0.0.1"},
+			expectError:          false,
+		},
+		{
+			name:        "LoadBalancer service with IPv6-only annotation stays family-neutral",
+			serviceFile: "./testdata/lb_service_multiple_ips.yaml",
+			gslbAnnotations: map[string]string{
+				"k8gb.io/exposed-ip-addresses": "2001:db8::1",
+			},
+			parentZoneDNSServers: utils.DNSList{},
+			expectedIPs:          []string{"2001:db8::1"},
+			expectError:          false,
+		},
+		{
 			name:        "LoadBalancer service with invalid IP annotation",
 			serviceFile: "./testdata/lb_service_multiple_ips.yaml",
 			gslbAnnotations: map[string]string{
