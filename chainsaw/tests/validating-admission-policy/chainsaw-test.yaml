@@ -1,0 +1,98 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: validating-admission-policy
+spec:
+  concurrent: false
+  namespace: validating-admission-policy
+  steps:
+  - name: namespace
+    cluster: eu
+    use:
+      template: ../../step-templates/namespace.yaml
+
+  - name: install admission policies
+    description: render scoped ValidatingAdmissionPolicies from the Helm chart for this test only
+    cluster: eu
+    try:
+    - script:
+        timeout: 120s
+        content: |
+          set -eu
+          chart_dir="../../../chart/k8gb"
+          if [ ! -d "$chart_dir" ]; then
+            chart_dir="$(git rev-parse --show-toplevel)/chart/k8gb"
+          fi
+          if [ ! -d "$chart_dir/charts" ] || [ -z "$(ls -A "$chart_dir/charts" 2>/dev/null)" ]; then
+            helm dependency build "$chart_dir" >/dev/null
+          fi
+          helm template k8gb "$chart_dir" \
+            --skip-schema-validation \
+            --set k8gb.validatingAdmissionPolicy.enabled=true \
+            --show-only templates/validatingadmissionpolicy.yaml \
+            | NAMESPACE="$NAMESPACE" yq eval '
+                .metadata.name += "-chainsaw" |
+                (select(.kind == "ValidatingAdmissionPolicyBinding") | .spec) |= (
+                  .policyName += "-chainsaw" |
+                  .matchResources.namespaceSelector.matchLabels."kubernetes.io/metadata.name" = strenv(NAMESPACE)
+                )
+              ' - \
+            | kubectl apply -f -
+    # Step `cleanup` runs at test termination, after all matrix steps have completed.
+    cleanup:
+    - script:
+        content: |
+          kubectl delete validatingadmissionpolicy \
+            k8gb-exposed-ip-annotation-chainsaw k8gb-exposed-hostnames-annotation-chainsaw \
+            --ignore-not-found
+          kubectl delete validatingadmissionpolicybinding \
+            k8gb-exposed-ip-annotation-chainsaw k8gb-exposed-hostnames-annotation-chainsaw \
+            --ignore-not-found
+
+  - name: exposed-ip canonical api
+    cluster: eu
+    template: true
+    use:
+      template: ./templates/exposed-ips-cases.yaml
+      with:
+        bindings:
+        - name: api_version
+          value: k8gb.io/v1beta1
+        - name: prefix
+          value: canonical
+
+  - name: exposed-ip legacy api
+    cluster: eu
+    template: true
+    use:
+      template: ./templates/exposed-ips-cases.yaml
+      with:
+        bindings:
+        - name: api_version
+          value: k8gb.absa.oss/v1beta1
+        - name: prefix
+          value: legacy
+
+  - name: exposed-hostnames canonical api
+    cluster: eu
+    template: true
+    use:
+      template: ./templates/exposed-hostnames-cases.yaml
+      with:
+        bindings:
+        - name: api_version
+          value: k8gb.io/v1beta1
+        - name: prefix
+          value: canonical
+
+  - name: exposed-hostnames legacy api
+    cluster: eu
+    template: true
+    use:
+      template: ./templates/exposed-hostnames-cases.yaml
+      with:
+        bindings:
+        - name: api_version
+          value: k8gb.absa.oss/v1beta1
+        - name: prefix
+          value: legacy
