@@ -2,7 +2,7 @@
 
 ## Overview
 
-k8gb operates as a **decentralized, peer-to-peer** global load balancer. There is no central control plane — each k8gb instance runs independently in its own cluster and discovers the state of other clusters via **DNS queries** to the edge (parent) DNS server. This architecture eliminates single points of failure but introduces the possibility of **split-brain scenarios** when network connectivity between clusters, or to the shared edge DNS, is disrupted.
+k8gb operates as a **decentralized, peer-to-peer** global load balancer. There is no central control plane — each k8gb instance runs independently in its own cluster, finds the other clusters through the edge (parent) DNS server, and reads their state with **DNS queries** to their CoreDNS. This architecture eliminates single points of failure but introduces the possibility of **split-brain scenarios** when network connectivity between clusters, or to the shared edge DNS, is disrupted.
 
 This document describes the mechanisms k8gb uses to handle network partitions and the resulting system behavior for each load-balancing strategy.
 
@@ -13,11 +13,12 @@ This document describes the mechanisms k8gb uses to handle network partitions an
 
 Before understanding split-brain behavior, it's important to understand the normal communication path between k8gb instances:
 
-![Clusters discover each other](images/splitbrain.png)
+![Clusters EU and US each run k8gb with CoreDNS. Each publishes NS and glue records for the zone to the edge DNS and reads the other cluster's name server address from it every 300 seconds. Every 30 seconds each asks the other cluster's CoreDNS for its localtargets record, the healthy local targets taken from Pod readiness.](images/splitbrain-discovery.svg#gh-light-mode-only)
+![Clusters EU and US each run k8gb with CoreDNS. Each publishes NS and glue records for the zone to the edge DNS and reads the other cluster's name server address from it every 300 seconds. Every 30 seconds each asks the other cluster's CoreDNS for its localtargets record, the healthy local targets taken from Pod readiness.](images/splitbrain-discovery-dark.svg#gh-dark-mode-only)
 
-1. Each k8gb instance publishes its local healthy IPs as `localtargets-<host>` A records on its local CoreDNS.
-2. Each instance publishes NS delegation records and glue A records to the edge DNS via ExternalDNS (or Infoblox).
-3. During reconciliation (every `reconcileRequeueSeconds`, default 30s), each instance queries the **edge DNS** to discover NS records for other clusters, resolves glue A records, and then queries each remote cluster's CoreDNS for that cluster's `localtargets-<host>` records.
+1. Each k8gb instance publishes its local healthy IPs as `localtargets.<host>` A records on its local CoreDNS. (Older releases used `localtargets-<host>`; k8gb still reads that name as a fallback.)
+2. Each instance publishes to the edge DNS, via ExternalDNS (or Infoblox), an NS record for the load-balanced zone that lists every active cluster's name server, and a glue A record for its own name server.
+3. Each instance knows the other clusters' name server names from its configured geotags (with [dynamic geotags](dynamic_geotags.md), it reads them from the zone's NS record on the edge DNS). On every `ZoneDelegation` reconcile (`zoneDelegationReconcileRequeueSeconds`, default 300s), it resolves their glue A records through the **edge DNS**. On every `Gslb` reconcile (`reconcileRequeueSeconds`, default 30s), it queries each remote cluster's CoreDNS for that cluster's `localtargets.<host>` records.
 4. The combined set of healthy local + discovered remote IPs forms the **final DNS response** served to clients.
 
 **Key insight**: Cluster-to-cluster communication is **indirect** through DNS. Clusters never talk to each other's Kubernetes APIs. The only shared state is the DNS zone on the edge DNS server.

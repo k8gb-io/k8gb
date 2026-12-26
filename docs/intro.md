@@ -21,6 +21,22 @@ This is in contrast to most existing OSS GSLB solutions which focus on tradition
 
 For canonical `k8gb.io/v1beta1` resources, when a host is backed by multiple Kubernetes Services, `spec.serviceHealthPolicy` controls how those Services are evaluated. `Any` is the default and marks the host healthy when at least one referenced Service exists and has ready endpoints. `All` requires every referenced Service to exist and have ready endpoints, which is useful for applications that expose multiple required Services through one Ingress.
 
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 1000}} }%%
+flowchart TD
+    accTitle: How serviceHealthPolicy decides whether a host is healthy
+    accDescr: For a host backed by several Services, Any marks the host healthy when at least one Service exists and has ready endpoints, and All only when every Service does. A healthy host publishes this cluster's Ingress IPs. Otherwise they are left out of the answers.
+    classDef focal fill:#DC00321A,stroke:#DC0032
+    host["host backed by<br/>several Services"] --> policy("serviceHealthPolicy")
+    policy -->|"Any (default)"| any("at least one Service<br/>has ready endpoints?")
+    policy -->|All| all("every Service has<br/>ready endpoints?")
+    any -->|no| out1["Unhealthy or<br/>NotFound:<br/>IPs left out"]
+    any -->|yes| healthy["Healthy: this cluster's<br/>Ingress IPs published"]
+    all -->|yes| healthy
+    all -->|no| out2["Unhealthy or<br/>NotFound:<br/>IPs left out"]
+    class healthy focal
+```
+
 Upgrade note: omitted `spec.serviceHealthPolicy` values are treated as `Any`. For existing multi-Service hosts, this can change mixed-health behavior from the historical order-dependent status calculation, where the last processed Service could make the host unhealthy. Hosts that should publish local targets only when all backing Services are ready should set `spec.serviceHealthPolicy: All`. Legacy `k8gb.absa.oss/v1beta1` objects do not expose this field and use the default `Any` behavior in runtime; migrate those objects to canonical `k8gb.io/v1beta1` before setting `All`.
 
 ## Goals
@@ -42,7 +58,8 @@ The following outlines some common use cases and what this solution should solve
 
 At it's simplest, an HTTP request should be handled by a healthy service. This service might reside in multiple Kubernetes clusters, all of which might be in geographically disparate locations, including a/any cloud provider/s.
 
-![Basic Single Cluster Use Case](images/gslb-basic.svg)
+![Cluster X has a Gslb for app.cloud.example.com and cluster Y does not. The client's resolver follows the edge DNS referral to the CoreDNS in cluster X, k8gb answers with cluster X's Ingress addresses, and the client connects over HTTPS straight to cluster X's Ingress. Cluster Y is never in the answer.](images/intro-single-cluster.svg#gh-light-mode-only)
+![Cluster X has a Gslb for app.cloud.example.com and cluster Y does not. The client's resolver follows the edge DNS referral to the CoreDNS in cluster X, k8gb answers with cluster X's Ingress addresses, and the client connects over HTTPS straight to cluster X's Ingress. Cluster Y is never in the answer.](images/intro-single-cluster-dark.svg#gh-dark-mode-only)
 
 #### 1.1 Application team
 
@@ -72,27 +89,45 @@ Legacy `k8gb.absa.oss/v1beta1` resources are still accepted. Migration to `k8gb.
 On creating this `Gslb` resource, the k8gb controller watching the cluster where this resource is created, will:
 
 1. Lookup an `Ingress` resource that allow requests with the GSLB host (`app.cloud.example.com`). The ingress is handled by the cluster's Ingress controller
-2. Configure a health check strategy on the underlying `app` Pods. The Pods here are the Pods matched by the Service configured by `service.name`
+2. Find the Services that the Ingress routes to, and the `app` Pods those Services select
 3. Based on the health (see [Service health](#service-health)) of those Pods, if at least one of the Pods is healthy, add DNS records with the external addresses of the cluster's nodes running the Ingress controllers
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 1000}} }%%
+flowchart TD
+    accTitle: What k8gb does when a Gslb is created in one cluster
+    accDescr: The k8gb controller follows the Gslb's resourceRef to the Ingress for app.cloud.example.com and checks whether the Services behind it have ready endpoints. Only then does it publish the cluster's Ingress IPs, which CoreDNS serves.
+    classDef focal fill:#DC00321A,stroke:#DC0032
+    gslb["Gslb app<br/>strategy: roundRobin"] -->|resourceRef| ing["Ingress<br/>host app.cloud.example.com"]
+    ing -->|backends| svc["Service app<br/>and its Pods"]
+    svc --> ready("ready endpoints?<br/>(serviceHealthPolicy)")
+    ready -->|yes| pub["DNSEndpoint with this<br/>cluster's Ingress IPs"]
+    ready -->|no| none["this cluster's IPs<br/>are left out"]
+    pub --> dns["CoreDNS serves them for<br/>app.cloud.example.com"]
+    class pub focal
+```
 
 #### 1.2 Client
 
 In the use case above, the following would describe a client request:
 
 1. Client makes a request to <https://app.cloud.example.com>
-2. In resolving the IP for `app.cloud.example.com`, the Recursive Resolver forwards the requests to one of the instances of k8gb
-3. One of the cluster Ingress node IPs is returned to the client. E.g. `10.0.100.20`
-4. The client, using the resolved IP of `10.0.100.20` now makes a connection and proceeds with the request. The request will be handled by one of the cluster's Ingress controllers and via the created GSLB Ingress resource, the request is proxied through to one of the available Pods as per the usual Kubernetes Ingress mechanics
+2. In resolving the IP for `app.cloud.example.com`, the Recursive Resolver follows the edge DNS delegation to the k8gb CoreDNS in the cluster
+3. The cluster's Ingress IPs are returned to the client, e.g. `10.0.100.20` and `10.0.100.21`
+4. The client, using the first resolved IP, `10.0.100.20`, now makes a connection and proceeds with the request. The request will be handled by one of the cluster's Ingress controllers and, through the `app` Ingress, the request is proxied through to one of the available Pods as per the usual Kubernetes Ingress mechanics
 
 #### 1.3 Outcome
 
 In this use case, only _Kubernetes cluster X_ would be eligible to handle ingress traffic for `https://app.cloud.example.com` as there was no `Gslb` resource created in _Kubernetes cluster Y_.
 
+If cluster **Y** is also delegated the zone (it has a `ZoneDelegation` for `cloud.example.com`), a query that reaches cluster **Y** gets NXDOMAIN or an empty answer. See [Partial deployment](partial-deployment.md).
+
 ### 2. Basic Multi cluster
 
 In this use case, we create a second `Gslb` resource in _Kubernetes cluster Y_ making both cluster **X** and **Y** eligible to handle ingress traffic. However, this use case should apply to any amount of clusters as well.
 
-![Basic Dual Cluster Use Case](images/gslb-basic-multi-cluster.svg)
+![Two clusters, X and Y, each running k8gb with CoreDNS. The client's resolver follows the edge DNS referral to the CoreDNS in either cluster, k8gb answers with the Ingress addresses of healthy clusters, and the client connects over HTTPS straight to that cluster's Ingress.](images/intro-multi-cluster.svg#gh-light-mode-only)
+![Two clusters, X and Y, each running k8gb with CoreDNS. The client's resolver follows the edge DNS referral to the CoreDNS in either cluster, k8gb answers with the Ingress addresses of healthy clusters, and the client connects over HTTPS straight to that cluster's Ingress.](images/intro-multi-cluster-dark.svg#gh-dark-mode-only)
 
 #### 2.1 Application team
 
@@ -106,9 +141,9 @@ Once again, the client request is handled much the same as the first use case, e
 
 1. Same as basic use case
 2. Same as basic use case
-3. One of the cluster Ingress node IPs from cluster **X** is returned to the client. E.g. `10.0.100.20`
-4. The client, using the resolved IP of `10.0.100.20` now makes a connection and proceeds with the request
-5. On the next request, one of the cluster Ingress node IPs from cluster **Y** is returned to the client. E.g. `10.0.200.40`
+3. The Ingress IPs of both clusters are returned to the client, e.g. `10.0.100.20`, `10.0.100.21` and `10.0.200.40`. Their order is shuffled in each answer
+4. The client, using the first resolved IP, `10.0.100.20`, now makes a connection and proceeds with the request
+5. A later answer can list an Ingress IP from cluster **Y** first, e.g. `10.0.200.40`
 6. The client, using the resolved IP of `10.0.200.40` now makes a connection and proceeds with the request
 
 #### 2.3 Outcome
@@ -121,7 +156,10 @@ This use case demonstrates that clusters with healthy Pods should have their Ing
 
 This use case demonstrates what should happen if the Pods in a cluster (in this use case, cluster **Y**) are not available or unhealthy.
 
-![Unhealthy Service Use Case](images/gslb-unhealthy-multi-cluster.svg)
+![Same two clusters as use case 2, but cluster Y has no ready Pods. The CoreDNS in either cluster answers with cluster X's Ingress addresses only, and the client connects over HTTPS to cluster X.](images/intro-unhealthy-cluster.svg#gh-light-mode-only)
+![Same two clusters as use case 2, but cluster Y has no ready Pods. The CoreDNS in either cluster answers with cluster X's Ingress addresses only, and the client connects over HTTPS to cluster X.](images/intro-unhealthy-cluster-dark.svg#gh-dark-mode-only)
+
+Cluster **Y** stops publishing its own Ingress IP while its Pods are not ready. When they are ready again, cluster **Y**'s IP comes back in the answers on the next reconcile (every 30 seconds by default).
 
 #### 3.1 Application team
 
@@ -131,9 +169,9 @@ Same as the [multi cluster use case](#2-basic-multi-cluster).
 
 1. Same as basic use case
 2. Same as basic use case
-3. Based on criteria, cluster Ingress node IPs from cluster **X** are returned (`10.0.100.20`), given that there are no healthy Pods in cluster **Y** and therefore those cluster Ingress node IPs for cluster **Y** have been **removed**
+3. The Ingress IPs of cluster **X** are returned (`10.0.100.20` and `10.0.100.21`), given that there are no healthy Pods in cluster **Y** and therefore the Ingress IPs for cluster **Y** have been **removed**
 4. The client, using the resolved IP of `10.0.100.20` now makes a connection and proceeds with the request
-5. On the next request, another one of the cluster Ingress node's IPs from cluster **X** is returned to the client. E.g. `10.0.100.21`
+5. A later answer can list the other Ingress IP from cluster **X** first, e.g. `10.0.100.21`
 6. The client, using the resolved IP of `10.0.100.21` now makes a connection and proceeds with the request
 
 #### 3.3 Outcome
