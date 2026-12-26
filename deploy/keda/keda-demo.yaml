@@ -1,0 +1,171 @@
+# KEDA reference architecture demo for k8gb.
+# Rendered per cluster by hack/keda-demo.sh, which replaces the __PLACEHOLDERS__.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: keda-demo
+---
+# Work queue that drives scaling. In production this is your real event source
+# (a message queue, a stream, a request-rate metric, ...).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: keda-demo
+  labels:
+    app.kubernetes.io/name: redis
+    app.kubernetes.io/part-of: k8gb-keda-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: redis
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: redis
+        app.kubernetes.io/part-of: k8gb-keda-demo
+    spec:
+      containers:
+      - name: redis
+        image: __REDIS_IMAGE__
+        ports:
+        - name: redis
+          containerPort: 6379
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: keda-demo
+  labels:
+    app.kubernetes.io/name: redis
+    app.kubernetes.io/part-of: k8gb-keda-demo
+spec:
+  selector:
+    app.kubernetes.io/name: redis
+  ports:
+  - name: redis
+    port: 6379
+    targetPort: redis
+---
+# The globally balanced workload. KEDA owns its replica count, so the
+# Deployment does not set spec.replicas.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keda-demo
+  namespace: keda-demo
+  labels:
+    app.kubernetes.io/name: keda-demo
+    app.kubernetes.io/part-of: k8gb-keda-demo
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: keda-demo
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: keda-demo
+        app.kubernetes.io/part-of: k8gb-keda-demo
+    spec:
+      containers:
+      - name: podinfo
+        image: __PODINFO_IMAGE__
+        command:
+        - ./podinfo
+        - --port=9898
+        - --level=info
+        env:
+        - name: PODINFO_UI_MESSAGE
+          value: __REGION__
+        ports:
+        - name: http
+          containerPort: 9898
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 2
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: keda-demo
+  namespace: keda-demo
+  labels:
+    app.kubernetes.io/name: keda-demo
+    app.kubernetes.io/part-of: k8gb-keda-demo
+spec:
+  selector:
+    app.kubernetes.io/name: keda-demo
+  ports:
+  - name: http
+    port: 9898
+    targetPort: http
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: keda-demo
+  namespace: keda-demo
+  labels:
+    app.kubernetes.io/name: keda-demo
+    app.kubernetes.io/part-of: k8gb-keda-demo
+spec:
+  scaleTargetRef:
+    name: keda-demo
+  # 0 lets KEDA scale the region to zero when its queue is empty.
+  # Set 1 or more in any region that must stay in global DNS rotation.
+  minReplicaCount: __MIN_REPLICAS__
+  maxReplicaCount: 3
+  pollingInterval: 5
+  cooldownPeriod: __COOLDOWN_PERIOD__
+  triggers:
+  - type: redis
+    metadata:
+      address: redis.keda-demo.svc.cluster.local:6379
+      listName: jobs
+      listLength: "5"
+---
+apiVersion: k8gb.io/v1beta1
+kind: Gslb
+metadata:
+  name: keda-demo
+  namespace: keda-demo
+  labels:
+    app.kubernetes.io/name: keda-demo
+    app.kubernetes.io/part-of: k8gb-keda-demo
+spec:
+  ingress:
+    ingressClassName: nginx
+    rules:
+    - host: keda-demo.__GSLB_DOMAIN__
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: keda-demo
+              port:
+                name: http
+  strategy:
+    type: failover
+    primaryGeoTag: __PRIMARY_GEO_TAG__
