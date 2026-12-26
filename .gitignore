@@ -65,6 +65,8 @@ mkdocs-env/
 site/
 docs/__pycache__/
 hack/__pycache__/
+# hack/docs_build.py scratch files
+.docs-build-backup*/
 
 # Trivy security scan results
 trivy-*.sarif

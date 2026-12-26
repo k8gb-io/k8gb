@@ -86,6 +86,36 @@ func TestParseIPAddresses(t *testing.T) {
 			[]string{"10.0.0.1"},
 			false,
 		},
+		{
+			"single IPv6 address is accepted as family-neutral",
+			"2001:db8::1",
+			[]string{"2001:db8::1"},
+			false,
+		},
+		{
+			"multiple IP addresses containing IPv6 preserve all valid addresses",
+			"10.0.0.1, 2001:db8::1",
+			[]string{"10.0.0.1", "2001:db8::1"},
+			false,
+		},
+		{
+			"IPv4-mapped IPv6 address is normalized to IPv4",
+			"::ffff:10.0.0.1",
+			[]string{"10.0.0.1"},
+			false,
+		},
+		{
+			"leading zero octet is rejected",
+			"010.0.0.1",
+			[]string{},
+			true,
+		},
+		{
+			"empty string is rejected",
+			"",
+			[]string{},
+			true,
+		},
 	}
 
 	// Run each test case

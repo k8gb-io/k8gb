@@ -163,15 +163,14 @@ func (r *GslbReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.
 
 	gslb.Status.Servers = filteredServers
 
-	loadBalancerExposedIPs, err := refresolver.ResolveGslbExposedIPs(
-		refResolver, gslb.Annotations, r.Config.ClusterExposedIPs, r.Config.ParentZoneDNSServers)
+	lbIpv4Addresses, err := refresolver.ResolveGslbExposedIPv4s(
+		r.Logger, refResolver, gslb.Annotations, r.Config.ClusterExposedIPs, r.Config.ParentZoneDNSServers)
 	if err != nil {
 		m.IncrementError(gslb)
 		errorMsg := fmt.Sprintf("getting load balancer exposed IPs (%s)", err)
 		r.Recorder.Event(gslb, corev1.EventTypeWarning, "ExposedIPResolutionError", errorMsg)
 		return result.RequeueError(errors.New(errorMsg))
 	}
-	lbIpv4Addresses, _ := utils.SplitIPsByVersion(r.Logger, loadBalancerExposedIPs)
 	gslb.Status.LoadBalancer.ExposedIPs = lbIpv4Addresses
 
 	r.Logger.Debug().
