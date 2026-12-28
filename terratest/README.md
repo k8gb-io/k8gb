@@ -127,4 +127,50 @@ func TestCommonFramework(t *testing.T) {
 ### Troubleshoot
 In my experience, most of the bugs come from not upgrading the local clusters. Consider running `make reset upgrade-candidate` 
 before you start writing a test. The framework is still under development and there may be some 
-functionality that needs to be extended. Feel free to contribute and create pull requests / issues. 
+functionality that needs to be extended. Feel free to contribute and create pull requests / issues.
+
+## Debugging CI Failures (`crust-gather`)
+
+When a Terratest job fails in GitHub Actions, [`.github/actions/print-terratest-debug`](../.github/actions/print-terratest-debug/action.yaml) invokes [`hack/collect-crust-gather.sh`](../hack/collect-crust-gather.sh) to capture an offline Kubernetes snapshot of every running k3d cluster (`k3d-test-gslb*`, `k3d-edgedns`) using [`crust-gather`](https://github.com/crust-gather/crust-gather).
+
+- **What maintainers get**: Full cluster state (CRDs such as `Gslb`/`DNSEndpoint`, deployments, pods, events, and pod logs, with `Secret` resources excluded) from the failed CI run, avoiding the need to reproduce failures locally.
+- **Passing runs unaffected**: The collection step is guarded by `if: always() && inputs.job-status == 'failure'`, so passing runs skip downloading and running `crust-gather` completely. `continue-on-error: true` ensures collection issues never mask test results.
+
+### Artifact layout & local inspection
+
+Failed runs upload `crust-gather/<context>/` inside the existing `terratest-logs-*` workflow artifact:
+
+```text
+tmp/terratest/
+├── all.log
+├── summary.log
+├── Test*.log
+└── crust-gather/
+    ├── k3d-test-gslb1/
+    │   ├── cluster/
+    │   └── namespaces/
+    │       ├── k8gb/
+    │       └── kube-system/
+    └── k3d-test-gslb2/
+```
+
+Download and extract the `terratest-logs-*` artifact, then serve a cluster snapshot locally and query it with `kubectl`:
+
+```bash
+kubectl crust-gather serve --archive tmp/terratest/crust-gather/k3d-test-gslb1
+# In another terminal:
+kubectl get gslbs,dnsendpoints,pods -A
+kubectl logs -n k8gb -l app.kubernetes.io/name=k8gb
+```
+
+### Expected pipeline logs on failure
+
+```text
+Collecting cluster state with crust-gather
+SHA-256 verification successful
+Collecting snapshot for context: k3d-test-gslb1
+Collecting snapshot for context: k3d-test-gslb2
+Successfully collected: 2
+Failed collections: 0
+```
+
