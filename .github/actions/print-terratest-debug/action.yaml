@@ -6,6 +6,10 @@ inputs:
     description: 'This will be passed to kubectl commands as --context argument'
     required: false
     default: 'k3d-test-gslb1'
+  job-status:
+    description: 'Status of the calling job'
+    required: false
+    default: ''
 runs:
   using: "composite"
   steps:
@@ -105,3 +109,15 @@ runs:
         _IP=$(kubectl --context=${{ inputs.kubectl-context }} get pods -lname=k8gb -n k8gb -o custom-columns='IP:status.podIP' --no-headers)
         kubectl --context=${{ inputs.kubectl-context }} run -it --rm curl-metrics --restart=Never --image=curlimages/curl:7.82.0 -- $_IP:8080/metrics
         echo "::endgroup::"
+
+    - name: Collect cluster state with crust-gather
+      id: crust-gather
+      shell: bash
+      if: always() && inputs.job-status == 'failure'
+      continue-on-error: true
+      env:
+        CRUST_GATHER_VERSION: v0.18.2
+        CRUST_GATHER_SHA256: e1368356c802d70d849b30843672a0b68f92df8c40ed4f2c7530004c7aab86b9
+        KUBECTL_CONTEXT: ${{ inputs.kubectl-context }}
+        OUT_BASE: ${{ github.workspace }}/tmp/terratest/crust-gather
+      run: "${{ github.workspace }}/hack/collect-crust-gather.sh"
