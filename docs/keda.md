@@ -125,7 +125,7 @@ The failover timings above are the sum of several independent settings:
 | `spec.strategy.dnsTtlSeconds` | `Gslb` | How long clients may keep using an old answer |
 
 ## Run the demo
-clayd
+
 The demo deploys the architecture above to the [local playground](local.md): a Redis work queue, a podinfo workload that replies with its region name, a KEDA `ScaledObject` that scales the workload from the queue length, and a failover `Gslb` with `eu` as the primary. By default, `eu` may scale to zero and `us` keeps at least one replica.
 
 Start the playground and install KEDA in both clusters:
