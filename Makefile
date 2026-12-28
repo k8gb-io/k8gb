@@ -44,6 +44,7 @@ OLLAMA_MODEL ?= k8gb-resilient-demo:latest
 OLLAMA_STORAGE_SIZE ?= 2Gi
 OLLAMA_HOST_PATH ?= /var/lib/k8gb-ai-inference-demo/ollama
 AI_DEMO_ENV = GSLB_DOMAIN=$(GSLB_DOMAIN) OLLAMA_IMAGE=$(OLLAMA_IMAGE) OLLAMA_BASE_MODEL=$(OLLAMA_BASE_MODEL) OLLAMA_MODEL=$(OLLAMA_MODEL) OLLAMA_STORAGE_SIZE=$(OLLAMA_STORAGE_SIZE) OLLAMA_HOST_PATH=$(OLLAMA_HOST_PATH)
+KEDA_DEMO_ACTION ?= run
 SHOW_LEGACY_MIGRATION_DEMO ?= true
 MIGRATION_DEMO_NAMESPACE ?= test-gslb
 GSLB_DOMAIN ?= cloud.example.com
@@ -450,6 +451,10 @@ show-legacy-migration-manifests: ## Print legacy and canonical GSLB manifests fr
 .PHONY: ai-inference-demo
 ai-inference-demo: ## Run AI inference demo action (AI_DEMO_ACTION=run|deploy|probe|failover|failback|logs|status|delete)
 	@$(AI_DEMO_ENV) ./hack/ai-inference-demo.sh $(AI_DEMO_ACTION)
+
+.PHONY: keda-demo
+keda-demo: ## Run KEDA reference architecture demo action (KEDA_DEMO_ACTION=install-keda|deploy|run|status|probe|enqueue|drain|break|repair|delete)
+	@GSLB_DOMAIN=$(GSLB_DOMAIN) ./hack/keda-demo.sh $(KEDA_DEMO_ACTION)
 
 .PHONY: deploy-kuar-app
 deploy-kuar-app:
