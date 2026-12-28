@@ -43,7 +43,8 @@ func parseZoneDelegations(config *Config) (*v1beta1io.ZoneDelegationList, error)
 			if err != nil {
 				return nil, fmt.Errorf("invalid value of delegation zones: %s", z)
 			}
-			// The load balanced zone is also the resource name, so both must use the trimmed value.
+			// Trim once so Name and Spec.LoadBalancedZone stay consistent. ListConfigZoneDelegations
+			// replaces Name with the Kubernetes resource name before the ZoneDelegation is saved.
 			loadBalancedZone := strings.TrimSpace(touple[1])
 			items = append(items,
 				v1beta1io.ZoneDelegation{
