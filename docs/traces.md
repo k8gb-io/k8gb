@@ -3,11 +3,11 @@
 K8GB can create and send spans/traces to either Jaeger which is supported also on the Helm chart level or to
 any other OTEL compliant solution. We don't recommend sending the tracing data directly to the tracer, because
 of the possible vendor lock-in. OTEL collector can be deployed as a side-car container for k8gb pod and
-forward all the traces to a configurable sink or event multiple sinks for redundancy.
+forward all the traces to a configurable sink or even multiple sinks for redundancy.
 
 ### Architecture
 
-We are not opinionated about the OpenTracing vendors. In the following diagram `X` can be Jaeger, Zipkin, LigthStep, Grafana's Tempo, Instana, etc. It can also be another OTEL collector to form more [sophisticated](https://opentelemetry.io/docs/collector/configuration/) pipeline setup.
+We are not opinionated about the tracing backends. In the following diagram `X` can be Jaeger, Zipkin, Lightstep, Grafana's Tempo, Instana, etc. It can also be another OTEL collector to form more [sophisticated](https://opentelemetry.io/docs/collector/configuration/) pipeline setup.
 
 Sidecar use-case:
 

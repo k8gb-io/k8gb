@@ -86,7 +86,7 @@ spec:
 
 ## Bare-metal clusters behind static NAT
 
-On bare-metal / colo clusters, the in-cluster LoadBalancer controller (klipper-lb, MetalLB in L2 mode, kube-vip, ...) usually assigns **private node IPs** to the CoreDNS `Service` / `Ingress` status. When the cluster is reachable from the outside only through 1:1 static NAT performed at the network perimeter, the cluster has no awareness of its public IPs. k8gb would then publish the private IPs both as the zone-delegation NS glue records (`gslb-ns-<geoTag>-<loadBalancedZone>`) in EdgeDNS and as the per-Gslb `localtargets.<host>` / final A records, and external resolvers following the delegation would time out.
+On bare-metal / colo clusters, the in-cluster LoadBalancer controller (klipper-lb, MetalLB in L2 mode, kube-vip, ...) usually assigns **private node IPs** to the CoreDNS `Service` / `Ingress` status. When the cluster is reachable from the outside only through 1:1 static NAT performed at the network perimeter, the cluster has no awareness of its public IPs. k8gb would then publish the private IPs both as the zone-delegation NS glue records (`gslb-ns-<geoTag>-<zone>.<parentZone>`, where `<zone>` is the load-balanced zone without the parent zone, its dots turned into dashes) in EdgeDNS and as the per-Gslb `localtargets.<host>` / final A records, and external resolvers following the delegation would time out.
 
 For this topology, set the cluster-level override `k8gb.clusterExposedIPs` to the publicly routable IPs that NAT to this cluster. When set, k8gb uses these IPs in place of the discovered `Service` / `Ingress` IPs in **both** parts of the resolution chain:
 

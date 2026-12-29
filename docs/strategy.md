@@ -9,7 +9,7 @@ Note:
 Please read the [WRR caveats](wrr_caveats.md) for important limitations and recommendations.
 
 ## Failover
-Pinned to a specified primary cluster until workload on that cluster has no available Pods, upon which the Ingress IPs of all other healthy clusters will be resolved. When Pods are again available on the primary cluster, the primary cluster will once again be the only eligible cluster for which cluster Ingress node IPs will be resolved
+Pinned to a specified primary cluster until workload on that cluster has no available Pods, upon which the Ingress IPs of all other healthy clusters will be resolved. When Pods are again available on the primary cluster, the primary cluster will once again be the only eligible cluster whose Ingress IPs will be resolved
 
 ```mermaid
 stateDiagram-v2
@@ -33,7 +33,7 @@ stateDiagram-v2
 ```
 
 ## GeoIP
-Similar to `failover` mode, but returns "closest" cluster to the client initiating request. This requires a specially crafted GeoIP database (see [this](https://github.com/k8gb-io/coredns-crd-plugin/tree/main/terratest/geogen) for example) and DNS resolver to support EDNS0 extension (CLIENT-SUBNET in particular). If the client subnet is not in GeoIP Database, all available endpoints are returned
+Like `roundRobin`, k8gb publishes the Ingress IPs of every healthy cluster, and CoreDNS answers each query with the "closest" cluster to the client initiating the request. This requires a specially crafted GeoIP database, set per zone with `geoDataFilePath` and `geoDataField` in `k8gb.dnsZones` (see [this](https://github.com/k8gb-io/coredns-crd-plugin/tree/main/terratest/geogen) for example) and DNS resolver to support EDNS0 extension (CLIENT-SUBNET in particular). If the client subnet is not in GeoIP Database, all available endpoints are returned
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 1000}} }%%

@@ -21,7 +21,7 @@ cp chart/k8gb/values.yaml ~/k8gb/eu-cluster.yaml
   * `edgeDNSServers` — stable DNS servers in your environment controlled by the edge DNS provider (e.g. Infoblox) so k8gb instances can discover each other through automatically created DNS names
   * `clusterGeoTag` to geographically tag your cluster. We are operating `eu` cluster in this example
   * `extGslbClustersGeoTags` contains Geo tag of the cluster(s) to talk with when k8gb is deployed to multiple clusters. Imagine your second cluster is `us` so we tag it accordingly
-  * `infoblox.enabled: true` to enable automated zone delegation configuration at edgeDNS provider. You don't need it for local testing and can optionally be skipped. Meanwhile, in this section we will cover a fully operational end-to-end scenario.
+  * `infoblox.enabled: true` and `infoblox.gridHost` (the Grid Manager address) to enable automated zone delegation configuration at edgeDNS provider. You don't need it for local testing and can optionally be skipped. Meanwhile, in this section we will cover a fully operational end-to-end scenario.
 
 > **Migration note:** use `k8gb.dnsZones` with `loadBalancedZone` and `parentZone` in the current chart. The legacy `k8gb.dnsZone` / `k8gb.edgeDNSZone` keys are no longer supported. See [Multizone Support](multizone.md) for the array syntax.
 

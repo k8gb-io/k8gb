@@ -449,7 +449,7 @@ make deploy-full-local-setup
 
 ## Examples
 
-Complete working examples are available in the [docs/examples/gcp](examples/gcp/README.md) directory:
+Complete working examples are available in the [docs/examples/gcp](examples/gcp/README.md) directory. They use the zone `gcp-test.k8gb.io` where this page uses `example.com`:
 
 - [k8gb-cluster-gcp-europe-west1.yaml](examples/gcp/k8gb-cluster-gcp-europe-west1.yaml)
 - [k8gb-cluster-gcp-us-central1.yaml](examples/gcp/k8gb-cluster-gcp-us-central1.yaml)

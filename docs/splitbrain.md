@@ -30,7 +30,7 @@ A split-brain occurs when k8gb instances in different clusters have **divergent 
 | Failure Mode | Description |
 |---|---|
 | **Edge DNS unreachable from one cluster** | One cluster cannot query the edge DNS and thus cannot discover remote clusters' NS records. |
-| **Inter-cluster DNS unreachable** | The edge DNS is reachable, but one cluster cannot reach another cluster's CoreDNS to resolve `localtargets-*` records. |
+| **Inter-cluster DNS unreachable** | The edge DNS is reachable, but one cluster cannot reach another cluster's CoreDNS to resolve its `localtargets.<host>` records. |
 | **Edge DNS unreachable from all clusters** | No cluster can read or update the shared DNS state. Each cluster degrades to locally resolvable targets on reconciliation; stale answers may still persist in downstream DNS caches until TTL expiry.|
 | **Edge DNS writable but not readable** | One cluster can push updates (ExternalDNS sync) but can't read answers — or vice versa. |
 
@@ -41,8 +41,8 @@ A split-brain occurs when k8gb instances in different clusters have **divergent 
 | Condition | System Behavior |
 |---|---|
 | **Normal** | All clusters' healthy IPs are merged and returned to clients. |
-| **Cluster EU cannot reach edge DNS** | EU returns **only its own local IPs**. US (if edge DNS is reachable) continues to return both EU + US IPs. _Asymmetric resolution._ |
-| **Cluster US pods unhealthy** | EU discovers that `localtargets-<host>` returns empty for US → only EU IPs are served globally. Self-healing. |
+| **Cluster EU cannot reach edge DNS** | EU returns **only its own local IPs** once its next `ZoneDelegation` reconcile (every `zoneDelegationReconcileRequeueSeconds`, 300s by default) fails to resolve the other clusters' glue records; until then it keeps the addresses it resolved last time. US (if edge DNS is reachable) continues to return both EU + US IPs. _Asymmetric resolution._ |
+| **Cluster US pods unhealthy** | EU discovers that `localtargets.<host>` returns empty for US → only EU IPs are served globally. Self-healing. |
 | **Edge DNS down for all** | Each cluster returns **only its own local IPs**. Clients hitting either cluster's CoreDNS get valid responses, but there is no cross-cluster balancing. Traffic is effectively pinned to whichever cluster the client's recursive resolver reaches. |
 
 !!! warning "Stale data window"
@@ -55,8 +55,8 @@ Failover has the most nuanced split-brain behavior because it introduces the con
 | Condition | Primary Cluster Behavior | Secondary Cluster Behavior |
 |---|---|---|
 | **Normal, primary healthy** | Returns own IPs. | Discovers primary is healthy via DNS → returns primary's IPs. |
-| **Normal, primary unhealthy** | Discovers it is unhealthy → returns all discovered external (secondary) IPs. | Discovers primary's `localtargets-*` is empty → returns its own IPs. |
-| **Primary cannot reach edge DNS, primary healthy** | Returns own IPs (correct). | Cannot discover primary's `localtargets-*` → treats primary as unreachable → returns **own IPs** (premature failover). |
+| **Normal, primary unhealthy** | Discovers it is unhealthy → returns all discovered external (secondary) IPs. | Discovers primary's `localtargets.<host>` is empty → returns its own IPs. |
+| **Primary cannot reach edge DNS, primary healthy** | Returns own IPs (correct). | Cannot discover primary's `localtargets.<host>` → treats primary as unreachable → returns **own IPs** (premature failover). |
 | **Primary cannot reach edge DNS, primary unhealthy** | Cannot discover secondaries → returns **empty targets** (outage for clients resolved by this cluster's CoreDNS). | Cannot discover primary → returns own IPs (correct failover). |
 | **Secondary cannot reach edge DNS** | Unaffected. Returns own IPs as primary. | Cannot discover primary → returns **own IPs** (premature failover). Clients resolved by this cluster receive secondary IPs when they should receive primary IPs. |
 | **Edge DNS down for all** | Returns own IPs if healthy, empty if unhealthy. | Returns own IPs (premature failover). Both clusters serve traffic independently. |
@@ -110,7 +110,7 @@ When a partition **heals**, convergence usually happens in two stages:
 | Symptom | Likely Cause | Where to Look |
 |---|---|---|
 | `k8gb_gslb_errors_total` increasing | Reconciliation failures are increasing; DNS resolution problems are one possible cause, but not the only one | Prometheus / metrics endpoint, controller logs |
-| `localtargets-*` empty for a remote cluster | Remote cluster unhealthy **or** network partition | `dig @<remote-coredns-ip> localtargets-<host>` |
+| `localtargets.<host>` empty for a remote cluster | Remote cluster unhealthy **or** network partition | `dig @<remote-coredns-ip> localtargets.<host>` |
 | `status.healthyRecords` contains only local IPs | Cannot reach remote clusters' CoreDNS | `kubectl get gslb <name> -o yaml` |
 | DNS responses contain stale IPs | Partition healed but caches haven't expired | `dig @<edge-dns> <host>` vs `dig @<coredns> <host>` |
 | Secondary serving traffic when primary is healthy | Secondary cannot reach edge DNS (premature failover) | Check network connectivity from secondary to edge DNS |

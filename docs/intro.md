@@ -45,7 +45,7 @@ The goal of this project is to provide an implementation of a cloud native GSLB 
 
 * Is lightweight in terms of resource requirements and runtime complexity
 * Runs well in a Kubernetes cluster
-* To achieve high availability/redundancy we should be able to run multiple instances (potentially across multiple data centers or clouds) with shared state
+* To achieve high availability/redundancy we should be able to run multiple instances (potentially across multiple data centers or clouds), each aware of the healthy endpoints in the others
 * Use other proven, supported ([CNCF](https://www.cncf.io/projects/) projects as an example) and popular open source projects where applicable. Don't reinvent the wheel where not necessary
 * Allow end users to define their GSLB configuration via Kubernetes native means (resource annotations, CRD's etc.)
 * Provide observability into the operational health of the solution
@@ -133,7 +133,7 @@ In this use case, we create a second `Gslb` resource in _Kubernetes cluster Y_ m
 
 In this use case the same steps for [Application team](#11-application-team) are executed but on _Kubernetes cluster Y_. This means that the k8gb instance for cluster **Y** (assuming healthy Pods) will have added the Ingress node's external IP addresses.
 
-This means that from an overall k8gb perspective, there are now external IPs for *both* clusters, **X** and **Y**. This implies that all k8gb instances **share common state** and contain IPs for all eligible ingress nodes across *all* clusters. This enables any instance of k8gb to handle resolution for `Gslb` resource `hosts`'s.
+This means that from an overall k8gb perspective, there are now external IPs for *both* clusters, **X** and **Y**. Each k8gb instance asks the other clusters for their `localtargets.<host>` records over DNS (see [split-brain](splitbrain.md)), so every instance knows the eligible Ingress IPs across *all* clusters. This enables any instance of k8gb to handle resolution for `Gslb` resource `hosts`'s.
 
 #### 2.2 Client
 
@@ -148,7 +148,7 @@ Once again, the client request is handled much the same as the first use case, e
 
 #### 2.3 Outcome
 
-This use case demonstrates that clusters with healthy Pods should have their Ingress node IPs eligible for resolution, across *all* clusters configured with a `Gslb` resource with the same **`spec.name`**.
+This use case demonstrates that clusters with healthy Pods should have their Ingress IPs eligible for resolution, across *all* clusters configured with a `Gslb` resource for the same host.
 
 > The load balancing strategy should be configurable, see [Load balancing strategies](#load-balancing-strategies)
 
@@ -176,13 +176,13 @@ Same as the [multi cluster use case](#2-basic-multi-cluster).
 
 #### 3.3 Outcome
 
-This use case demonstrates that clusters with no healthy Pods should *not* have their Ingress node IPs eligible for resolution. Meaning that no ingress traffic should ever be sent to clusters where the application is not in a state to accept requests.
+This use case demonstrates that clusters with no healthy Pods should *not* have their Ingress IPs eligible for resolution. Meaning that no ingress traffic should ever be sent to clusters where the application is not in a state to accept requests.
 
-If the Pods in cluster **Y** were to once again become healthy (liveness and readiness probes start passing) then the Ingress node IPs for cluster **Y** would once again be added to the eligible pool of Ingress node IPs.
+If the Pods in cluster **Y** were to once again become healthy (liveness and readiness probes start passing) then the Ingress IPs for cluster **Y** would once again be added to the eligible pool of Ingress IPs.
 
 ## Load balancing strategies
 
-The following load balancing strategies, as it relates to resolving Ingress node IPs, should be provided as part of the initial implementation:
+The following load balancing strategies, as it relates to resolving Ingress IPs, should be provided as part of the initial implementation:
 * **roundRobin**
 * **weightRoundRobin**
 * **failover**

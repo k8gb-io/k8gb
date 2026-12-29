@@ -93,7 +93,7 @@ flowchart TD
 
 * ExternalDNS configuration
     * For communication with WindowsDNS, ExternalDNS should be configured with the RFC2136 provider with GSS-TSIG option
-    * [External DNS - RFC2126](https://github.com/kubernetes-sigs/external-dns/blob/master/docs/tutorials/rfc2136.md "RFC2136 documentation")
+    * [External DNS - RFC2136](https://github.com/kubernetes-sigs/external-dns/blob/master/docs/tutorials/rfc2136.md "RFC2136 documentation")
     * A sample values.yaml for K8GB configuration can be found [here](https://github.com/k8gb-io/k8gb/tree/master/docs/examples/windowsdns/k8gb/).
         * Ensure that the following properties are updated with your values:
             * `k8gb.dnsZones[].loadBalancedZone` / `k8gb.dnsZones[].parentZone` (preferred; replaces legacy `dnsZone` / `edgeDNSZone`)
@@ -104,7 +104,7 @@ flowchart TD
 
 ### Install K8gb
 
-This action will install K8gb in both clusters using the provided [sample](https://github.com/k8gb-io/k8gb/tree/master/docs/examples/windowsdns/k8gb/) values.yaml for each cluster. Please ensure that the are correctly updated before execution
+This action will install K8gb in both clusters using the provided [sample](https://github.com/k8gb-io/k8gb/tree/master/docs/examples/windowsdns/k8gb/) values.yaml for each cluster. Please ensure that they are correctly updated before execution
 
 ```sh
 make deploy-k8gb

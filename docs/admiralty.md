@@ -33,6 +33,7 @@ Notice the GeoTag configuration.
 ## Create sample workloads on the source cluster
 
 ```sh
+helm repo add podinfo https://stefanprodan.github.io/podinfo
 helm --kube-context kind-cd upgrade --install podinfo podinfo/podinfo --set replicaCount=2 --set ingress.enabled=true
 ```
 
@@ -58,7 +59,7 @@ The Pod template spec part should look similar to
 ...
 ```
 
-Observe that pods were scheduled to Target cluster the application of Annotation patch.
+Observe that the Pods were scheduled to the Target clusters after the Annotation patch was applied.
 
 ```sh
 kubectl --context kind-us get pod

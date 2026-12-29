@@ -5,7 +5,7 @@
 When `ZoneDelegation` is present in cluster **Y** but a `Gslb` resource for `app.cloud.example.com` is absent:
 
 1. Cluster **Y** remains authoritative for the configured load-balanced zone because `ZoneDelegation` continues to publish its NS and glue records.
-2. Cluster **Y** does not publish application or `localtargets-*` records for `app.cloud.example.com`.
+2. Cluster **Y** does not publish application or `localtargets.<host>` records for `app.cloud.example.com`.
 3. The edge DNS continues to delegate queries for the load-balanced zone to cluster **Y** because the NS and glue records published by `ZoneDelegation` are unaffected. Queries for `app.cloud.example.com` that reach cluster **Y**'s CoreDNS receive NXDOMAIN or an empty answer because no records for that hostname were ever published.
 4. Cluster **X** cannot discover healthy application targets from cluster **Y**, so those targets are not included in responses produced by cluster **X**.
 
@@ -33,7 +33,7 @@ Application participation is configured per hostname through `Gslb`, while DNS d
 
   ```sh
   dig A app.cloud.example.com @<authoritative-server>
-  dig A localtargets-app.cloud.example.com @<authoritative-server>
+  dig A localtargets.app.cloud.example.com @<authoritative-server>
   ```
 
-  The `localtargets-*` answers normally contain different IP addresses in each cluster because they represent that cluster's local healthy targets. Do not compare these answers for equality. Instead, use the resource check above to confirm that the `Gslb` exists, then investigate an absent application record or an unexpectedly empty `localtargets-*` answer. An empty `localtargets-*` answer can also mean that the local workload is unhealthy.
+  The `localtargets.<host>` answers normally contain different IP addresses in each cluster because they represent that cluster's local healthy targets. Do not compare these answers for equality. Instead, use the resource check above to confirm that the `Gslb` exists, then investigate an absent application record or an unexpectedly empty `localtargets.<host>` answer. An empty `localtargets.<host>` answer can also mean that the local workload is unhealthy.

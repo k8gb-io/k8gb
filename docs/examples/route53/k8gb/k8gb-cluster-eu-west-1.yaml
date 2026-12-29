@@ -15,8 +15,8 @@ extdns:
     name: k8gb-external-dns
     annotations:
       eks.amazonaws.com/role-arn: arn:aws:iam::<account-id>:role/external-dns-k8gb-cluster-eu-west-1 # ACCOUNT_ID=$(aws sts get-caller-identity --query "Account" --output text)
-  txtPrefix: k8gb-eu-west-1
-  txtOwnerId: k8gb-<zone-id>-eu-west-1
+  txtPrefix: "k8gb-eu-west-1-"
+  txtOwnerId: "k8gb-Z<zone-id>-eu-west-1"
   domainFilters:
     - k8gb.io
 
