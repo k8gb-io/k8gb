@@ -1,0 +1,389 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: StepTemplate
+metadata:
+  name: exposed-ips-cases
+spec:
+  try:
+  # Persist one base Gslb to act as the target for dry-run UPDATE patches.
+  - apply:
+      timeout: 15s
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'ip-seed']))
+          annotations:
+            k8gb.io/exposed-ip-addresses: "192.0.2.1"
+        spec: &gslb_spec
+          ingress:
+            ingressClassName: nginx
+            rules:
+            - host: gslb-exposed-ips.cloud.example.com
+              http:
+                paths:
+                - path: /
+                  pathType: Prefix
+                  backend:
+                    service:
+                      name: frontend-podinfo
+                      port:
+                        name: http
+          strategy:
+            type: roundRobin
+            dnsTtlSeconds: 5
+
+  # Doubles as admission-cache warmup: retries until this bad IP is rejected.
+  - create:
+      dryRun: true
+      timeout: 30s
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: probe-exposed-ips
+          annotations:
+            k8gb.io/exposed-ip-addresses: "invalid-ip"
+        spec: *gslb_spec
+      expect:
+      - check:
+          (contains($error, 'must contain valid IPv4 addresses')): true
+
+  # CREATE: valid and absent values
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: ip-absent
+        spec: *gslb_spec
+      expect:
+      - check:
+          ($error == null): true
+
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: ip-valid-single
+          annotations:
+            k8gb.io/exposed-ip-addresses: "192.0.2.1"
+        spec: *gslb_spec
+      expect:
+      - check:
+          ($error == null): true
+
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: ip-valid-comma-separated
+          annotations:
+            k8gb.io/exposed-ip-addresses: "192.0.2.1, 192.0.2.2"
+        spec: *gslb_spec
+      expect:
+      - check:
+          ($error == null): true
+
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: ip-valid-space-padded
+          annotations:
+            k8gb.io/exposed-ip-addresses: "  192.0.2.10 ,  192.0.2.20  "
+        spec: *gslb_spec
+      expect:
+      - check:
+          ($error == null): true
+
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: ip-valid-tab-newline-padded
+          annotations:
+            k8gb.io/exposed-ip-addresses: "\t192.0.2.30 ,\n192.0.2.40\t"
+        spec: *gslb_spec
+      expect:
+      - check:
+          ($error == null): true
+
+  # CREATE: invalid values
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: ip-invalid-octets
+          annotations:
+            k8gb.io/exposed-ip-addresses: "256.256.256.256"
+        spec: *gslb_spec
+      expect:
+      - check:
+          (contains($error, 'must contain valid IPv4 addresses')): true
+
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: ip-invalid-ipv6
+          annotations:
+            k8gb.io/exposed-ip-addresses: "2001:db8::1"
+        spec: *gslb_spec
+      expect:
+      - check:
+          (contains($error, 'must contain valid IPv4 addresses')): true
+
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: ip-invalid-trailing-comma
+          annotations:
+            k8gb.io/exposed-ip-addresses: "192.0.2.1,"
+        spec: *gslb_spec
+      expect:
+      - check:
+          (contains($error, 'must contain valid IPv4 addresses')): true
+
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: ip-invalid-leading-zero
+          annotations:
+            k8gb.io/exposed-ip-addresses: "010.0.0.1"
+        spec: *gslb_spec
+      expect:
+      - check:
+          (contains($error, 'must contain valid IPv4 addresses')): true
+
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: ip-invalid-empty
+          annotations:
+            k8gb.io/exposed-ip-addresses: ""
+        spec: *gslb_spec
+      expect:
+      - check:
+          (contains($error, 'must contain valid IPv4 addresses')): true
+
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: ip-invalid-hostname-value
+          annotations:
+            k8gb.io/exposed-ip-addresses: "invalid-hostname"
+        spec: *gslb_spec
+      expect:
+      - check:
+          (contains($error, 'must contain valid IPv4 addresses')): true
+
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: ip-invalid-cidr
+          annotations:
+            k8gb.io/exposed-ip-addresses: "192.0.2.1/24"
+        spec: *gslb_spec
+      expect:
+      - check:
+          (contains($error, 'must contain valid IPv4 addresses')): true
+
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: ip-invalid-mixed-list
+          annotations:
+            k8gb.io/exposed-ip-addresses: "192.0.2.1, invalid-ip"
+        spec: *gslb_spec
+      expect:
+      - check:
+          (contains($error, 'must contain valid IPv4 addresses')): true
+
+  # UPDATE: valid values (dry-run merge patches against the persisted seed)
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'ip-seed']))
+          annotations:
+            k8gb.io/exposed-ip-addresses: "192.0.2.1"
+      expect:
+      - check:
+          ($error == null): true
+
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'ip-seed']))
+          annotations:
+            k8gb.io/exposed-ip-addresses: "192.0.2.1, 192.0.2.2"
+      expect:
+      - check:
+          ($error == null): true
+
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'ip-seed']))
+          annotations:
+            k8gb.io/exposed-ip-addresses: "  192.0.2.10 ,  192.0.2.20  "
+      expect:
+      - check:
+          ($error == null): true
+
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'ip-seed']))
+          annotations:
+            k8gb.io/exposed-ip-addresses: "\t192.0.2.30 ,\n192.0.2.40\t"
+      expect:
+      - check:
+          ($error == null): true
+
+  # UPDATE: invalid values
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'ip-seed']))
+          annotations:
+            k8gb.io/exposed-ip-addresses: "256.256.256.256"
+      expect:
+      - check:
+          (contains($error, 'must contain valid IPv4 addresses')): true
+
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'ip-seed']))
+          annotations:
+            k8gb.io/exposed-ip-addresses: "2001:db8::1"
+      expect:
+      - check:
+          (contains($error, 'must contain valid IPv4 addresses')): true
+
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'ip-seed']))
+          annotations:
+            k8gb.io/exposed-ip-addresses: "192.0.2.1,"
+      expect:
+      - check:
+          (contains($error, 'must contain valid IPv4 addresses')): true
+
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'ip-seed']))
+          annotations:
+            k8gb.io/exposed-ip-addresses: "010.0.0.1"
+      expect:
+      - check:
+          (contains($error, 'must contain valid IPv4 addresses')): true
+
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'ip-seed']))
+          annotations:
+            k8gb.io/exposed-ip-addresses: ""
+      expect:
+      - check:
+          (contains($error, 'must contain valid IPv4 addresses')): true
+
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'ip-seed']))
+          annotations:
+            k8gb.io/exposed-ip-addresses: "invalid-hostname"
+      expect:
+      - check:
+          (contains($error, 'must contain valid IPv4 addresses')): true
+
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'ip-seed']))
+          annotations:
+            k8gb.io/exposed-ip-addresses: "192.0.2.1/24"
+      expect:
+      - check:
+          (contains($error, 'must contain valid IPv4 addresses')): true
+
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'ip-seed']))
+          annotations:
+            k8gb.io/exposed-ip-addresses: "192.0.2.1, invalid-ip"
+      expect:
+      - check:
+          (contains($error, 'must contain valid IPv4 addresses')): true

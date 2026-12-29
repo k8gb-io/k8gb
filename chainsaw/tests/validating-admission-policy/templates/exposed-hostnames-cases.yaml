@@ -1,0 +1,254 @@
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: StepTemplate
+metadata:
+  name: exposed-hostnames-cases
+spec:
+  try:
+  # Persist one base Gslb to act as the target for dry-run UPDATE patches.
+  - apply:
+      timeout: 15s
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'hostname-seed']))
+          annotations:
+            k8gb.io/exposed-hostnames: "node1.example.com"
+        spec: &gslb_spec
+          ingress:
+            ingressClassName: nginx
+            rules:
+            - host: gslb-exposed-hostnames.cloud.example.com
+              http:
+                paths:
+                - path: /
+                  pathType: Prefix
+                  backend:
+                    service:
+                      name: frontend-podinfo
+                      port:
+                        name: http
+          strategy:
+            type: roundRobin
+            dnsTtlSeconds: 5
+
+  # Doubles as admission-cache warmup: retries until this bad hostname is rejected.
+  - create:
+      dryRun: true
+      timeout: 30s
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: probe-exposed-hostnames
+          annotations:
+            k8gb.io/exposed-hostnames: "invalid hostname!"
+        spec: *gslb_spec
+      expect:
+      - check:
+          (contains($error, 'must contain valid RFC 1123 hostnames')): true
+
+  # CREATE: valid and absent values
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: hostname-absent
+        spec: *gslb_spec
+      expect:
+      - check:
+          ($error == null): true
+
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: hostname-valid-single
+          annotations:
+            k8gb.io/exposed-hostnames: "node1.example.com"
+        spec: *gslb_spec
+      expect:
+      - check:
+          ($error == null): true
+
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: hostname-valid-comma-separated
+          annotations:
+            k8gb.io/exposed-hostnames: "node1.example.com, node2.example.com"
+        spec: *gslb_spec
+      expect:
+      - check:
+          ($error == null): true
+
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: hostname-valid-tab-newline-padded
+          annotations:
+            k8gb.io/exposed-hostnames: "\tnode1.example.com ,\n node2.example.com\t"
+        spec: *gslb_spec
+      expect:
+      - check:
+          ($error == null): true
+
+  # CREATE: invalid values
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: hostname-invalid-chars
+          annotations:
+            k8gb.io/exposed-hostnames: "not valid hostname!"
+        spec: *gslb_spec
+      expect:
+      - check:
+          (contains($error, 'must contain valid RFC 1123 hostnames')): true
+
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: hostname-invalid-leading-hyphen
+          annotations:
+            k8gb.io/exposed-hostnames: "-bad.example.com"
+        spec: *gslb_spec
+      expect:
+      - check:
+          (contains($error, 'must contain valid RFC 1123 hostnames')): true
+
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: hostname-invalid-trailing-comma
+          annotations:
+            k8gb.io/exposed-hostnames: "node1.example.com,"
+        spec: *gslb_spec
+      expect:
+      - check:
+          (contains($error, 'must contain valid RFC 1123 hostnames')): true
+
+  - create:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: hostname-invalid-empty
+          annotations:
+            k8gb.io/exposed-hostnames: ""
+        spec: *gslb_spec
+      expect:
+      - check:
+          (contains($error, 'must contain valid RFC 1123 hostnames')): true
+
+  # UPDATE: valid values (dry-run merge patches against the persisted seed)
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'hostname-seed']))
+          annotations:
+            k8gb.io/exposed-hostnames: "node1.example.com"
+      expect:
+      - check:
+          ($error == null): true
+
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'hostname-seed']))
+          annotations:
+            k8gb.io/exposed-hostnames: "node1.example.com, node2.example.com"
+      expect:
+      - check:
+          ($error == null): true
+
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'hostname-seed']))
+          annotations:
+            k8gb.io/exposed-hostnames: "\tnode1.example.com ,\n node2.example.com\t"
+      expect:
+      - check:
+          ($error == null): true
+
+  # UPDATE: invalid values
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'hostname-seed']))
+          annotations:
+            k8gb.io/exposed-hostnames: "not valid hostname!"
+      expect:
+      - check:
+          (contains($error, 'must contain valid RFC 1123 hostnames')): true
+
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'hostname-seed']))
+          annotations:
+            k8gb.io/exposed-hostnames: "node1.example.com,"
+      expect:
+      - check:
+          (contains($error, 'must contain valid RFC 1123 hostnames')): true
+
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'hostname-seed']))
+          annotations:
+            k8gb.io/exposed-hostnames: ""
+      expect:
+      - check:
+          (contains($error, 'must contain valid RFC 1123 hostnames')): true
+
+  - patch:
+      dryRun: true
+      resource:
+        apiVersion: ($api_version)
+        kind: Gslb
+        metadata:
+          name: (join('-', [$prefix, 'hostname-seed']))
+          annotations:
+            k8gb.io/exposed-hostnames: "-bad.example.com"
+      expect:
+      - check:
+          (contains($error, 'must contain valid RFC 1123 hostnames')): true
