@@ -1,0 +1,15 @@
+# No controller serves this class; the test owns the Gateway status.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: k8gb-coredns-gateway
+  namespace: ($namespace)
+spec:
+  gatewayClassName: test
+  listeners:
+  - name: udp-53
+    protocol: UDP
+    port: 53
+  - name: tcp-53
+    protocol: TCP
+    port: 53

@@ -1,0 +1,69 @@
+{{- if .Values.k8gb.coreDNSGateway.gatewayClassName }}
+{{- $name := include "k8gb.coreDNSGatewayName" . }}
+{{- $serviceName := include "k8gb.coreDNSServiceName" . }}
+{{- $server := index .Values.coredns.servers 0 }}
+{{- $servicePort := default (default 53 $server.port) $server.servicePort | int }}
+{{/* Copied Gateway labels must not match the operator or CoreDNS pod selectors. */}}
+{{- $labelMap := dict
+  "helm.sh/chart" (include "chart.chart" .)
+  "app.kubernetes.io/name" $name
+  "app.kubernetes.io/instance" .Release.Name
+  "app.kubernetes.io/component" "coredns-gateway"
+  "app.kubernetes.io/managed-by" .Release.Service }}
+{{- if .Chart.AppVersion }}
+{{- $_ := set $labelMap "app.kubernetes.io/version" .Chart.AppVersion }}
+{{- end }}
+{{- $labels := toYaml (mergeOverwrite $labelMap (default (dict) .Values.k8gb.coreDNSGateway.labels)) }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+{{ $labels | indent 4 }}
+{{- with .Values.k8gb.coreDNSGateway.annotations }}
+  annotations:
+{{ toYaml . | indent 4 }}
+{{- end }}
+spec:
+  gatewayClassName: {{ .Values.k8gb.coreDNSGateway.gatewayClassName | quote }}
+{{- with .Values.k8gb.coreDNSGateway.addresses }}
+  addresses:
+{{ toYaml . | indent 2 }}
+{{- end }}
+{{- with .Values.k8gb.coreDNSGateway.infrastructure }}
+  infrastructure:
+{{ toYaml . | indent 4 }}
+{{- end }}
+  listeners:
+  - name: udp-53
+    protocol: UDP
+    port: 53
+    allowedRoutes:
+      namespaces:
+        from: Same
+  - name: tcp-53
+    protocol: TCP
+    port: 53
+    allowedRoutes:
+      namespaces:
+        from: Same
+{{- range $kind, $listener := dict "UDPRoute" "udp-53" "TCPRoute" "tcp-53" }}
+---
+apiVersion: {{ include "k8gb.gatewayRouteAPIVersion" (dict "kind" $kind "context" $) }}
+kind: {{ $kind }}
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+{{ $labels | indent 4 }}
+spec:
+  parentRefs:
+  - name: {{ $name }}
+    sectionName: {{ $listener }}
+  rules:
+  - backendRefs:
+    - name: {{ $serviceName }}
+      port: {{ $servicePort }}
+{{- end }}
+{{- end }}

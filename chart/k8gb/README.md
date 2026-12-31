@@ -115,6 +115,11 @@ first. Security remediation and release verification are tracked in
 | istio.enabled | bool | `true` | install istio RBAC |
 | k8gb.clusterExposedIPs |  array  | `[]` | cluster-level override of the publicly routable IPv4 addresses this cluster is exposed on. When set, these IPs are published both as the zone-delegation NS glue records and as the application localtargets-*/final A records, in place of the IPs discovered from the CoreDNS service/ingress. Per-Gslb annotations (k8gb.io/exposed-ip-addresses, k8gb.io/exposed-hostnames) take precedence over this override. Each IP must route DNS traffic to CoreDNS and application traffic to the cluster ingress. Use on bare-metal/colo clusters behind 1:1 static NAT that only see private node IPs. If DNS and applications use different public IPs, configure the application IPs with per-Gslb annotations. Leave empty to keep the default auto-discovery behavior. |
 | k8gb.clusterGeoTag | string | `"eu"` | Unique geotag for this K8GB instance. This tag identifies the cluster's location or role (e.g., "eu", "us-east", "dc1" or "primary"). This tag should be present in all clusters’ extGslbClustersGeoTags |
+| k8gb.coreDNSGateway.addresses |  array  | `[]` | Addresses to request on the CoreDNS Gateway (spec.addresses) |
+| k8gb.coreDNSGateway.annotations | object | `{}` | Annotations on the CoreDNS Gateway |
+| k8gb.coreDNSGateway.gatewayClassName | string | `""` | GatewayClass name. When set, deploys a Gateway and UDP/TCP routes for CoreDNS. |
+| k8gb.coreDNSGateway.infrastructure | object | `{}` | Infrastructure settings for the CoreDNS Gateway (spec.infrastructure) |
+| k8gb.coreDNSGateway.labels | object | `{}` | Extra labels on the CoreDNS Gateway |
 | k8gb.deployCrds | bool | `true` | whether it should also deploy the gslb and dnsendpoints CRDs |
 | k8gb.deployRbac | bool | `true` | whether it should also deploy the service account, cluster role and cluster role binding |
 | k8gb.dnsZones | list | `[{"dnsZoneNegTTL":30,"extraPlugins":[],"geoDataField":"","geoDataFilePath":"","loadBalancedZone":"cloud.example.com","parentZone":"example.com"}]` | array of dns zones controlled by gslb |
