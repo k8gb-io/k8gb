@@ -71,7 +71,7 @@ func (b *ResolverImpl) GetExposedIPs(ctx context.Context) (*Resolved, error) {
 		return nil, err
 	}
 	if len(bootstrap.IPs) == 0 {
-		return nil, fmt.Errorf("no IP addresses found")
+		return nil, assistant.ErrNoExposedIPs
 	}
 	return bootstrap, nil
 }
