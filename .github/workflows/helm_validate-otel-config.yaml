@@ -1,0 +1,86 @@
+name: 'Validate OTel collector config'
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:  # added using https://github.com/step-security/secure-workflows
+  contents: read
+
+concurrency:
+  group: validate-otel-config-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  validate-otel-config:
+    name: 'Validate rendered OTel collector config'
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            api.github.com:443
+            github.com:443
+            objects.githubusercontent.com:443
+            raw.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            get.helm.sh:443
+            coredns.github.io:443
+            kubernetes-sigs.github.io:443
+            auth.docker.io:443
+            registry-1.docker.io:443
+            production.cloudfront.docker.com:443
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup helm
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v4.3.2
+
+      - name: Build chart dependencies
+        run: |
+          helm repo add --force-update coredns https://coredns.github.io/helm
+          helm repo add --force-update external-dns https://kubernetes-sigs.github.io/external-dns
+          helm dependency build chart/k8gb
+
+      - name: Render and validate OTel collector config
+        run: |
+          set -euo pipefail
+          repo="$(yq eval '.tracing.sidecarImage.repository' chart/k8gb/values.yaml)"
+          tag="$(yq eval '.tracing.sidecarImage.tag' chart/k8gb/values.yaml)"
+          if [ -z "$repo" ] || [ "$repo" = "null" ] || [ -z "$tag" ] || [ "$tag" = "null" ]; then
+            echo "Missing tracing.sidecarImage repository or tag in chart/k8gb/values.yaml" >&2
+            exit 1
+          fi
+          image="${repo}:${tag}"
+
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+          chmod 0755 "$tmp_dir"
+
+          helm lint chart/k8gb --set tracing.enabled=true
+          helm template k8gb chart/k8gb \
+            --set tracing.enabled=true \
+            --show-only templates/otel/otel-config.yaml \
+            | yq eval 'select(.kind == "ConfigMap" and .metadata.name == "agent-config") | .data."agent.yaml"' - \
+            > "${tmp_dir}/agent.yaml"
+
+          if [ ! -s "${tmp_dir}/agent.yaml" ] || grep -qx 'null' "${tmp_dir}/agent.yaml"; then
+            echo "Rendered agent-config ConfigMap missing data.agent.yaml" >&2
+            exit 1
+          fi
+          chmod 0644 "${tmp_dir}/agent.yaml"
+
+          docker pull "$image"
+          docker run --rm --network=none \
+            -v "${tmp_dir}/agent.yaml:/conf/agent.yaml:ro" \
+            "$image" validate --config=/conf/agent.yaml
