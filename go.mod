@@ -9,9 +9,9 @@ require (
 	github.com/go-playground/validator/v10 v10.30.6
 	github.com/infobloxopen/infoblox-go-client v1.1.1
 	github.com/infobloxopen/infoblox-go-client/v2 v2.12.0
-	github.com/miekg/dns v1.1.74
+	github.com/miekg/dns v1.1.75
 	github.com/prometheus/client_golang v1.25.0
-	github.com/rs/zerolog v1.35.1
+	github.com/rs/zerolog v1.36.0
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/otel v1.48.0
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.48.0
@@ -65,7 +65,7 @@ require (
 	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/kylelemons/godebug v1.1.0 // indirect
 	github.com/leodido/go-urn v1.5.0 // indirect
-	github.com/mattn/go-colorable v0.1.14 // indirect
+	github.com/mattn/go-colorable v0.1.16 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
 	github.com/modern-go/reflect2 v1.0.3-0.20250322232337-35a7c28c31ee // indirect
