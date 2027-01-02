@@ -47,7 +47,7 @@ jobs:
           } > CHANGELOG-new.md
           mv CHANGELOG-new.md CHANGELOG.md
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        uses: peter-evans/create-pull-request@ed93a59139395e0bda6bede05b747788823fdab4 # v8.1.7
         with:
           title: "Update Offline Changelog"
           branch: offline_changelog
