@@ -4,7 +4,10 @@ Here we provide an example of k8gb deployment in AWS context with NS1 as edgeDNS
 
 ## Reference setup
 
-Two EKS clusters in `eu-west-1` and `us-east-1`.
+Two EKS clusters in `eu-west-1` and `us-east-1`. k8gb delegates `test.k8gb.io` from NS1 to the CoreDNS in each cluster:
+
+![Zone delegation from NS1 to k8gb. ExternalDNS in clusters eu-west-1 and us-east-1 writes two NS records for test.k8gb.io, glue A records for gslb-ns-eu-west-1-test.k8gb.io and gslb-ns-us-east-1-test.k8gb.io, and TXT ownership records into the NS1 zone k8gb.io. NS1 delegates test.k8gb.io to the CoreDNS in both clusters. CoreDNS serves the zone, which is not in NS1: failover.test.k8gb.io answers with the IPs of the active cluster, roundrobin.test.k8gb.io with the IPs of every healthy cluster. The k8gb controller in each cluster writes the DNSEndpoints that ExternalDNS and CoreDNS read.](images/zone-delegation-ns1.svg#gh-light-mode-only)
+![Zone delegation from NS1 to k8gb. ExternalDNS in clusters eu-west-1 and us-east-1 writes two NS records for test.k8gb.io, glue A records for gslb-ns-eu-west-1-test.k8gb.io and gslb-ns-us-east-1-test.k8gb.io, and TXT ownership records into the NS1 zone k8gb.io. NS1 delegates test.k8gb.io to the CoreDNS in both clusters. CoreDNS serves the zone, which is not in NS1: failover.test.k8gb.io answers with the IPs of the active cluster, roundrobin.test.k8gb.io with the IPs of every healthy cluster. The k8gb controller in each cluster writes the DNSEndpoints that ExternalDNS and CoreDNS read.](images/zone-delegation-ns1-dark.svg#gh-dark-mode-only)
 
 The EKS setup is identical to [Route53 tutorial](deploy_route53.md)
 

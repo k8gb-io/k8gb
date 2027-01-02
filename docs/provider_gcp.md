@@ -16,18 +16,8 @@ This approach provides fast failover and reduces cloud DNS costs while maintaini
 
 ### DNS Flow
 
-```
-example.com (Google Cloud DNS managed zone)
-├── NS app.example.com → gslb-ns-us-central1.example.com (created by external-dns)
-├── NS app.example.com → gslb-ns-europe-west1.example.com (created by external-dns)
-├── A gslb-ns-us-central1.example.com → <coredns-cluster1-ip> (glue record)
-└── A gslb-ns-europe-west1.example.com → <coredns-cluster2-ip> (glue record)
-
-app.example.com (CoreDNS hosted zone - not in Cloud DNS)
-├── A failover.app.example.com → <active-cluster-ip> (managed by K8GB/CoreDNS)
-├── A roundrobin.app.example.com → <all-cluster-ips> (managed by K8GB/CoreDNS)
-└── TXT ownership records for coordination
-```
+![Zone delegation from Google Cloud DNS to k8gb. ExternalDNS in clusters us-central1 and europe-west1 writes two NS records for app.example.com, glue A records for gslb-ns-us-central1-app.example.com and gslb-ns-europe-west1-app.example.com, and TXT ownership records into the Google Cloud DNS zone example.com. Google Cloud DNS delegates app.example.com to the CoreDNS in both clusters. CoreDNS serves the zone, which is not in Google Cloud DNS: failover.app.example.com answers with the IPs of the active cluster, roundrobin.app.example.com with the IPs of every healthy cluster. The k8gb controller in each cluster writes the DNSEndpoints that ExternalDNS and CoreDNS read.](images/zone-delegation-gcp.svg#gh-light-mode-only)
+![Zone delegation from Google Cloud DNS to k8gb. ExternalDNS in clusters us-central1 and europe-west1 writes two NS records for app.example.com, glue A records for gslb-ns-us-central1-app.example.com and gslb-ns-europe-west1-app.example.com, and TXT ownership records into the Google Cloud DNS zone example.com. Google Cloud DNS delegates app.example.com to the CoreDNS in both clusters. CoreDNS serves the zone, which is not in Google Cloud DNS: failover.app.example.com answers with the IPs of the active cluster, roundrobin.app.example.com with the IPs of every healthy cluster. The k8gb controller in each cluster writes the DNSEndpoints that ExternalDNS and CoreDNS read.](images/zone-delegation-gcp-dark.svg#gh-dark-mode-only)
 
 ### Key Components
 
@@ -247,7 +237,7 @@ extdns:
 ## How It Works
 
 1. **Deployment**: When K8GB starts, external-dns detects the CoreDNS service LoadBalancer
-2. **NS Record Creation**: External-dns automatically creates NS records in the Cloud DNS parent zone pointing to nameserver names (e.g., `gslb-ns-us-central1.example.com`)
+2. **NS Record Creation**: External-dns automatically creates NS records in the Cloud DNS parent zone pointing to nameserver names (e.g., `gslb-ns-us-central1-app.example.com`)
 3. **Glue Record Creation**: External-dns creates A records (glue records) for the nameserver names pointing to CoreDNS LoadBalancer IPs
 4. **Zone Hosting**: CoreDNS hosts the `app.example.com` zone and responds to DNS queries
 5. **Load Balancing**: K8GB manages A records within CoreDNS based on cluster health and strategy
@@ -262,11 +252,11 @@ extdns:
 gcloud dns record-sets list --zone="example-com" --name="app.example.com." --type="NS"
 
 # Should show nameserver names like:
-# app.example.com. NS 300 gslb-ns-us-central1.example.com. gslb-ns-europe-west1.example.com.
+# app.example.com. NS 300 gslb-ns-us-central1-app.example.com. gslb-ns-europe-west1-app.example.com.
 
 # Verify glue A records were created
-gcloud dns record-sets list --zone="example-com" --name="gslb-ns-us-central1.example.com." --type="A"
-gcloud dns record-sets list --zone="example-com" --name="gslb-ns-europe-west1.example.com." --type="A"
+gcloud dns record-sets list --zone="example-com" --name="gslb-ns-us-central1-app.example.com." --type="A"
+gcloud dns record-sets list --zone="example-com" --name="gslb-ns-europe-west1-app.example.com." --type="A"
 
 # Should show CoreDNS LoadBalancer IPs
 ```
@@ -459,7 +449,7 @@ make deploy-full-local-setup
 
 ## Examples
 
-Complete working examples are available in the [docs/examples/gcp](examples/gcp/README.md) directory:
+Complete working examples are available in the [docs/examples/gcp](examples/gcp/README.md) directory. They use the zone `gcp-test.k8gb.io` where this page uses `example.com`:
 
 - [k8gb-cluster-gcp-europe-west1.yaml](examples/gcp/k8gb-cluster-gcp-europe-west1.yaml)
 - [k8gb-cluster-gcp-us-central1.yaml](examples/gcp/k8gb-cluster-gcp-us-central1.yaml)

@@ -18,6 +18,24 @@ To reduce upgrade blast radius, legacy migration is controlled explicitly per le
 - Migration completion is marked by `k8gb.io/migrated-to-k8gb-io=true`.
 - New features are implemented only in canonical `k8gb.io/v1beta1`.
 
+```mermaid
+stateDiagram-v2
+    accTitle: How a legacy Gslb migrates to k8gb.io
+    accDescr: A legacy k8gb.absa.oss Gslb keeps its full legacy reconcile and emits LegacyDeprecated events. Setting k8gb.io/migration-requested=true pauses the legacy reconcile and starts a one-way migration. k8gb creates the k8gb.io Gslb with the same name if it does not exist yet, moves Ingress and DNSEndpoint ownership to it, and labels the legacy object k8gb.io/migrated-to-k8gb-io=true. From then on the legacy object is ignored and the k8gb.io Gslb is the one to edit.
+    direction TB
+    classDef focal fill:#DC00321A,stroke:#DC0032
+    state "Legacy" as legacy
+    state "Migration requested" as requested
+    state "Migrated" as migrated
+    legacy : full legacy reconcile, LegacyDeprecated events
+    requested : legacy reconcile paused
+    migrated : legacy object ignored, edit the k8gb.io Gslb
+    [*] --> legacy
+    legacy --> requested : migration-requested=true
+    requested --> migrated : k8gb.io Gslb created,<br/>ownership moved,<br/>migrated label set
+    class migrated focal
+```
+
 ### Reconcile decision table
 
 | Legacy labels on object | Legacy reconcile mode | Migration action | Expected operator behavior |

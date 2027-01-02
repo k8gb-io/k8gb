@@ -2,21 +2,8 @@
 
 This demo shows k8gb as a global resilience layer for AI inference endpoints.
 
-```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 1000}} }%%
-flowchart TD
-    client["client / OpenAI API"]
-    host["ai-inference.cloud.example.com"]
-    gslb["k8gb DNS GSLB<br/>failover strategy"]
-
-    eu["k3d-test-gslb1<br/>geo: eu<br/>Ingress / Gateway API / Service<br/>Ollama inference backend<br/>backend label: kubernetes"]
-    us["k3d-test-gslb2<br/>geo: us<br/>Ingress / Gateway API / Service<br/>Ollama inference backend<br/>backend label: provider-fallback"]
-
-    client --> host
-    host --> gslb
-    gslb -->|primary healthy| eu
-    gslb -->|primary down| us
-```
+![AI inference demo: DNS answer and request path. An OpenAI API client asks k8gb DNS for ai-inference.cloud.example.com. k8gb runs in both clusters with a Gslb using the failover strategy and primaryGeoTag eu: it answers with the eu IPs while eu is healthy and with the us IPs when eu is down. The client then sends POST /v1/chat/completions straight to that cluster, never through k8gb: k3d-test-gslb1 (geo eu, primary, backend label kubernetes) or k3d-test-gslb2 (geo us, backend label provider-fallback). In each cluster an Ingress, Gateway API route or Service (an Ingress named ai-inference-demo in the local demo) sits in front of an Ollama inference backend serving the model k8gb-resilient-demo.](images/ai-inference-topology.svg#gh-light-mode-only)
+![AI inference demo: DNS answer and request path. An OpenAI API client asks k8gb DNS for ai-inference.cloud.example.com. k8gb runs in both clusters with a Gslb using the failover strategy and primaryGeoTag eu: it answers with the eu IPs while eu is healthy and with the us IPs when eu is down. The client then sends POST /v1/chat/completions straight to that cluster, never through k8gb: k3d-test-gslb1 (geo eu, primary, backend label kubernetes) or k3d-test-gslb2 (geo us, backend label provider-fallback). In each cluster an Ingress, Gateway API route or Service (an Ingress named ai-inference-demo in the local demo) sits in front of an Ollama inference backend serving the model k8gb-resilient-demo.](images/ai-inference-topology-dark.svg#gh-dark-mode-only)
 
 The demo runs real local inference by default. It deploys Ollama in each cluster, pulls a small model, creates a region-specific OpenAI-compatible model, and probes the same global hostname during failover and failback.
 
@@ -68,8 +55,16 @@ The script deploys the endpoint to both clusters, probes the global hostname, sc
 
 Expected flow:
 
-```text
-eu -> us -> eu
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 1000}} }%%
+flowchart TD
+    accTitle: The AI inference demo run, eu to us to eu
+    accDescr: The script deploys the endpoint to both clusters. A probe Pod in k3d-test-gslb1 asks that cluster's k8gb CoreDNS for the global hostname and calls /v1/chat/completions; eu answers with content eu,kubernetes,k8gb. The script scales the eu Deployment to 0 and waits until us answers with content us,provider-fallback,k8gb. It scales eu back to 1 and waits until eu answers again. Each wait probes until the reply comes from the expected cluster's ingress IP.
+    classDef focal fill:#DC00321A,stroke:#DC0032
+    deploy["deployed to both clusters; a probe Pod in k3d-test-gslb1 asks<br/>its k8gb CoreDNS, then calls /v1/chat/completions"] --> eu1["eu answers<br/>content=eu,kubernetes,k8gb"]
+    eu1 -->|"eu Deployment scaled to 0,<br/>wait for failover"| us["us answers<br/>content=us,provider-fallback,k8gb"]
+    us -->|"eu scaled back to 1,<br/>wait for failback"| eu2["eu answers again<br/>content=eu,kubernetes,k8gb"]
+    class us focal
 ```
 
 Example output:

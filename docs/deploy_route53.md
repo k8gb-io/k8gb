@@ -98,8 +98,25 @@ kubectl -n test-gslb get gslb test-gslb-failover -o yaml
 aws route53 list-resource-record-sets --hosted-zone-id $YOUR_HOSTED_ZONE_ID
 ```
 
-You should see that `gslb-ns-$loadBalancedZone-$geotag` NS and glue A records were created to
-automatically configure DNS zone delegation.
+You should see that NS and glue A records for `gslb-ns-<geotag>-<loadBalancedZone label>` (for example
+`gslb-ns-eu-west-1-test.k8gb.io`) were created to automatically configure DNS zone delegation:
+
+![Zone delegation from AWS Route 53 to k8gb. ExternalDNS in clusters eu-west-1 and us-east-1 writes two NS records for test.k8gb.io, glue A records for gslb-ns-eu-west-1-test.k8gb.io and gslb-ns-us-east-1-test.k8gb.io, and TXT ownership records into the AWS Route 53 zone k8gb.io. AWS Route 53 delegates test.k8gb.io to the CoreDNS in both clusters. CoreDNS serves the zone, which is not in AWS Route 53: failover.test.k8gb.io answers with the IPs of the active cluster, roundrobin.test.k8gb.io with the IPs of every healthy cluster. The k8gb controller in each cluster writes the DNSEndpoints that ExternalDNS and CoreDNS read.](images/zone-delegation-route53.svg#gh-light-mode-only)
+![Zone delegation from AWS Route 53 to k8gb. ExternalDNS in clusters eu-west-1 and us-east-1 writes two NS records for test.k8gb.io, glue A records for gslb-ns-eu-west-1-test.k8gb.io and gslb-ns-us-east-1-test.k8gb.io, and TXT ownership records into the AWS Route 53 zone k8gb.io. AWS Route 53 delegates test.k8gb.io to the CoreDNS in both clusters. CoreDNS serves the zone, which is not in AWS Route 53: failover.test.k8gb.io answers with the IPs of the active cluster, roundrobin.test.k8gb.io with the IPs of every healthy cluster. The k8gb controller in each cluster writes the DNSEndpoints that ExternalDNS and CoreDNS read.](images/zone-delegation-route53-dark.svg#gh-dark-mode-only)
+
+The rest of this test fails `failover.test.k8gb.io` over from `eu-west-1` to `us-east-1` and back:
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 1000}} }%%
+flowchart TD
+    accTitle: The failover test on Route 53
+    accDescr: With primaryGeoTag eu-west-1, curl failover.test.k8gb.io returns the eu-west-1 message. After frontend-podinfo is scaled to 0 in eu-west-1, the next reconcile, every 30 seconds, sets the Gslb healthyRecords to 35.168.91.100, the us-east-1 NLB. Once the 30 second DNS TTL expires, curl returns the us-east-1 message. Scaling eu-west-1 back up returns traffic to eu-west-1 the same way.
+    classDef focal fill:#DC00321A,stroke:#DC0032
+    eu["curl failover.test.k8gb.io<br/>message: eu-west-1 (the primaryGeoTag)"] -->|"scale frontend-podinfo<br/>to 0 in eu-west-1"| rec["next reconcile (every 30s):<br/>healthyRecords = 35.168.91.100, the us-east-1 NLB"]
+    rec -->|"after the 30s DNS TTL"| us["curl failover.test.k8gb.io<br/>message: us-east-1"]
+    us -->|"scale eu-west-1 back up:<br/>same reconcile and TTL"| eu
+    class rec focal
+```
 
 * Check test application availability.
 

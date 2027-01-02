@@ -113,6 +113,31 @@ k8gb commoditizes GSLB for Kubernetes, putting teams in complete control of expo
 
 k8gb requires no specialized software or hardware, relying completely on other OSS/CNCF projects, has no single point of failure, and fits in with any existing Kubernetes deployment workflow (e.g. GitOps, Kustomize, Helm, etc.) or tools.
 
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 1000}} }%%
+flowchart TD
+    accTitle: k8gb at a glance
+    accDescr: The edge DNS delegates the load-balanced zone to CoreDNS in every cluster. Each cluster runs its own k8gb, which watches the readiness of its own Pods and gets the other cluster's healthy addresses from the other cluster's CoreDNS. There is no management cluster.
+    classDef focal fill:#DC00321A,stroke:#DC0032
+    edge["Edge DNS<br/>example.com"]
+    subgraph X["Cluster X"]
+        kx["k8gb + CoreDNS"]
+        ax["Ingress + app Pods"]
+    end
+    subgraph Y["Cluster Y"]
+        ky["k8gb + CoreDNS"]
+        ay["Ingress + app Pods"]
+    end
+    peer(["each reads the other's<br/>healthy IPs over DNS"])
+    edge -->|"delegates<br/>cloud.example.com"| X
+    edge -->|"delegates<br/>cloud.example.com"| Y
+    kx -.->|watches readiness| ax
+    ky -.->|watches readiness| ay
+    kx <-.-> peer
+    ky <-.-> peer
+    class kx,ky focal
+```
+
 Please see the extended architecture documentation [here](docs/intro.md)
 
 Internal k8gb architecture and its components are described [here](docs/components.md)

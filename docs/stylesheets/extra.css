@@ -145,6 +145,27 @@
   --md-shadow-z1: 0 1px 2px rgba(23, 20, 15, .06);
   --md-shadow-z2: var(--k8-shadow);
   --md-shadow-z3: var(--k8-shadow);
+
+  /* Mermaid: quiet nodes by default. The theme's default paints every node red, so red is kept
+     for one or two focal nodes per diagram, marked in the diagram with
+     classDef focal fill:#DC00321A,stroke:#DC0032
+     Plain hex on purpose: GitHub renders these pages too, without these variables, and an
+     undefined var() there fills the node black (Mermaid 11 also rejects var() in flowcharts).
+     The text colour is left to the theme, so the node reads in light and dark. */
+  --md-mermaid-font-family: var(--k8-sans);
+  --md-mermaid-node-bg-color: var(--k8-surface);
+  --md-mermaid-node-fg-color: var(--k8-ink-2);
+  --md-mermaid-edge-color: var(--k8-ink-3);
+  --md-mermaid-label-bg-color: var(--k8-paper);
+  --md-mermaid-label-fg-color: var(--k8-ink-2);
+  --md-mermaid-sequence-actor-line-color: var(--k8-line-2);
+  --md-mermaid-sequence-loop-border-color: var(--k8-line-2);
+  --md-mermaid-sequence-label-bg-color: var(--k8-wash);
+  --md-mermaid-sequence-label-fg-color: var(--k8-link);
+  --md-mermaid-sequence-number-bg-color: var(--k8-red);
+  --md-mermaid-sequence-number-fg-color: var(--k8-paper);
+  --md-mermaid-sequence-note-bg-color: var(--k8-paper-2);
+  --md-mermaid-sequence-note-border-color: var(--k8-line-2);
 }
 
 ::selection { background: rgba(220, 0, 50, .18); }
@@ -480,6 +501,21 @@
   border-bottom: 1px solid var(--k8-line);
 }
 .md-typeset table:not([class]) td { border-top: 1px solid var(--k8-line); }
+
+/* diagrams: on phones they keep their desktop size and scroll sideways, instead of shrinking until
+   the text can't be read. Mermaid renders inside a closed shadow root, so only its wrapper can be
+   styled: a 34.4rem grid track (688px, the desktop column) sizes the diagram as the desktop column
+   does, and the wrapper scrolls. The SVG diagrams are the light/dark image pairs, whose src ends in
+   #gh-light-mode-only or #gh-dark-mode-only, and are drawn 688px wide. */
+@media screen and (max-width: 44.984375em) {
+  .md-typeset .mermaid {
+    display: grid;
+    grid-template-columns: 34.4rem;
+    overflow-x: auto;
+  }
+  .md-typeset p:has(> img[src*=".svg#gh-"]) { overflow-x: auto; }
+  .md-typeset img[src*=".svg#gh-"] { max-width: none; }
+}
 
 /* ---------- 6. blog ---------- */
 

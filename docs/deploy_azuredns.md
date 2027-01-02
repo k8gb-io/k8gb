@@ -4,7 +4,10 @@ This document outlines how to configure k8gb to use the Azure Public DNS provide
 
 ## Sample solution
 
-In this sample solution we will deploy two private AKS clusters in different regions. A workload will be deployed to both clusters and exposed to the internet with the help of k8gb and Azure Public DNS.
+In this sample solution we will deploy two private AKS clusters in different regions. A workload will be deployed to both clusters and exposed to the internet with the help of k8gb and Azure Public DNS. With the sample values, k8gb delegates `demo.k8gb-kubeconeu2023.com` from Azure DNS to the CoreDNS in each cluster:
+
+![Zone delegation from Azure DNS to k8gb. ExternalDNS in clusters uksouth and francecentral writes two NS records for demo.k8gb-kubeconeu2023.com, glue A records for gslb-ns-uksouth-demo.k8gb-kubeconeu2023.com and gslb-ns-francecentral-demo.k8gb-kubeconeu2023.com, and TXT ownership records into the Azure DNS zone k8gb-kubeconeu2023.com. Azure DNS delegates demo.k8gb-kubeconeu2023.com to the CoreDNS in both clusters. CoreDNS serves the zone, which is not in Azure DNS: podinfo.demo.k8gb-kubeconeu2023.com answers with the IPs of the active cluster. The k8gb controller in each cluster writes the DNSEndpoints that ExternalDNS and CoreDNS read.](images/zone-delegation-azure.svg#gh-light-mode-only)
+![Zone delegation from Azure DNS to k8gb. ExternalDNS in clusters uksouth and francecentral writes two NS records for demo.k8gb-kubeconeu2023.com, glue A records for gslb-ns-uksouth-demo.k8gb-kubeconeu2023.com and gslb-ns-francecentral-demo.k8gb-kubeconeu2023.com, and TXT ownership records into the Azure DNS zone k8gb-kubeconeu2023.com. Azure DNS delegates demo.k8gb-kubeconeu2023.com to the CoreDNS in both clusters. CoreDNS serves the zone, which is not in Azure DNS: podinfo.demo.k8gb-kubeconeu2023.com answers with the IPs of the active cluster. The k8gb controller in each cluster writes the DNSEndpoints that ExternalDNS and CoreDNS read.](images/zone-delegation-azure-dark.svg#gh-dark-mode-only)
 
 ## Reference Setup
 
@@ -43,7 +46,7 @@ make setup-clusters
 
 ### Install K8gb
 
-This action will install K8gb in both clusters using the provided [sample](https://github.com/k8gb-io/k8gb/tree/master/docs/examples/azure/) values.yaml for each cluster. Please ensure that the are correctly updated before execution
+This action will install K8gb in both clusters using the provided [sample](https://github.com/k8gb-io/k8gb/tree/master/docs/examples/azure/) values.yaml for each cluster. Please ensure that they are correctly updated before execution
 
 ```sh
 make deploy-k8gb

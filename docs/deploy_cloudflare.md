@@ -143,6 +143,11 @@ automatically created:
 
 ![Cloudflare dashboard with Zone Delegation records](images/k8gb-cloudflare.png)
 
+Together, these records delegate `cloudflare-test.k8gb.io` to the CoreDNS in each cluster:
+
+![Zone delegation from Cloudflare to k8gb. ExternalDNS in clusters eu and us writes two NS records for cloudflare-test.k8gb.io, glue A records for gslb-ns-eu-cloudflare-test.k8gb.io (172.26.0.5, 172.26.0.6) and gslb-ns-us-cloudflare-test.k8gb.io (172.26.0.8, 172.26.0.9), and TXT ownership records into the Cloudflare zone k8gb.io. Cloudflare delegates cloudflare-test.k8gb.io to the CoreDNS in both clusters. CoreDNS serves the zone, which is not in Cloudflare: failover.cloudflare-test.k8gb.io answers with the IPs of the active cluster. The k8gb controller in each cluster writes the DNSEndpoints that ExternalDNS and CoreDNS read.](images/zone-delegation-cloudflare.svg#gh-light-mode-only)
+![Zone delegation from Cloudflare to k8gb. ExternalDNS in clusters eu and us writes two NS records for cloudflare-test.k8gb.io, glue A records for gslb-ns-eu-cloudflare-test.k8gb.io (172.26.0.5, 172.26.0.6) and gslb-ns-us-cloudflare-test.k8gb.io (172.26.0.8, 172.26.0.9), and TXT ownership records into the Cloudflare zone k8gb.io. Cloudflare delegates cloudflare-test.k8gb.io to the CoreDNS in both clusters. CoreDNS serves the zone, which is not in Cloudflare: failover.cloudflare-test.k8gb.io answers with the IPs of the active cluster. The k8gb controller in each cluster writes the DNSEndpoints that ExternalDNS and CoreDNS read.](images/zone-delegation-cloudflare-dark.svg#gh-dark-mode-only)
+
 ## Troubleshooting
 
 If something is not working as expected with the integration, check the logs of

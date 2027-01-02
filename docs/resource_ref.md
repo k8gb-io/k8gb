@@ -84,6 +84,24 @@ A route's `parentRefs` may point at a [ListenerSet](https://gateway-api.sigs.k8s
 it is attached to and reads that Gateway's addresses, exactly as for a route parented directly to the Gateway.
 This applies to every Gateway API route kind listed above.
 
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 1000}} }%%
+flowchart TD
+    accTitle: How k8gb finds the Gateway behind a route
+    accDescr: The Gslb's resourceRef names a Gateway API route. k8gb walks the route's parentRefs. A Gateway reference is used as it is. A ListenerSet reference is followed through the ListenerSet's spec.parentRef to its Gateway; a ListenerSet whose parent is not a Gateway is skipped, and so is any other kind, such as the experimental XListenerSet. All references must lead to exactly one Gateway. Its status addresses become the Gslb's targets, with hostnames resolved; otherwise reconciliation fails with an error.
+    classDef focal fill:#DC00321A,stroke:#DC0032
+    route["Gslb resourceRef: a route<br/>(HTTPRoute, GRPCRoute, TCPRoute,<br/>UDPRoute, TLSRoute)"] --> refs("each of the route's<br/>parentRefs")
+    refs -->|Gateway| gw["that Gateway"]
+    refs -->|ListenerSet| ls["the ListenerSet's<br/>spec.parentRef"]
+    ls -->|Gateway| gw
+    ls -->|"anything else"| skip["skipped, with a warning"]
+    refs -->|"any other kind,<br/>e.g. XListenerSet"| skip
+    gw --> one("exactly one Gateway<br/>after all parentRefs?")
+    one -->|yes| addr["its status.addresses become<br/>the targets (hostnames resolved)"]
+    one -->|no| err["error: expected exactly 1 Gateway"]
+    class addr focal
+```
+
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
 kind: ListenerSet
